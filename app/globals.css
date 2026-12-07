@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-whatsapp: #0f7b47;
+  --color-on-whatsapp: #ffffff;
+
+  --color-light-primary: #18181b;
+  --color-light-on-primary: #ffffff;
+  --color-light-secondary: #0369a1;
+  --color-light-secondary-container: #e0f2fe;
+  --color-light-on-secondary-container: #0c4a6e;
+  --color-light-surface: #faf9f7;
+  --color-light-surface-container-lowest: #ffffff;
+  --color-light-surface-container-low: #f3f4f6;
+  --color-light-surface-container: #e5e7eb;
+  --color-light-on-surface: #111827;
+  --color-light-on-surface-variant: #4b5563;
+  --color-light-outline-variant: #e2e5ea;
+
+  --color-dark-primary: #f4f4f5;
+  --color-dark-on-primary: #18181b;
+  --color-dark-secondary: #38bdf8;
+  --color-dark-secondary-container: #0c4a6e;
+  --color-dark-on-secondary-container: #e0f2fe;
+  --color-dark-surface: #0e1116;
+  --color-dark-surface-container-lowest: #090c10;
+  --color-dark-surface-container-low: #161b22;
+  --color-dark-surface-container: #1c222b;
+  --color-dark-on-surface: #e6edf3;
+  --color-dark-on-surface-variant: #9ba3ae;
+  --color-dark-outline-variant: #30363d;
+
+  /* Shadcn semantic color tokens */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --font-display: var(--font-plus-jakarta), sans-serif;
+  --font-body: var(--font-inter), sans-serif;
+  --font-mono: var(--font-spline-mono), monospace;
+}
+
+:root {
+  --background: #faf9f7;
+  --foreground: #111827;
+  --card: #ffffff;
+  --card-foreground: #111827;
+  --popover: #ffffff;
+  --popover-foreground: #111827;
+  --primary: #18181b;
+  --primary-foreground: #ffffff;
+  --secondary: #f3f4f6;
+  --secondary-foreground: #111827;
+  --muted: #f3f4f6;
+  --muted-foreground: #4b5563;
+  --accent: #f3f4f6;
+  --accent-foreground: #111827;
+  --destructive: #ba1a1a;
+  --destructive-foreground: #ffffff;
+  --border: #e2e5ea;
+  --input: #e2e5ea;
+  --ring: #0369a1;
+}
+
+.dark {
+  --background: #0e1116;
+  --foreground: #e6edf3;
+  --card: #161b22;
+  --card-foreground: #e6edf3;
+  --popover: #161b22;
+  --popover-foreground: #e6edf3;
+  --primary: #f4f4f5;
+  --primary-foreground: #18181b;
+  --secondary: #1c222b;
+  --secondary-foreground: #e6edf3;
+  --muted: #1c222b;
+  --muted-foreground: #9ba3ae;
+  --accent: #1c222b;
+  --accent-foreground: #e6edf3;
+  --destructive: #ffb4ab;
+  --destructive-foreground: #690004;
+  --border: #30363d;
+  --input: #30363d;
+  --ring: #38bdf8;
+}
+
+body {
+  font-family: var(--font-body);
+}

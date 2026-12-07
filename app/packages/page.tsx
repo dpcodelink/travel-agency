@@ -1,0 +1,145 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { CustomSelect } from "@/components/CustomSelect";
+import { PACKAGES } from "@/lib/travelData";
+
+export default function PackagesPage() {
+  const [regionFilter, setRegionFilter] = useState("All Regions");
+  const [durationFilter, setDurationFilter] = useState("Any Duration");
+  const [budgetFilter, setBudgetFilter] = useState("All Tiers");
+
+  const [applied, setApplied] = useState({
+    region: "All Regions",
+    duration: "Any Duration",
+    budget: "All Tiers",
+  });
+
+  const filtered = PACKAGES.filter((pkg) => {
+    if (applied.region === "Italy & Mediterranean" && pkg.country !== "Italy")
+      return false;
+    if (applied.region === "Japan & East Asia" && pkg.country !== "Japan")
+      return false;
+    if (applied.region === "Patagonia & Andes" && pkg.country !== "Chile")
+      return false;
+
+    if (applied.duration === "5 – 7 Days" && (pkg.days < 5 || pkg.days > 7))
+      return false;
+    if (applied.duration === "8 – 12 Days" && (pkg.days < 8 || pkg.days > 12))
+      return false;
+
+    if (applied.budget === "Under $2,500" && pkg.price >= 2500) return false;
+    if (
+      applied.budget === "$2,500 – $4,000" &&
+      (pkg.price < 2500 || pkg.price > 4000)
+    )
+      return false;
+
+    return true;
+  });
+
+  return (
+    <main className="flex-1 w-full max-w-[1440px] mx-auto px-6 lg:px-10 py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      {/* Left Sticky Filter Sidebar */}
+      <aside className="lg:col-span-3 rounded-2xl border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm p-6 h-fit flex flex-col gap-5">
+        <span className="font-mono text-[12px] text-light-secondary dark:text-dark-secondary">
+          FILTER ARCHIVE
+        </span>
+        <div className="flex flex-col gap-1.5">
+          <span className="text-[12px] font-semibold">Destination</span>
+          <CustomSelect
+            ariaLabel="Destination"
+            value={regionFilter}
+            onChange={setRegionFilter}
+            options={[
+              "All Regions",
+              "Italy & Mediterranean",
+              "Japan & East Asia",
+              "Patagonia & Andes",
+            ]}
+          />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <span className="text-[12px] font-semibold">Duration</span>
+          <CustomSelect
+            ariaLabel="Duration"
+            value={durationFilter}
+            onChange={setDurationFilter}
+            options={["Any Duration", "5 – 7 Days", "8 – 12 Days"]}
+          />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <span className="text-[12px] font-semibold">Budget</span>
+          <CustomSelect
+            ariaLabel="Budget"
+            value={budgetFilter}
+            onChange={setBudgetFilter}
+            options={["All Tiers", "Under $2,500", "$2,500 – $4,000"]}
+          />
+        </div>
+        <button
+          type="button"
+          onClick={() =>
+            setApplied({
+              region: regionFilter,
+              duration: durationFilter,
+              budget: budgetFilter,
+            })
+          }
+          className="w-full rounded-xl bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary py-2.5 text-[13px] font-semibold hover:opacity-90"
+        >
+          Apply Filters
+        </button>
+      </aside>
+
+      {/* 3-Column Package Grid */}
+      <div className="lg:col-span-9 flex flex-col gap-6">
+        <div className="border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60 pb-4 flex items-end justify-between">
+          <h1 className="font-display text-[26px] sm:text-[30px] font-bold">
+            All Curated Packages
+          </h1>
+          <span className="font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            {filtered.length} ITINERARIES
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {filtered.map((pkg) => (
+            <article
+              key={pkg.slug}
+              className="rounded-2xl border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm overflow-hidden flex flex-col"
+            >
+              <img
+                src={pkg.image}
+                alt={pkg.title}
+                className="h-44 w-full object-cover"
+              />
+              <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+                <div>
+                  <span className="font-mono text-[12px] text-light-secondary dark:text-dark-secondary uppercase">
+                    {pkg.days} DAYS · {pkg.country}
+                  </span>
+                  <h2 className="font-display text-[17px] font-semibold mt-1">
+                    {pkg.title}
+                  </h2>
+                </div>
+                <div className="pt-3 border-t border-light-outline-variant/60 dark:border-dark-outline-variant/60 flex items-center justify-between">
+                  <span className="text-[15px] font-semibold tabular-nums">
+                    ${pkg.price.toLocaleString()}
+                  </span>
+                  <Link
+                    href={`/packages/${pkg.slug}`}
+                    className="rounded-lg bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary px-3.5 py-1.5 text-[12px] font-semibold"
+                  >
+                    Enquire
+                  </Link>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </main>
+  );
+}
