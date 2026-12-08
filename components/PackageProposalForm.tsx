@@ -8,6 +8,7 @@ import { isValidPhoneNumber } from "react-phone-number-input";
 import { MessageCircle, CheckCircle2 } from "lucide-react";
 import { PhoneInput } from "@/components/common/phone-input";
 import { WHATSAPP_NUMBER } from "@/lib/travelData";
+import { useSubmitEnquiryMutation } from "@/hooks/useTravelQueries";
 
 const proposalSchema = z.object({
   travelMonth: z
@@ -32,6 +33,7 @@ export function PackageProposalForm({
   duration: string;
 }) {
   const [submitted, setSubmitted] = useState(false);
+  const enquiryMutation = useSubmitEnquiryMutation();
 
   const {
     register,
@@ -47,9 +49,21 @@ export function PackageProposalForm({
     },
   });
 
-  const onSubmit = () => {
-    setSubmitted(true);
-    reset();
+  const onSubmit = async (values: ProposalFormValues) => {
+    try {
+      await enquiryMutation.mutateAsync({
+        fullName: "Package Proposal Request",
+        whatsapp: values.whatsapp,
+        travelDates: values.travelMonth,
+        packageTitle,
+        notes: `Duration: ${duration}`,
+        type: "package_proposal",
+      });
+      setSubmitted(true);
+      reset();
+    } catch {
+      // Error surfaced via enquiryMutation.error
+    }
   };
 
   if (submitted) {
@@ -131,11 +145,18 @@ export function PackageProposalForm({
         )}
       </div>
 
+      {enquiryMutation.isError && (
+        <p className="text-[12px] text-red-500">
+          {enquiryMutation.error.message}
+        </p>
+      )}
+
       <button
         type="submit"
-        className="w-full rounded-xl bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary py-2.5 text-center text-[13px] font-semibold hover:opacity-90"
+        disabled={enquiryMutation.isPending}
+        className="w-full rounded-xl bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary py-2.5 text-center text-[13px] font-semibold hover:opacity-90 disabled:opacity-60"
       >
-        Request Proposal
+        {enquiryMutation.isPending ? "Sending..." : "Request Proposal"}
       </button>
 
       <a

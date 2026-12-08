@@ -1,0 +1,393 @@
+import axios from "axios";
+import apiClient from "@/lib/apiClient";
+import type { TravelPackage, Destination, TravelGuide } from "@/types";
+import { PACKAGES, DESTINATIONS, GUIDES } from "@/lib/travelData";
+
+function tenantConfig(siteId?: string) {
+  return siteId ? { headers: { "x-tenant-id": siteId } } : undefined;
+}
+
+async function fetchCollectionWithFallback<T>(
+  endpoint: string,
+  fallback: T[],
+  siteId?: string,
+): Promise<T[]> {
+  try {
+    const res = await apiClient.get<{ success?: boolean; data?: T[] }>(
+      endpoint,
+      { params: { limit: 50 }, ...tenantConfig(siteId) },
+    );
+    const json = res.data;
+    if (json?.success && Array.isArray(json.data) && json.data.length > 0) {
+      return json.data;
+    }
+    return fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export function fetchPackages(siteId?: string): Promise<TravelPackage[]> {
+  return fetchCollectionWithFallback("/packages", PACKAGES, siteId);
+}
+
+export async function fetchPackageBySlug(
+  slug: string,
+  siteId?: string,
+): Promise<TravelPackage | undefined> {
+  try {
+    const res = await apiClient.get<{
+      success?: boolean;
+      data?: TravelPackage;
+    }>(`/packages/${encodeURIComponent(slug)}`, tenantConfig(siteId));
+    const json = res.data;
+    if (json?.success && json.data) return json.data;
+  } catch {
+    // Fallback to local static data
+  }
+  return PACKAGES.find((p) => p.slug === slug);
+}
+
+export function fetchDestinations(siteId?: string): Promise<Destination[]> {
+  return fetchCollectionWithFallback("/destinations", DESTINATIONS, siteId);
+}
+
+export function fetchGuides(siteId?: string): Promise<TravelGuide[]> {
+  return fetchCollectionWithFallback("/guides", GUIDES, siteId);
+}
+
+export interface TravelDashboardData {
+  packages: { total: number; available: number; featured: number };
+  destinations: { total: number; featured: number };
+  guides: { total: number; featured: number };
+  enquiries: { total: number };
+  recentPackages: Array<{
+    _id: string;
+    title: string;
+    slug: string;
+    region: string;
+    country: string;
+    duration: string;
+    price: number;
+    isAvailable: boolean;
+  }>;
+  recentEnquiries: Array<{
+    _id: string;
+    fullName: string;
+    email?: string;
+    whatsapp: string;
+    destination?: string;
+    packageTitle?: string;
+    type: string;
+    status: string;
+    createdAt: string;
+  }>;
+}
+
+export interface AdminEnquiryItem {
+  _id: string;
+  fullName: string;
+  email?: string;
+  whatsapp: string;
+  destinationMonth?: string;
+  destination?: string;
+  travelDates?: string;
+  travelers?: string;
+  hotelTier?: string;
+  budget?: string;
+  packageSlug?: string;
+  packageTitle?: string;
+  notes?: string;
+  type: "concierge" | "custom_trip" | "package_proposal";
+  status: "new" | "contacted" | "proposal_sent" | "booked" | "closed";
+  createdAt: string;
+}
+
+export interface AdminPackageItem extends TravelPackage {
+  _id: string;
+  isAvailable?: boolean;
+  featured?: boolean;
+}
+
+export interface AdminDestinationItem extends Destination {
+  _id: string;
+  featured?: boolean;
+}
+
+export interface AdminGuideItem extends TravelGuide {
+  _id: string;
+  featured?: boolean;
+  content?: string;
+  author?: string;
+}
+
+export interface SmtpCredentialsPayload {
+  host: string;
+  port: number | string;
+  user: string;
+  pass?: string;
+  fromEmail?: string;
+  fromName?: string;
+  secure?: boolean;
+}
+
+function extractApiError(error: unknown, fallback: string): Error {
+  if (axios.isAxiosError(error)) {
+    const msg =
+      (error.response?.data as { message?: string } | undefined)?.message ||
+      fallback;
+    return new Error(msg);
+  }
+  if (error instanceof Error) return error;
+  return new Error(fallback);
+}
+
+export async function fetchAdminDashboard(): Promise<TravelDashboardData | null> {
+  try {
+    const res = await apiClient.get<{
+      success?: boolean;
+      data?: TravelDashboardData;
+    }>("/admin/dashboard");
+    const json = res.data;
+    return json?.success && json.data ? json.data : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchAdminPackages(): Promise<AdminPackageItem[]> {
+  const res = await apiClient.get<{ data?: AdminPackageItem[] }>(
+    "/admin/packages",
+    { params: { limit: 100 } },
+  );
+  return res.data?.data || [];
+}
+
+export async function createAdminPackage(payload: Partial<AdminPackageItem>) {
+  try {
+    const res = await apiClient.post("/admin/packages", payload);
+    return res.data;
+  } catch (err) {
+    throw extractApiError(err, "Failed to create package.");
+  }
+}
+
+export async function updateAdminPackage(
+  id: string,
+  payload: Partial<AdminPackageItem>,
+) {
+  try {
+    const res = await apiClient.put(`/admin/packages/${id}`, payload);
+    return res.data;
+  } catch (err) {
+    throw extractApiError(err, "Failed to update package.");
+  }
+}
+
+export async function updateAdminPackageStatus(
+  id: string,
+  payload: { isAvailable?: boolean; featured?: boolean },
+) {
+  try {
+    const res = await apiClient.patch(`/admin/packages/${id}/status`, payload);
+    return res.data;
+  } catch (err) {
+    throw extractApiError(err, "Failed to update package status.");
+  }
+}
+
+export async function deleteAdminPackage(id: string) {
+  try {
+    const res = await apiClient.delete(`/admin/packages/${id}`);
+    return res.data;
+  } catch (err) {
+    throw extractApiError(err, "Failed to delete package.");
+  }
+}
+
+export async function fetchAdminDestinations(): Promise<
+  AdminDestinationItem[]
+> {
+  const res = await apiClient.get<{ data?: AdminDestinationItem[] }>(
+    "/admin/destinations",
+    { params: { limit: 100 } },
+  );
+  return res.data?.data || [];
+}
+
+export async function createAdminDestination(
+  payload: Partial<AdminDestinationItem>,
+) {
+  try {
+    const res = await apiClient.post("/admin/destinations", payload);
+    return res.data;
+  } catch (err) {
+    throw extractApiError(err, "Failed to create destination.");
+  }
+}
+
+export async function updateAdminDestination(
+  id: string,
+  payload: Partial<AdminDestinationItem>,
+) {
+  try {
+    const res = await apiClient.put(`/admin/destinations/${id}`, payload);
+    return res.data;
+  } catch (err) {
+    throw extractApiError(err, "Failed to update destination.");
+  }
+}
+
+export async function deleteAdminDestination(id: string) {
+  try {
+    const res = await apiClient.delete(`/admin/destinations/${id}`);
+    return res.data;
+  } catch (err) {
+    throw extractApiError(err, "Failed to delete destination.");
+  }
+}
+
+export async function fetchAdminGuides(): Promise<AdminGuideItem[]> {
+  const res = await apiClient.get<{ data?: AdminGuideItem[] }>(
+    "/admin/guides",
+    { params: { limit: 100 } },
+  );
+  return res.data?.data || [];
+}
+
+export async function createAdminGuide(payload: Partial<AdminGuideItem>) {
+  try {
+    const res = await apiClient.post("/admin/guides", payload);
+    return res.data;
+  } catch (err) {
+    throw extractApiError(err, "Failed to create travel guide.");
+  }
+}
+
+export async function updateAdminGuide(
+  id: string,
+  payload: Partial<AdminGuideItem>,
+) {
+  try {
+    const res = await apiClient.put(`/admin/guides/${id}`, payload);
+    return res.data;
+  } catch (err) {
+    throw extractApiError(err, "Failed to update travel guide.");
+  }
+}
+
+export async function deleteAdminGuide(id: string) {
+  try {
+    const res = await apiClient.delete(`/admin/guides/${id}`);
+    return res.data;
+  } catch (err) {
+    throw extractApiError(err, "Failed to delete travel guide.");
+  }
+}
+
+export async function fetchAdminEnquiries(params?: {
+  status?: string;
+  type?: string;
+}): Promise<AdminEnquiryItem[]> {
+  const res = await apiClient.get<{ data?: AdminEnquiryItem[] }>(
+    "/admin/enquiries",
+    { params: { limit: 100, ...params } },
+  );
+  return res.data?.data || [];
+}
+
+export async function updateAdminEnquiry(
+  id: string,
+  payload: { status?: AdminEnquiryItem["status"]; notes?: string },
+) {
+  try {
+    const res = await apiClient.put(`/admin/enquiries/${id}`, payload);
+    return res.data;
+  } catch (err) {
+    throw extractApiError(err, "Failed to update enquiry.");
+  }
+}
+
+export async function deleteAdminEnquiry(id: string) {
+  try {
+    const res = await apiClient.delete(`/admin/enquiries/${id}`);
+    return res.data;
+  } catch (err) {
+    throw extractApiError(err, "Failed to delete enquiry.");
+  }
+}
+
+export async function fetchSmtpCredentials(): Promise<SmtpCredentialsPayload | null> {
+  try {
+    const res = await apiClient.get<{ data?: SmtpCredentialsPayload }>(
+      "/admin/get-smtp-creden",
+    );
+    return res.data?.data || null;
+  } catch {
+    return null;
+  }
+}
+
+export async function saveSmtpCredentials(payload: SmtpCredentialsPayload) {
+  try {
+    const res = await apiClient.post("/admin/save-smtp-creden", payload);
+    return res.data;
+  } catch (err) {
+    throw extractApiError(err, "Failed to save SMTP settings.");
+  }
+}
+
+export async function testSmtpCredentials(testEmail: string) {
+  try {
+    const res = await apiClient.post("/admin/test-smtp", { testEmail });
+    return res.data;
+  } catch (err) {
+    throw extractApiError(err, "SMTP test failed.");
+  }
+}
+
+export interface CreateTravelEnquiryPayload {
+  fullName: string;
+  email?: string;
+  whatsapp: string;
+  destinationMonth?: string;
+  destination?: string;
+  travelDates?: string;
+  travelers?: string;
+  hotelTier?: string;
+  budget?: string;
+  packageSlug?: string;
+  packageTitle?: string;
+  notes?: string;
+  type: "concierge" | "custom_trip" | "package_proposal";
+}
+
+export async function submitTravelEnquiry(
+  payload: CreateTravelEnquiryPayload,
+): Promise<{ ok: boolean; message: string }> {
+  try {
+    const res = await apiClient.post<{
+      success?: boolean;
+      message?: string;
+    }>("/enquiries", payload);
+    const json = res.data;
+    if (!json?.success) {
+      throw new Error(
+        json?.message || "Could not submit enquiry. Please try again.",
+      );
+    }
+    return {
+      ok: true,
+      message: json.message || "Travel enquiry submitted successfully.",
+    };
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      const msg =
+        (error.response?.data as { message?: string } | undefined)?.message ||
+        "Could not submit enquiry. Please try again.";
+      throw new Error(msg);
+    }
+    if (error instanceof Error) throw error;
+    throw new Error("Unable to reach the server. Please check your connection.");
+  }
+}

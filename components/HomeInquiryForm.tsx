@@ -8,6 +8,7 @@ import { isValidPhoneNumber } from "react-phone-number-input";
 import { CheckCircle2, MessageCircle, ArrowRight } from "lucide-react";
 import { PhoneInput } from "@/components/common/phone-input";
 import { WHATSAPP_NUMBER } from "@/lib/travelData";
+import { useSubmitEnquiryMutation } from "@/hooks/useTravelQueries";
 
 const inquirySchema = z.object({
   fullName: z
@@ -41,6 +42,7 @@ type InquiryFormValues = z.infer<typeof inquirySchema>;
 
 export function HomeInquiryForm() {
   const [inquirySent, setInquirySent] = useState(false);
+  const enquiryMutation = useSubmitEnquiryMutation();
 
   const {
     register,
@@ -59,9 +61,21 @@ export function HomeInquiryForm() {
     },
   });
 
-  const onInquirySubmit = () => {
-    setInquirySent(true);
-    reset();
+  const onInquirySubmit = async (values: InquiryFormValues) => {
+    try {
+      await enquiryMutation.mutateAsync({
+        fullName: values.fullName,
+        whatsapp: values.whatsapp,
+        email: values.email,
+        destinationMonth: values.destinationMonth,
+        notes: values.notes || "",
+        type: "concierge",
+      });
+      setInquirySent(true);
+      reset();
+    } catch {
+      // Error surfaced via enquiryMutation.error
+    }
   };
 
   if (inquirySent) {
@@ -203,6 +217,12 @@ export function HomeInquiryForm() {
         )}
       </label>
 
+      {enquiryMutation.isError && (
+        <p className="sm:col-span-2 text-[12px] text-red-500">
+          {enquiryMutation.error.message}
+        </p>
+      )}
+
       <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-3 pt-2">
         <a
           href={`https://wa.me/${WHATSAPP_NUMBER}`}
@@ -215,9 +235,10 @@ export function HomeInquiryForm() {
         </a>
         <button
           type="submit"
-          className="rounded-xl bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary px-6 py-2.5 text-[13px] font-semibold hover:opacity-90 inline-flex items-center gap-1.5"
+          disabled={enquiryMutation.isPending}
+          className="rounded-xl bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary px-6 py-2.5 text-[13px] font-semibold hover:opacity-90 disabled:opacity-60 inline-flex items-center gap-1.5"
         >
-          <span>Send Inquiry</span>
+          <span>{enquiryMutation.isPending ? "Sending..." : "Send Inquiry"}</span>
           <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
         </button>
       </div>

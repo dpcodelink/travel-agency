@@ -3,6 +3,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Star } from "lucide-react";
 import { PACKAGES } from "@/lib/travelData";
+import { fetchPackageBySlug } from "@/lib/travelApi";
 import { PackageProposalForm } from "@/components/PackageProposalForm";
 
 export function generateStaticParams() {
@@ -36,7 +37,7 @@ async function PackageDetailContent({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const pkg = PACKAGES.find((p) => p.slug === slug);
+  const pkg = await fetchPackageBySlug(slug);
   if (!pkg) notFound();
 
   return (

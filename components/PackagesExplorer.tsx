@@ -4,9 +4,10 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
 import { CustomSelect } from "@/components/CustomSelect";
-import { PACKAGES } from "@/lib/travelData";
+import { usePackagesQuery } from "@/hooks/useTravelQueries";
 
 export function PackagesExplorer() {
+  const { data: packages } = usePackagesQuery();
   const [regionFilter, setRegionFilter] = useState("All Regions");
   const [durationFilter, setDurationFilter] = useState("Any Duration");
   const [budgetFilter, setBudgetFilter] = useState("All Tiers");
@@ -17,7 +18,7 @@ export function PackagesExplorer() {
     budget: "All Tiers",
   });
 
-  const filtered = PACKAGES.filter((pkg) => {
+  const filtered = packages.filter((pkg) => {
     if (applied.region === "Italy & Mediterranean" && pkg.country !== "Italy")
       return false;
     if (applied.region === "Japan & East Asia" && pkg.country !== "Japan")

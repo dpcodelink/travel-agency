@@ -1,6 +1,7 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { DESTINATIONS } from "@/lib/travelData";
+import { fetchDestinations } from "@/lib/travelApi";
 
 export default function DestinationsPage() {
   return (
@@ -14,8 +15,25 @@ export default function DestinationsPage() {
         </h1>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {DESTINATIONS.map((dest, idx) => (
+      <Suspense
+        fallback={
+          <div className="py-12 text-center text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            Loading destinations...
+          </div>
+        }
+      >
+        <DestinationsGrid />
+      </Suspense>
+    </main>
+  );
+}
+
+async function DestinationsGrid() {
+  const destinations = await fetchDestinations();
+
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {destinations.map((dest, idx) => (
           <Link
             key={dest.slug}
             href="/packages"
@@ -50,6 +68,5 @@ export default function DestinationsPage() {
           </Link>
         ))}
       </div>
-    </main>
   );
 }

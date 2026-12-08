@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "../css/demos/demo1.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -102,11 +103,69 @@
   --ring: #38bdf8;
 }
 
+.jim-admin,
+.jim-admin body {
+  --background: #ffffff;
+  --foreground: #09090b;
+  --card: #ffffff;
+  --card-foreground: #09090b;
+  --popover: #ffffff;
+  --popover-foreground: #09090b;
+  --primary: #e85d2c;
+  --primary-foreground: #ffffff;
+  --secondary: #f4f4f5;
+  --secondary-foreground: #18181b;
+  --muted: #f4f4f5;
+  --muted-foreground: #71717a;
+  --accent: #f4f4f5;
+  --accent-foreground: #18181b;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: oklch(94% 0.004 286.32);
+  --input: #e4e4e7;
+  --ring: #e85d2c;
+  --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  background-color: #ffffff !important;
+  color: #09090b !important;
+}
+
+.dark .jim-admin,
+.dark.jim-admin,
+.dark .jim-admin body {
+  --background: #09090b;
+  --foreground: #fafafa;
+  --card: #09090b;
+  --card-foreground: #fafafa;
+  --popover: #09090b;
+  --popover-foreground: #fafafa;
+  --primary: #e85d2c;
+  --primary-foreground: #ffffff;
+  --secondary: #27272a;
+  --secondary-foreground: #fafafa;
+  --muted: #18181b;
+  --muted-foreground: #71717a;
+  --accent: #18181b;
+  --accent-foreground: #fafafa;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #27272a;
+  --input: #27272a;
+  --ring: #e85d2c;
+  --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  background-color: #09090b !important;
+  color: #fafafa !important;
+}
+
 body {
   font-family: var(--font-body);
 }
 
 @layer base {
+  * {
+    @apply border-border;
+  }
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
   a[href] {

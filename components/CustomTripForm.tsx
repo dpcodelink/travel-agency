@@ -9,6 +9,7 @@ import { isValidPhoneNumber } from "react-phone-number-input";
 import { CustomSelect } from "@/components/CustomSelect";
 import { PhoneInput } from "@/components/common/phone-input";
 import { WHATSAPP_NUMBER } from "@/lib/travelData";
+import { useSubmitEnquiryMutation } from "@/hooks/useTravelQueries";
 
 const customTripSchema = z.object({
   destination: z.string().min(1, "Please select a destination"),
@@ -36,6 +37,7 @@ type CustomTripValues = z.infer<typeof customTripSchema>;
 
 export function CustomTripForm() {
   const [submitted, setSubmitted] = useState(false);
+  const enquiryMutation = useSubmitEnquiryMutation();
 
   const {
     register,
@@ -56,9 +58,24 @@ export function CustomTripForm() {
     },
   });
 
-  const onSubmit = () => {
-    setSubmitted(true);
-    reset();
+  const onSubmit = async (values: CustomTripValues) => {
+    try {
+      await enquiryMutation.mutateAsync({
+        fullName: "Custom Trip Inquiry",
+        whatsapp: values.whatsapp,
+        destination: values.destination,
+        travelDates: values.travelDates,
+        travelers: values.travelers,
+        hotelTier: values.hotelTier,
+        budget: values.budget,
+        notes: values.notes || "",
+        type: "custom_trip",
+      });
+      setSubmitted(true);
+      reset();
+    } catch {
+      // Error surfaced via enquiryMutation.error
+    }
   };
 
   if (submitted) {
@@ -238,6 +255,12 @@ export function CustomTripForm() {
         )}
       </label>
 
+      {enquiryMutation.isError && (
+        <p className="sm:col-span-2 text-[12px] text-red-500">
+          {enquiryMutation.error.message}
+        </p>
+      )}
+
       <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-3 pt-2">
         <a
           href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
@@ -252,9 +275,10 @@ export function CustomTripForm() {
         </a>
         <button
           type="submit"
-          className="rounded-xl bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary px-6 py-2.5 text-[13px] font-semibold hover:opacity-90 inline-flex items-center gap-1.5"
+          disabled={enquiryMutation.isPending}
+          className="rounded-xl bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary px-6 py-2.5 text-[13px] font-semibold hover:opacity-90 disabled:opacity-60 inline-flex items-center gap-1.5"
         >
-          <span>Submit Custom Brief</span>
+          <span>{enquiryMutation.isPending ? "Submitting..." : "Submit Custom Brief"}</span>
           <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
         </button>
       </div>

@@ -4,39 +4,45 @@ import { ChevronDown, Phone, Mail, Clock, ArrowRight, Star } from "lucide-react"
 import { HeroSearchBar } from "@/components/HeroSearchBar";
 import { StyleChipsBar } from "@/components/StyleChipsBar";
 import { HomeInquiryForm } from "@/components/HomeInquiryForm";
+import EditableText from "@/components/editor/EditableText";
+import EditableImage from "@/components/editor/EditableImage";
 
 export default function HomePage() {
   return (
     <main className="flex-1 flex flex-col">
       {/* Full-Width Edge-to-Edge Hero + Integrated Tabbed Search */}
       <section className="relative w-full min-h-[520px] flex flex-col justify-between py-12 px-6 lg:px-10 overflow-hidden">
-        <Image
-          src="/images/amalfi-coast.jpg"
+        <EditableImage
+          propId="heroImage"
+          fallbackSrc="/images/amalfi-coast.jpg"
           alt="Amalfi Coast editorial coastal cliffside"
-          fill
-          priority
-          loading="eager"
-          sizes="100vw"
-          className="object-cover"
+          className="absolute inset-0 w-full h-full"
+          imageClassName="w-full h-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-light-on-surface/55 via-light-on-surface/45 to-light-on-surface/85" />
+        <div className="absolute inset-0 bg-gradient-to-b from-light-on-surface/55 via-light-on-surface/45 to-light-on-surface/85 pointer-events-none" />
 
         <div className="relative z-10 w-full max-w-[1440px] mx-auto flex flex-col items-center justify-between gap-8 flex-1">
           {/* Top Pill */}
-          <span className="rounded-full bg-light-surface-container-lowest/90 text-light-primary px-4 py-1 text-[12px] font-semibold tracking-[0.3px]">
-            ISSUE NO. 14 · 2027 COASTAL &amp; ALPINE COLLECTION
-          </span>
+          <EditableText
+            propId="heroBadge"
+            fallback="ISSUE NO. 14 · 2027 COASTAL & ALPINE COLLECTION"
+            className="rounded-full bg-light-surface-container-lowest/90 text-light-primary px-4 py-1 text-[12px] font-semibold tracking-[0.3px]"
+          />
 
           {/* Centered Editorial Headline */}
           <div className="max-w-3xl mx-auto text-center flex flex-col gap-3">
-            <h1 className="font-display text-[32px] sm:text-[44px] leading-[1.14] tracking-[-0.8px] font-bold text-light-on-primary text-balance">
-              Journeys written in <em className="italic">unhurried</em> detail.
-            </h1>
-            <p className="text-[15px] leading-[23px] text-light-on-primary/90 max-w-2xl mx-auto">
-              Handpicked coastal retreats, alpine rail routes, and private local
-              hosts across 34 countries — curated end-to-end by Atlas &amp;
-              Tide.
-            </p>
+            <EditableText
+              as="h1"
+              propId="heroTitle"
+              fallback="Journeys written in unhurried detail."
+              className="font-display text-[32px] sm:text-[44px] leading-[1.14] tracking-[-0.8px] font-bold text-light-on-primary text-balance"
+            />
+            <EditableText
+              as="p"
+              propId="heroSubtitle"
+              fallback="Handpicked coastal retreats, alpine rail routes, and private local hosts across 34 countries — curated end-to-end by Atlas & Tide."
+              className="text-[15px] leading-[23px] text-light-on-primary/90 max-w-2xl mx-auto"
+            />
           </div>
 
           {/* Wide Integrated Tabbed Search Bar */}
@@ -54,9 +60,12 @@ export default function HomePage() {
             <span className="font-mono text-[12px] text-light-secondary dark:text-dark-secondary">
               01 / FEATURED PACKAGES
             </span>
-            <h2 className="font-display text-[26px] sm:text-[30px] font-bold tracking-[-0.5px] text-light-on-surface dark:text-dark-on-surface mt-0.5">
-              Featured Journeys
-            </h2>
+            <EditableText
+              as="h2"
+              propId="featuredTitle"
+              fallback="Featured Journeys"
+              className="font-display text-[26px] sm:text-[30px] font-bold tracking-[-0.5px] text-light-on-surface dark:text-dark-on-surface mt-0.5"
+            />
           </div>
           <Link
             href="/packages"
@@ -216,9 +225,12 @@ export default function HomePage() {
       {/* Curated Regions */}
       <section className="w-full max-w-[1440px] mx-auto px-6 lg:px-10 pb-14 flex flex-col gap-6">
         <div className="flex items-end justify-between border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60 pb-4">
-          <h2 className="font-display text-[26px] sm:text-[30px] font-bold text-light-on-surface dark:text-dark-on-surface">
-            Popular Destinations
-          </h2>
+          <EditableText
+            as="h2"
+            propId="destinationsTitle"
+            fallback="Popular Destinations"
+            className="font-display text-[26px] sm:text-[30px] font-bold text-light-on-surface dark:text-dark-on-surface"
+          />
           <Link
             href="/destinations"
             className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-light-secondary dark:text-dark-secondary hover:underline"
