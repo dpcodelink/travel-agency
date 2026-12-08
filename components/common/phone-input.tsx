@@ -102,7 +102,7 @@ const CountrySelect = ({
                     )}
                     onClick={() => {
                       onChange(
-                        (option.value === "" ? undefined : option.value) as any,
+                        (option.value === "" ? undefined : option.value) as unknown as string,
                       );
                       setOpen(false);
                       setSearch("");

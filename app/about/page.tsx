@@ -1,4 +1,6 @@
-﻿const SPECIALISTS = [
+import Image from "next/image";
+
+const SPECIALISTS = [
   {
     name: "Elena Rostova",
     role: "FOUNDER & EDITOR",
@@ -70,11 +72,16 @@ export default function AboutPage() {
               key={person.name}
               className="rounded-2xl border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm overflow-hidden"
             >
-              <img
-                src={person.img}
-                alt={person.name}
-                className="h-56 w-full object-cover"
-              />
+              <div className="relative h-56 w-full">
+                <Image
+                  src={person.img}
+                  alt={person.name}
+                  fill
+                  loading="eager"
+                  sizes="(max-width: 768px) 100vw, 33vw"
+                  className="object-cover"
+                />
+              </div>
               <div className="p-5">
                 <span className="font-mono text-[12px] text-light-secondary dark:text-dark-secondary">
                   {person.role}

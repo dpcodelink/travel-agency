@@ -1,8 +1,9 @@
-import Link from "next/link";
 import { Suspense } from "react";
+import Image from "next/image";
 import { notFound } from "next/navigation";
-import { MessageCircle, Star } from "lucide-react";
-import { PACKAGES, WHATSAPP_NUMBER } from "@/lib/travelData";
+import { Star } from "lucide-react";
+import { PACKAGES } from "@/lib/travelData";
+import { PackageProposalForm } from "@/components/PackageProposalForm";
 
 export function generateStaticParams() {
   return PACKAGES.map((pkg) => ({ slug: pkg.slug }));
@@ -94,45 +95,10 @@ async function PackageDetailContent({
             </div>
           </div>
 
-          <div className="flex flex-col gap-3">
-            <label className="flex flex-col gap-1">
-              <span className="text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                Preferred Travel Month
-              </span>
-              <input
-                type="text"
-                placeholder="September 2027"
-                className="rounded-lg border border-light-outline-variant/80 dark:border-dark-outline-variant/80 bg-light-surface-container-low dark:bg-dark-surface-container px-3.5 py-2.5 text-[13px]"
-              />
-            </label>
-            <label className="flex flex-col gap-1">
-              <span className="text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                WhatsApp Number
-              </span>
-              <input
-                type="tel"
-                placeholder="+1 (555) 234-5678"
-                className="rounded-lg border border-light-outline-variant/80 dark:border-dark-outline-variant/80 bg-light-surface-container-low dark:bg-dark-surface-container px-3.5 py-2.5 text-[13px]"
-              />
-            </label>
-            <Link
-              href="/custom-trip"
-              className="w-full rounded-xl bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary py-2.5 text-center text-[13px] font-semibold hover:opacity-90"
-            >
-              Request Proposal
-            </Link>
-            <a
-              href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-                `Hello! I'm interested in the ${pkg.title} (${pkg.duration}) package.`,
-              )}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full rounded-xl bg-whatsapp text-on-whatsapp py-2.5 text-[13px] font-semibold inline-flex items-center justify-center gap-2 hover:opacity-90"
-            >
-              <MessageCircle className="w-4 h-4" aria-hidden="true" />
-              <span>Chat on WhatsApp</span>
-            </a>
-          </div>
+          <PackageProposalForm
+            packageTitle={pkg.title}
+            duration={pkg.duration}
+          />
         </div>
       </aside>
 
@@ -140,10 +106,14 @@ async function PackageDetailContent({
       <div className="lg:col-span-8 flex flex-col gap-8">
         {/* Lead Feature Photograph */}
         <div className="relative h-80 sm:h-96 rounded-2xl border border-light-outline-variant/70 dark:border-dark-outline-variant/70 shadow-sm overflow-hidden">
-          <img
+          <Image
             src={pkg.image}
             alt={pkg.title}
-            className="w-full h-full object-cover"
+            fill
+            priority
+            loading="eager"
+            sizes="(max-width: 1024px) 100vw, 66vw"
+            className="object-cover"
           />
           <span className="absolute bottom-4 left-4 rounded-full bg-light-surface-container-lowest/95 dark:bg-dark-surface/95 text-light-on-surface dark:text-dark-on-surface px-4 py-1.5 font-mono text-[12px] border border-light-outline-variant/70 dark:border-dark-outline-variant/70 uppercase">
             {pkg.country} · {pkg.category} · {pkg.season}
@@ -169,11 +139,13 @@ async function PackageDetailContent({
                   key={item.day}
                   className="rounded-2xl border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm overflow-hidden grid grid-cols-1 sm:grid-cols-12"
                 >
-                  <div className="sm:col-span-5 min-h-[200px]">
-                    <img
+                  <div className="relative sm:col-span-5 min-h-[200px]">
+                    <Image
                       src={chapterImg}
                       alt={item.title}
-                      className="w-full h-full object-cover"
+                      fill
+                      sizes="(max-width: 640px) 100vw, 28vw"
+                      className="object-cover"
                     />
                   </div>
                   <div className="sm:col-span-7 p-6 flex flex-col justify-center gap-2">

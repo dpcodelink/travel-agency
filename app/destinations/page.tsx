@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { DESTINATIONS } from "@/lib/travelData";
 
 export default function DestinationsPage() {
@@ -14,17 +15,22 @@ export default function DestinationsPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {DESTINATIONS.map((dest) => (
+        {DESTINATIONS.map((dest, idx) => (
           <Link
             key={dest.slug}
             href="/packages"
             className="group rounded-2xl border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm overflow-hidden flex flex-col"
           >
-            <img
-              src={dest.image}
-              alt={dest.name}
-              className="h-52 w-full object-cover"
-            />
+            <div className="relative h-52 w-full">
+              <Image
+                src={dest.image}
+                alt={dest.name}
+                fill
+                loading={idx < 3 ? "eager" : undefined}
+                sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                className="object-cover"
+              />
+            </div>
             <div className="p-6 flex flex-col gap-2">
               <div className="flex items-center justify-between">
                 <span className="font-mono text-[12px] text-light-secondary dark:text-dark-secondary uppercase">

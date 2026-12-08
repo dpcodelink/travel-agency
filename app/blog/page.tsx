@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 
 const FEATURED_IMG =
@@ -30,11 +31,14 @@ export default function BlogPage() {
     <main className="flex-1 w-full max-w-[1440px] mx-auto px-6 lg:px-10 py-12 flex flex-col gap-10">
       {/* Featured Magazine Article */}
       <article className="rounded-2xl border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-        <div className="lg:col-span-7 h-72 lg:h-auto overflow-hidden">
-          <img
+        <div className="relative lg:col-span-7 h-72 lg:h-auto lg:min-h-[300px] overflow-hidden">
+          <Image
             src={FEATURED_IMG}
             alt="Packing flatlay"
-            className="w-full h-full object-cover"
+            fill
+            loading="eager"
+            sizes="(max-width: 1024px) 100vw, 58vw"
+            className="object-cover"
           />
         </div>
         <div className="lg:col-span-5 p-8 flex flex-col justify-center gap-3">
@@ -65,11 +69,15 @@ export default function BlogPage() {
             key={guide.title}
             className="rounded-2xl border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm overflow-hidden"
           >
-            <img
-              src={guide.img}
-              alt={guide.title}
-              className="h-44 w-full object-cover"
-            />
+            <div className="relative h-44 w-full">
+              <Image
+                src={guide.img}
+                alt={guide.title}
+                fill
+                sizes="(max-width: 768px) 100vw, 33vw"
+                className="object-cover"
+              />
+            </div>
             <div className="p-6 flex flex-col gap-2">
               <span className="font-mono text-[12px] text-light-secondary dark:text-dark-secondary">
                 {guide.tag}

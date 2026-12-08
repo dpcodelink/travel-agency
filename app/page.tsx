@@ -1,43 +1,23 @@
-"use client";
-
 import Link from "next/link";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import {
-  Search,
-  MessageCircle,
-  ChevronDown,
-  Phone,
-  Mail,
-  Clock,
-  CheckCircle2,
-  ArrowRight,
-  Star,
-} from "lucide-react";
-import { WHATSAPP_NUMBER } from "@/lib/travelData";
-import { CustomSelect } from "@/components/CustomSelect";
-import { PhoneInput } from "@/components/common/phone-input";
-import { isValidPhoneNumber } from "react-phone-number-input";
-
-const SEARCH_TABS = ["Holiday Packages", "Private Villas", "Scenic Rail"];
-const STYLE_CHIPS = ["Honeymoon", "Adventure", "Family", "Luxury", "Weekend"];
+import Image from "next/image";
+import { ChevronDown, Phone, Mail, Clock, ArrowRight, Star } from "lucide-react";
+import { HeroSearchBar } from "@/components/HeroSearchBar";
+import { StyleChipsBar } from "@/components/StyleChipsBar";
+import { HomeInquiryForm } from "@/components/HomeInquiryForm";
 
 export default function HomePage() {
-  const router = useRouter();
-  const [activeTab, setActiveTab] = useState("Holiday Packages");
-  const [activeStyle, setActiveStyle] = useState("Honeymoon");
-  const [inquiryPhone, setInquiryPhone] = useState("");
-  const [phoneError, setPhoneError] = useState<string | null>(null);
-  const [inquirySent, setInquirySent] = useState(false);
-
   return (
     <main className="flex-1 flex flex-col">
       {/* Full-Width Edge-to-Edge Hero + Integrated Tabbed Search */}
       <section className="relative w-full min-h-[520px] flex flex-col justify-between py-12 px-6 lg:px-10 overflow-hidden">
-        <img
+        <Image
           src="/images/amalfi-coast.jpg"
           alt="Amalfi Coast editorial coastal cliffside"
-          className="absolute inset-0 w-full h-full object-cover"
+          fill
+          priority
+          loading="eager"
+          sizes="100vw"
+          className="object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-light-on-surface/55 via-light-on-surface/45 to-light-on-surface/85" />
 
@@ -60,126 +40,12 @@ export default function HomePage() {
           </div>
 
           {/* Wide Integrated Tabbed Search Bar */}
-          <div className="w-full max-w-5xl mx-auto rounded-2xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant/80 dark:border-dark-outline-variant/80 p-4 shadow-xl flex flex-col gap-3.5">
-            <div className="flex items-center justify-between gap-3 border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60 pb-2.5 flex-wrap">
-              <div className="flex items-center gap-2">
-                {SEARCH_TABS.map((tab) => (
-                  <button
-                    key={tab}
-                    type="button"
-                    onClick={() => setActiveTab(tab)}
-                    className={`rounded-lg px-3.5 py-1.5 text-[12px] font-semibold transition-colors ${
-                      activeTab === tab
-                        ? "bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary"
-                        : "text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low"
-                    }`}
-                  >
-                    {tab}
-                  </button>
-                ))}
-              </div>
-              <span className="hidden sm:inline-flex items-center gap-1 font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-                4.9 <Star className="w-3 h-3 fill-current" aria-hidden="true" /> · 10,000+ GUESTS
-              </span>
-            </div>
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                router.push("/packages");
-              }}
-              className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end"
-            >
-              <label className="md:col-span-4 flex flex-col gap-1">
-                <span className="text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  Destination
-                </span>
-                <input
-                  type="text"
-                  placeholder="Amalfi, Kyoto, Patagonia, Marrakech..."
-                  className="w-full rounded-lg border border-light-outline-variant/80 dark:border-dark-outline-variant/80 bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface px-3.5 py-2.5 text-[13px]"
-                />
-              </label>
-
-              <div className="md:col-span-3 flex flex-col gap-1">
-                <span className="text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  Duration
-                </span>
-                <CustomSelect
-                  ariaLabel="Duration"
-                  options={["5 – 7 Days", "8 – 12 Days", "14+ Days"]}
-                />
-              </div>
-
-              <div className="md:col-span-3 flex flex-col gap-1">
-                <span className="text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  Budget
-                </span>
-                <CustomSelect
-                  ariaLabel="Budget"
-                  options={[
-                    "$2,000 – $3,500",
-                    "$3,500 – $6,000",
-                    "$6,000+ Private",
-                  ]}
-                />
-              </div>
-
-              <div className="md:col-span-2 flex items-center gap-2">
-                <button
-                  type="submit"
-                  className="flex-1 rounded-lg bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary py-2.5 px-4 text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 hover:opacity-90 transition-opacity"
-                >
-                  <Search className="w-4 h-4" aria-hidden="true" />
-                  <span>Explore</span>
-                </button>
-                <a
-                  href="#inquiry"
-                  aria-label="Chat on WhatsApp"
-                  className="rounded-lg bg-whatsapp text-on-whatsapp py-2.5 px-3 text-[13px] font-semibold inline-flex items-center justify-center hover:opacity-90 transition-opacity"
-                >
-                  <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                </a>
-              </div>
-            </form>
-          </div>
+          <HeroSearchBar />
         </div>
       </section>
 
       {/* Full-Width Trip Categories Strip */}
-      <section
-        aria-label="Trip Categories"
-        className="w-full border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60 bg-light-surface-container-lowest dark:bg-dark-surface-container-low"
-      >
-        <div className="w-full max-w-[1440px] mx-auto px-6 lg:px-10 py-4 flex items-center justify-between gap-4 overflow-x-auto">
-          <div className="flex items-center gap-3">
-            <span className="font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0 mr-2">
-              CURATED BY STYLE:
-            </span>
-            {STYLE_CHIPS.map((style) => (
-              <button
-                key={style}
-                type="button"
-                onClick={() => setActiveStyle(style)}
-                className={`shrink-0 rounded-full border px-4 py-1.5 text-[12px] font-semibold transition-colors ${
-                  activeStyle === style
-                    ? "border-light-primary dark:border-dark-primary bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary"
-                    : "border-light-outline-variant/80 dark:border-dark-outline-variant/80 bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface hover:border-light-primary"
-                }`}
-              >
-                {style}
-              </button>
-            ))}
-          </div>
-          <Link
-            href="/custom-trip"
-            className="hidden md:inline-flex items-center gap-1 text-[12px] font-semibold text-light-secondary dark:text-dark-secondary hover:underline shrink-0"
-          >
-            <span>Need a custom route?</span>
-            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-          </Link>
-        </div>
-      </section>
+      <StyleChipsBar />
 
       {/* Featured Packages (Large Feature Card + Right Stacked Pair) */}
       <section className="w-full max-w-[1440px] mx-auto px-6 lg:px-10 py-14 flex flex-col gap-6">
@@ -208,10 +74,13 @@ export default function HomePage() {
             className="group lg:col-span-7 rounded-2xl border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm overflow-hidden flex flex-col justify-between"
           >
             <div className="relative h-80 overflow-hidden">
-              <img
+              <Image
                 src="/images/amalfi-coast.jpg"
                 alt="Amalfi Coast"
-                className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105"
+                fill
+                loading="eager"
+                sizes="(max-width: 1024px) 100vw, 58vw"
+                className="object-cover transition-transform duration-200 group-hover:scale-105"
               />
               <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2">
                 <span className="rounded-full bg-light-surface-container-lowest/95 dark:bg-dark-surface/95 text-light-on-surface dark:text-dark-on-surface px-3.5 py-1 font-mono text-[12px] border border-light-outline-variant/70 dark:border-dark-outline-variant/70">
@@ -260,10 +129,13 @@ export default function HomePage() {
               className="group rounded-2xl border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm grid grid-cols-12 overflow-hidden"
             >
               <div className="col-span-5 relative overflow-hidden min-h-[210px]">
-                <img
+                <Image
                   src="/images/kyoto-ryokan.jpg"
                   alt="Kyoto Ryokan"
-                  className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105"
+                  fill
+                  loading="eager"
+                  sizes="(max-width: 1024px) 42vw, 20vw"
+                  className="object-cover transition-transform duration-200 group-hover:scale-105"
                 />
                 <span className="inline-flex items-center gap-1 absolute top-3 left-3 rounded-full bg-light-surface-container-lowest/95 dark:bg-dark-surface/95 text-light-on-surface dark:text-dark-on-surface px-2.5 py-0.5 font-mono text-[12px] border border-light-outline-variant/70 dark:border-dark-outline-variant/70">
                   <Star className="w-3 h-3 fill-current" aria-hidden="true" />
@@ -300,10 +172,13 @@ export default function HomePage() {
               className="group rounded-2xl border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm grid grid-cols-12 overflow-hidden"
             >
               <div className="col-span-5 relative overflow-hidden min-h-[210px]">
-                <img
+                <Image
                   src="/images/patagonia.jpg"
                   alt="Patagonia Peaks"
-                  className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105"
+                  fill
+                  loading="eager"
+                  sizes="(max-width: 1024px) 42vw, 20vw"
+                  className="object-cover transition-transform duration-200 group-hover:scale-105"
                 />
                 <span className="inline-flex items-center gap-1 absolute top-3 left-3 rounded-full bg-light-surface-container-lowest/95 dark:bg-dark-surface/95 text-light-on-surface dark:text-dark-on-surface px-2.5 py-0.5 font-mono text-[12px] border border-light-outline-variant/70 dark:border-dark-outline-variant/70">
                   <Star className="w-3 h-3 fill-current" aria-hidden="true" />
@@ -381,11 +256,14 @@ export default function HomePage() {
               href="/destinations"
               className="group rounded-2xl border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm overflow-hidden"
             >
-              <div className="h-48 overflow-hidden">
-                <img
+              <div className="relative h-48 overflow-hidden">
+                <Image
                   src={dest.img}
                   alt={dest.name}
-                  className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105"
+                  fill
+                  loading="eager"
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                  className="object-cover transition-transform duration-200 group-hover:scale-105"
                 />
               </div>
               <div className="p-5 flex items-center justify-between">
@@ -481,10 +359,12 @@ export default function HomePage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <article className="rounded-2xl border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm overflow-hidden grid grid-cols-1 sm:grid-cols-12">
             <div className="sm:col-span-5 relative min-h-[200px]">
-              <img
+              <Image
                 src="/images/dolomites.jpg"
                 alt="Dolomites"
-                className="w-full h-full object-cover"
+                fill
+                sizes="(max-width: 640px) 100vw, 25vw"
+                className="object-cover"
               />
               <span className="absolute top-3 left-3 rounded-full bg-light-secondary text-light-on-secondary px-3 py-0.5 font-mono text-[12px]">
                 SAVE 15%
@@ -524,10 +404,12 @@ export default function HomePage() {
 
           <article className="rounded-2xl border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm overflow-hidden grid grid-cols-1 sm:grid-cols-12">
             <div className="sm:col-span-5 relative min-h-[200px]">
-              <img
+              <Image
                 src="/images/swiss-rail.jpg"
                 alt="Serengeti Safari"
-                className="w-full h-full object-cover"
+                fill
+                sizes="(max-width: 640px) 100vw, 25vw"
+                className="object-cover"
               />
               <span className="absolute top-3 left-3 rounded-full bg-light-secondary text-light-on-secondary px-3 py-0.5 font-mono text-[12px]">
                 $350 OFF
@@ -702,9 +584,11 @@ export default function HomePage() {
             </div>
 
             <div className="rounded-xl border border-light-on-primary/15 dark:border-dark-outline-variant/70 bg-light-on-primary/10 dark:bg-dark-surface p-4 flex items-center gap-4">
-              <img
+              <Image
                 src="/images/elena-rostova.jpg"
                 alt="Elena Rostova"
+                width={48}
+                height={48}
                 className="w-12 h-12 rounded-full object-cover shrink-0 border border-light-on-primary/30"
               />
               <div className="flex flex-col gap-0.5 min-w-0">
@@ -735,127 +619,7 @@ export default function HomePage() {
 
           {/* Right Form Panel */}
           <div className="lg:col-span-7 p-8 lg:p-10">
-            {inquirySent ? (
-              <div className="h-full flex flex-col items-center justify-center text-center gap-3 py-8">
-                <CheckCircle2
-                  className="w-10 h-10 text-whatsapp"
-                  aria-hidden="true"
-                />
-                <h3 className="font-display text-[20px] font-semibold text-light-on-surface dark:text-dark-on-surface">
-                  Inquiry Received
-                </h3>
-                <p className="text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-md">
-                  Elena and our regional desk will reply via WhatsApp and email
-                  within 2 hours.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setInquirySent(false)}
-                  className="text-[12px] font-semibold text-light-secondary dark:text-dark-secondary underline"
-                >
-                  Send another inquiry
-                </button>
-              </div>
-            ) : (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (!inquiryPhone || !isValidPhoneNumber(inquiryPhone)) {
-                    setPhoneError("Please enter a valid WhatsApp number.");
-                    return;
-                  }
-                  setPhoneError(null);
-                  setInquirySent(true);
-                }}
-                className="grid grid-cols-1 sm:grid-cols-2 gap-5"
-              >
-                <label className="flex flex-col gap-1.5">
-                  <span className="text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                    Full Name
-                  </span>
-                  <input
-                    type="text"
-                    required
-                    placeholder="Elena Rostova"
-                    className="rounded-lg border border-light-outline-variant/80 dark:border-dark-outline-variant/80 bg-light-surface-container-low dark:bg-dark-surface-container px-3.5 py-2.5 text-[13px] text-light-on-surface dark:text-dark-on-surface"
-                  />
-                </label>
-
-                <div className="flex flex-col gap-1.5">
-                  <span className="text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                    WhatsApp Number
-                  </span>
-                  <PhoneInput
-                    defaultCountry="IN"
-                    value={inquiryPhone}
-                    onChange={(val: string | undefined) => {
-                      setInquiryPhone(val || "");
-                      if (phoneError) setPhoneError(null);
-                    }}
-                    placeholder="98765 43210"
-                    className="h-10 rounded-lg border-light-outline-variant/80 dark:border-dark-outline-variant/80 bg-light-surface-container-low dark:bg-dark-surface-container"
-                  />
-                  {phoneError && (
-                    <span className="text-[12px] text-red-500">
-                      {phoneError}
-                    </span>
-                  )}
-                </div>
-
-                <label className="flex flex-col gap-1.5">
-                  <span className="text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                    Email Address
-                  </span>
-                  <input
-                    type="email"
-                    required
-                    placeholder="you@example.com"
-                    className="rounded-lg border border-light-outline-variant/80 dark:border-dark-outline-variant/80 bg-light-surface-container-low dark:bg-dark-surface-container px-3.5 py-2.5 text-[13px] text-light-on-surface dark:text-dark-on-surface"
-                  />
-                </label>
-
-                <label className="flex flex-col gap-1.5">
-                  <span className="text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                    Destination &amp; Month
-                  </span>
-                  <input
-                    type="text"
-                    placeholder="Amalfi Coast · September"
-                    className="rounded-lg border border-light-outline-variant/80 dark:border-dark-outline-variant/80 bg-light-surface-container-low dark:bg-dark-surface-container px-3.5 py-2.5 text-[13px] text-light-on-surface dark:text-dark-on-surface"
-                  />
-                </label>
-
-                <label className="sm:col-span-2 flex flex-col gap-1.5">
-                  <span className="text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                    Trip Notes &amp; Preferences
-                  </span>
-                  <textarea
-                    rows={3}
-                    placeholder="Tell us your preferred hotel style, pace, or special occasion..."
-                    className="rounded-lg border border-light-outline-variant/80 dark:border-dark-outline-variant/80 bg-light-surface-container-low dark:bg-dark-surface-container px-3.5 py-2.5 text-[13px] text-light-on-surface dark:text-dark-on-surface resize-none"
-                  />
-                </label>
-
-                <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-3 pt-2">
-                  <a
-                    href={`https://wa.me/${WHATSAPP_NUMBER}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="rounded-xl bg-whatsapp text-on-whatsapp px-5 py-2.5 text-[13px] font-semibold inline-flex items-center gap-2 hover:opacity-90"
-                  >
-                    <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                    <span>Chat on WhatsApp</span>
-                  </a>
-                  <button
-                    type="submit"
-                    className="rounded-xl bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary px-6 py-2.5 text-[13px] font-semibold hover:opacity-90 inline-flex items-center gap-1.5"
-                  >
-                    <span>Send Inquiry</span>
-                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                  </button>
-                </div>
-              </form>
-            )}
+            <HomeInquiryForm />
           </div>
         </div>
       </section>
