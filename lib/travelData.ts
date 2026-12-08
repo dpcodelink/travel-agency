@@ -1,45 +1,18 @@
-﻿export interface TravelPackage {
-  slug: string;
-  title: string;
-  region: string;
-  country: string;
-  duration: string;
-  days: number;
-  price: number;
-  rating: string;
-  category: string;
-  pace: "Relaxed" | "Balanced" | "Active";
-  groupSize: string;
-  season: string;
-  hotelTier: string;
-  badge?: string;
-  image: string;
-  summary: string;
-  highlights: string[];
-  itinerary: { day: string; title: string; description: string }[];
-  inclusions: string[];
-  exclusions: string[];
-}
+import type {
+  TravelPackage,
+  Destination,
+  TravelGuide,
+  Testimonial,
+  FaqItem,
+} from "@/types";
 
-export interface Destination {
-  slug: string;
-  name: string;
-  region: string;
-  bestTime: string;
-  packageCount: number;
-  image: string;
-  tagline: string;
-}
-
-export interface TravelGuide {
-  slug: string;
-  title: string;
-  category: string;
-  readTime: string;
-  date: string;
-  image: string;
-  excerpt: string;
-}
+export type {
+  TravelPackage,
+  Destination,
+  TravelGuide,
+  Testimonial,
+  FaqItem,
+};
 
 export const WHATSAPP_NUMBER = "14158904421";
 
@@ -454,7 +427,7 @@ export const GUIDES: TravelGuide[] = [
   },
 ];
 
-export const TESTIMONIALS = [
+export const TESTIMONIALS: Testimonial[] = [
   {
     name: "Elena & Marcus V.",
     trip: "Amalfi Coast & Capri · 6 Days",
@@ -475,7 +448,7 @@ export const TESTIMONIALS = [
   },
 ];
 
-export const FAQS = [
+export const FAQS: FaqItem[] = [
   {
     q: "Can every itinerary be customized to our dates and pace?",
     a: "Yes. Every journey is 100% private and tailored around your preferred travel dates, hotel tier, and daily pace.",

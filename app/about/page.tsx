@@ -1,6 +1,7 @@
 import Image from "next/image";
+import type { TravelSpecialist } from "@/types";
 
-const SPECIALISTS = [
+const SPECIALISTS: TravelSpecialist[] = [
   {
     name: "Elena Rostova",
     role: "FOUNDER & EDITOR",
