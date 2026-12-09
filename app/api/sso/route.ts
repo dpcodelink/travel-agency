@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { isLocalHost, resolveCookieDomain } from "@/lib/tenantUtils";
+import { TEMPLATE_CONFIG } from "@/config/template.config";
 
 export async function GET(req: NextRequest) {
   const url = req.nextUrl;
   const ticket = url.searchParams.get("ticket");
 
-  const rawNext = url.searchParams.get("next") || "/admin";
+  const rawNext = url.searchParams.get("next") || TEMPLATE_CONFIG.adminBasePath;
   const safeNext =
     rawNext.startsWith("/") &&
     !rawNext.startsWith("//") &&
@@ -14,7 +15,7 @@ export async function GET(req: NextRequest) {
     !rawNext.includes("\r") &&
     !rawNext.includes("\n")
       ? rawNext
-      : "/admin";
+      : TEMPLATE_CONFIG.adminBasePath;
 
   const protocol =
     req.headers.get("x-forwarded-proto") ||
@@ -55,7 +56,7 @@ export async function GET(req: NextRequest) {
         const isDemoHost = Boolean(host?.startsWith("demo-"));
         if (
           isDemoToken
-            ? data.siteName !== "demo-travel"
+            ? data.siteName !== TEMPLATE_CONFIG.demoSiteName
             : !isDemoHost && data.siteName?.startsWith("demo-")
         ) {
           return NextResponse.redirect(new URL("/", baseUrl));

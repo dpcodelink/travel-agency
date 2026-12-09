@@ -43,13 +43,8 @@ export const MENU_SIDEBAR: MenuConfig = [
     path: "/admin/guides",
   },
   {
-    title: "Settings",
+    title: "Account Settings",
     icon: Settings,
-    children: [
-      {
-        title: "Email SMTP Settings",
-        path: "/admin/settings",
-      },
-    ],
+    path: "/admin/settings",
   },
 ];

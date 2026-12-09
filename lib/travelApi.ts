@@ -155,12 +155,60 @@ export async function fetchAdminDashboard(): Promise<TravelDashboardData | null>
   }
 }
 
-export async function fetchAdminPackages(): Promise<AdminPackageItem[]> {
-  const res = await apiClient.get<{ data?: AdminPackageItem[] }>(
-    "/admin/packages",
-    { params: { limit: 100 } },
-  );
-  return res.data?.data || [];
+export interface PaginationMeta {
+  totalItems: number;
+  totalPages: number;
+  currentPage: number;
+  itemsPerPage?: number;
+}
+
+export interface PaginatedResponse<T> {
+  data: T[];
+  pagination: PaginationMeta;
+}
+
+export interface AdminListParams {
+  page?: number;
+  limit?: number;
+  search?: string;
+  status?: string;
+  type?: string;
+}
+
+const DEFAULT_PAGINATION: PaginationMeta = {
+  totalItems: 0,
+  totalPages: 1,
+  currentPage: 1,
+};
+
+async function fetchAdminPaginated<T>(
+  endpoint: string,
+  params?: AdminListParams,
+): Promise<PaginatedResponse<T>> {
+  const res = await apiClient.get<{
+    data?: T[];
+    pagination?: PaginationMeta;
+  }>(endpoint, {
+    params: {
+      page: params?.page ?? 1,
+      limit: params?.limit ?? 10,
+      ...(params?.search ? { search: params.search } : {}),
+      ...(params?.status && params.status !== "all"
+        ? { status: params.status }
+        : {}),
+      ...(params?.type && params.type !== "all" ? { type: params.type } : {}),
+    },
+  });
+  return {
+    data: res.data?.data || [],
+    pagination: res.data?.pagination || DEFAULT_PAGINATION,
+  };
+}
+
+export function fetchAdminPackages(
+  params?: AdminListParams,
+): Promise<PaginatedResponse<AdminPackageItem>> {
+  return fetchAdminPaginated<AdminPackageItem>("/admin/packages", params);
 }
 
 export async function createAdminPackage(payload: Partial<AdminPackageItem>) {
@@ -205,14 +253,13 @@ export async function deleteAdminPackage(id: string) {
   }
 }
 
-export async function fetchAdminDestinations(): Promise<
-  AdminDestinationItem[]
-> {
-  const res = await apiClient.get<{ data?: AdminDestinationItem[] }>(
+export function fetchAdminDestinations(
+  params?: AdminListParams,
+): Promise<PaginatedResponse<AdminDestinationItem>> {
+  return fetchAdminPaginated<AdminDestinationItem>(
     "/admin/destinations",
-    { params: { limit: 100 } },
+    params,
   );
-  return res.data?.data || [];
 }
 
 export async function createAdminDestination(
@@ -247,12 +294,10 @@ export async function deleteAdminDestination(id: string) {
   }
 }
 
-export async function fetchAdminGuides(): Promise<AdminGuideItem[]> {
-  const res = await apiClient.get<{ data?: AdminGuideItem[] }>(
-    "/admin/guides",
-    { params: { limit: 100 } },
-  );
-  return res.data?.data || [];
+export function fetchAdminGuides(
+  params?: AdminListParams,
+): Promise<PaginatedResponse<AdminGuideItem>> {
+  return fetchAdminPaginated<AdminGuideItem>("/admin/guides", params);
 }
 
 export async function createAdminGuide(payload: Partial<AdminGuideItem>) {
@@ -285,15 +330,10 @@ export async function deleteAdminGuide(id: string) {
   }
 }
 
-export async function fetchAdminEnquiries(params?: {
-  status?: string;
-  type?: string;
-}): Promise<AdminEnquiryItem[]> {
-  const res = await apiClient.get<{ data?: AdminEnquiryItem[] }>(
-    "/admin/enquiries",
-    { params: { limit: 100, ...params } },
-  );
-  return res.data?.data || [];
+export function fetchAdminEnquiries(
+  params?: AdminListParams,
+): Promise<PaginatedResponse<AdminEnquiryItem>> {
+  return fetchAdminPaginated<AdminEnquiryItem>("/admin/enquiries", params);
 }
 
 export async function updateAdminEnquiry(

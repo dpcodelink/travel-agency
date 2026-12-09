@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { CustomSelect } from "@/components/CustomSelect";
 import { usePackagesQuery } from "@/hooks/useTravelQueries";
+import { formatPrice } from "@/lib/currency";
 
 export function PackagesExplorer() {
   const { data: packages } = usePackagesQuery();
@@ -133,7 +134,7 @@ export function PackagesExplorer() {
                 </div>
                 <div className="pt-3 border-t border-light-outline-variant/60 dark:border-dark-outline-variant/60 flex items-center justify-between">
                   <span className="text-[15px] font-semibold tabular-nums">
-                    ${pkg.price.toLocaleString()}
+                    {formatPrice(pkg.price, pkg.currency)}
                   </span>
                   <Link
                     href={`/packages/${pkg.slug}`}

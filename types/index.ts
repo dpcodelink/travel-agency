@@ -43,6 +43,7 @@ export interface TravelPackage {
   days: number;
   price: number;
   originalPrice?: number;
+  currency?: string;
   rating: string;
   reviewsCount?: number;
   category: PackageCategory;

@@ -7,6 +7,7 @@ import {
   isPlatformHost,
   pickAuthToken,
 } from "@/lib/tenantUtils";
+import { TEMPLATE_CONFIG } from "@/config/template.config";
 
 export const config = {
   matcher: [
@@ -118,7 +119,7 @@ export async function proxy(req: NextRequest) {
   const platformUrl = `${platformProto}//${cleanPlatform}`;
 
   // 1. Admin Dashboard Authorization Check
-  if (url.pathname.startsWith("/admin")) {
+  if (url.pathname.startsWith(TEMPLATE_CONFIG.adminBasePath)) {
     const token = extractToken(req);
     const reqHost =
       req.headers.get("x-forwarded-host") || req.headers.get("host");
@@ -149,8 +150,8 @@ export async function proxy(req: NextRequest) {
     const isSuperAdmin =
       payload?.role === "super_admin" || payload?.role === "superadmin";
     const isAuthorized = isDemoHost
-      ? subdomain === "demo-travel" &&
-        (isSuperAdmin || payload?.siteName === "demo-travel")
+      ? subdomain === TEMPLATE_CONFIG.demoSiteName &&
+        (isSuperAdmin || payload?.siteName === TEMPLATE_CONFIG.demoSiteName)
       : !payload?.isDemo;
 
     if (!payload || !isAuthorized) {
@@ -169,7 +170,9 @@ export async function proxy(req: NextRequest) {
     if (token) {
       const payload = await verifyJwtSignature(token);
       if (payload) {
-        return NextResponse.redirect(new URL("/admin", req.url));
+        return NextResponse.redirect(
+          new URL(TEMPLATE_CONFIG.adminBasePath, req.url),
+        );
       }
     }
     return NextResponse.redirect(new URL(`${platformUrl}/login`));

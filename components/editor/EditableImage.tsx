@@ -90,6 +90,7 @@ export default function EditableImage({
   if (!isEditMode) {
     if (!displaySrc) return null;
     return (
+      // eslint-disable-next-line @next/next/no-img-element
       <img
         src={displaySrc}
         alt={alt}
@@ -106,6 +107,7 @@ export default function EditableImage({
       style={{ cursor: "pointer", ...style }}
     >
       {displaySrc && (
+        // eslint-disable-next-line @next/next/no-img-element
         <img
           src={displaySrc}
           alt={alt}

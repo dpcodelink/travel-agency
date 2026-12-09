@@ -1,6 +1,11 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import {
   createAdminDestination,
   createAdminGuide,
@@ -29,8 +34,10 @@ import {
   type AdminDestinationItem,
   type AdminEnquiryItem,
   type AdminGuideItem,
+  type AdminListParams,
   type AdminPackageItem,
   type CreateTravelEnquiryPayload,
+  type PaginatedResponse,
   type SmtpCredentialsPayload,
 } from "@/lib/travelApi";
 import { DESTINATIONS, GUIDES, PACKAGES } from "@/lib/travelData";
@@ -41,11 +48,23 @@ export const travelQueryKeys = {
   destinations: ["travel", "destinations"] as const,
   guides: ["travel", "guides"] as const,
   adminDashboard: ["travel", "admin", "dashboard"] as const,
-  adminPackages: ["travel", "admin", "packages"] as const,
-  adminDestinations: ["travel", "admin", "destinations"] as const,
-  adminGuides: ["travel", "admin", "guides"] as const,
-  adminEnquiries: (status?: string, type?: string) =>
-    ["travel", "admin", "enquiries", status || "all", type || "all"] as const,
+  adminPackages: (params?: AdminListParams) =>
+    ["travel", "admin", "packages", params?.page ?? 1, params?.limit ?? 10, params?.search ?? ""] as const,
+  adminDestinations: (params?: AdminListParams) =>
+    ["travel", "admin", "destinations", params?.page ?? 1, params?.limit ?? 10, params?.search ?? ""] as const,
+  adminGuides: (params?: AdminListParams) =>
+    ["travel", "admin", "guides", params?.page ?? 1, params?.limit ?? 10, params?.search ?? ""] as const,
+  adminEnquiries: (params?: AdminListParams) =>
+    [
+      "travel",
+      "admin",
+      "enquiries",
+      params?.page ?? 1,
+      params?.limit ?? 10,
+      params?.status || "all",
+      params?.type || "all",
+      params?.search ?? "",
+    ] as const,
   adminSmtp: ["travel", "admin", "smtp"] as const,
 };
 
@@ -82,38 +101,74 @@ export function useAdminDashboardQuery() {
   });
 }
 
-export function useAdminPackagesQuery() {
+export interface AdminQueryOptions<T> extends AdminListParams {
+  initialData?: PaginatedResponse<T>;
+  isInitialQuery?: boolean;
+}
+
+export function useAdminPackagesQuery(
+  opts?: AdminQueryOptions<AdminPackageItem>,
+) {
+  const useInitial = Boolean(opts?.isInitialQuery && opts?.initialData);
   return useQuery({
-    queryKey: travelQueryKeys.adminPackages,
-    queryFn: () => fetchAdminPackages(),
+    queryKey: travelQueryKeys.adminPackages(opts),
+    queryFn: () => fetchAdminPackages(opts),
+    initialData: useInitial ? opts?.initialData : undefined,
+    placeholderData: keepPreviousData,
+    staleTime: 60 * 1000,
+    refetchOnMount: useInitial ? false : true,
   });
 }
 
-export function useAdminDestinationsQuery() {
+export function useAdminDestinationsQuery(
+  opts?: AdminQueryOptions<AdminDestinationItem>,
+) {
+  const useInitial = Boolean(opts?.isInitialQuery && opts?.initialData);
   return useQuery({
-    queryKey: travelQueryKeys.adminDestinations,
-    queryFn: () => fetchAdminDestinations(),
+    queryKey: travelQueryKeys.adminDestinations(opts),
+    queryFn: () => fetchAdminDestinations(opts),
+    initialData: useInitial ? opts?.initialData : undefined,
+    placeholderData: keepPreviousData,
+    staleTime: 60 * 1000,
+    refetchOnMount: useInitial ? false : true,
   });
 }
 
-export function useAdminGuidesQuery() {
+export function useAdminGuidesQuery(opts?: AdminQueryOptions<AdminGuideItem>) {
+  const useInitial = Boolean(opts?.isInitialQuery && opts?.initialData);
   return useQuery({
-    queryKey: travelQueryKeys.adminGuides,
-    queryFn: () => fetchAdminGuides(),
+    queryKey: travelQueryKeys.adminGuides(opts),
+    queryFn: () => fetchAdminGuides(opts),
+    initialData: useInitial ? opts?.initialData : undefined,
+    placeholderData: keepPreviousData,
+    staleTime: 60 * 1000,
+    refetchOnMount: useInitial ? false : true,
   });
 }
 
-export function useAdminEnquiriesQuery(status?: string, type?: string) {
+export function useAdminEnquiriesQuery(
+  opts?: AdminQueryOptions<AdminEnquiryItem>,
+) {
+  const useInitial = Boolean(opts?.isInitialQuery && opts?.initialData);
   return useQuery({
-    queryKey: travelQueryKeys.adminEnquiries(status, type),
-    queryFn: () => fetchAdminEnquiries({ status, type }),
+    queryKey: travelQueryKeys.adminEnquiries(opts),
+    queryFn: () => fetchAdminEnquiries(opts),
+    initialData: useInitial ? opts?.initialData : undefined,
+    placeholderData: keepPreviousData,
+    staleTime: 60 * 1000,
+    refetchOnMount: useInitial ? false : true,
   });
 }
 
-export function useSmtpCredentialsQuery() {
+export function useSmtpCredentialsQuery(
+  initialData?: SmtpCredentialsPayload | null,
+) {
   return useQuery({
     queryKey: travelQueryKeys.adminSmtp,
     queryFn: () => fetchSmtpCredentials(),
+    initialData: initialData ?? undefined,
+    staleTime: 60 * 1000,
+    refetchOnMount: initialData ? false : true,
   });
 }
 
@@ -127,7 +182,7 @@ export function useSubmitEnquiryMutation() {
 export function usePackageAdminMutations() {
   const qc = useQueryClient();
   const invalidate = () => {
-    qc.invalidateQueries({ queryKey: travelQueryKeys.adminPackages });
+    qc.invalidateQueries({ queryKey: ["travel", "admin", "packages"] });
     qc.invalidateQueries({ queryKey: travelQueryKeys.adminDashboard });
     qc.invalidateQueries({ queryKey: travelQueryKeys.packages });
   };
@@ -167,7 +222,7 @@ export function usePackageAdminMutations() {
 export function useDestinationAdminMutations() {
   const qc = useQueryClient();
   const invalidate = () => {
-    qc.invalidateQueries({ queryKey: travelQueryKeys.adminDestinations });
+    qc.invalidateQueries({ queryKey: ["travel", "admin", "destinations"] });
     qc.invalidateQueries({ queryKey: travelQueryKeys.adminDashboard });
     qc.invalidateQueries({ queryKey: travelQueryKeys.destinations });
   };
@@ -197,7 +252,7 @@ export function useDestinationAdminMutations() {
 export function useGuideAdminMutations() {
   const qc = useQueryClient();
   const invalidate = () => {
-    qc.invalidateQueries({ queryKey: travelQueryKeys.adminGuides });
+    qc.invalidateQueries({ queryKey: ["travel", "admin", "guides"] });
     qc.invalidateQueries({ queryKey: travelQueryKeys.adminDashboard });
     qc.invalidateQueries({ queryKey: travelQueryKeys.guides });
   };

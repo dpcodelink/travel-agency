@@ -54,9 +54,7 @@ function AccordionMenu({
   ...props
 }: React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Root> & AccordionMenuProps) {
   const [internalSelectedValue, setInternalSelectedValue] = React.useState<string | undefined>(selectedValue);
-  React.useEffect(() => {
-    setInternalSelectedValue(selectedValue);
-  }, [selectedValue]);
+  const effectiveSelectedValue = selectedValue !== undefined ? selectedValue : internalSelectedValue;
 
   const initialNestedStates = React.useMemo(() => {
     const getActiveChain = (nodes: React.ReactNode, chain: string[] = []): string[] => {
@@ -111,7 +109,7 @@ function AccordionMenu({
     <AccordionMenuContext.Provider
       value={{
         matchPath,
-        selectedValue: internalSelectedValue,
+        selectedValue: effectiveSelectedValue,
         setSelectedValue: setInternalSelectedValue,
         classNames,
         onItemClick,

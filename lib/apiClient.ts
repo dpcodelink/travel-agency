@@ -1,26 +1,21 @@
 import axios from "axios";
 import { extractTenantSubdomain, pickAuthToken } from "@/lib/tenantUtils";
+import { TEMPLATE_CONFIG } from "@/config/template.config";
 
 const RAW_API_URL = (
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"
 ).replace(/\/+$/, "");
 
-const TRAVEL_BASE_URL = RAW_API_URL.endsWith("/travel")
+const TEMPLATE_BASE_URL = RAW_API_URL.endsWith(TEMPLATE_CONFIG.apiPrefix)
   ? RAW_API_URL
-  : `${RAW_API_URL}/travel`;
+  : `${RAW_API_URL}${TEMPLATE_CONFIG.apiPrefix}`;
 
-const DEFAULT_TENANT_ID = process.env.NEXT_PUBLIC_TENANT_ID || "demo-travel";
+const DEFAULT_TENANT_ID =
+  process.env.NEXT_PUBLIC_TENANT_ID || TEMPLATE_CONFIG.demoSiteName;
 
-const STATIC_ROOT_SEGMENTS = new Set([
-  "admin",
-  "login",
-  "api",
-  "packages",
-  "destinations",
-  "custom-trip",
-  "blog",
-  "about",
-]);
+const STATIC_ROOT_SEGMENTS = new Set<string>(
+  TEMPLATE_CONFIG.publicRouteSegments,
+);
 
 export function getClientCookie(name: string): string | undefined {
   if (typeof document === "undefined") return undefined;
@@ -38,7 +33,7 @@ export function getClientCookie(name: string): string | undefined {
 }
 
 const apiClient = axios.create({
-  baseURL: TRAVEL_BASE_URL,
+  baseURL: TEMPLATE_BASE_URL,
   withCredentials: true,
   timeout: 10000,
   headers: {

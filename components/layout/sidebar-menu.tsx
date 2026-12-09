@@ -1,9 +1,10 @@
 'use client';
 
-import { JSX, useCallback, useEffect, useMemo, useState } from 'react';
+import { JSX, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { MENU_SIDEBAR } from '@/config/menu.config';
+import { TEMPLATE_CONFIG } from '@/config/template.config';
 import { MenuConfig, MenuItem } from '@/config/types';
 import { cn } from '@/lib/utils';
 import {
@@ -19,13 +20,8 @@ import {
 import { Badge } from '@/components/ui/badge';
 
 export function SidebarMenu() {
-  const [isMounted, setIsMounted] = useState(false);
   const pathname = usePathname();
   const searchParams = useSearchParams();
-
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
 
   const fullPath = searchParams.toString()
     ? `${pathname}?${searchParams.toString()}`
@@ -38,7 +34,7 @@ export function SidebarMenu() {
     let bestMatch = '';
 
     // Exact match for root dashboards
-    const exactPaths = ['/admin'];
+    const exactPaths: string[] = [TEMPLATE_CONFIG.adminBasePath];
     if (exactPaths.includes(fullPath) || exactPaths.includes(pathname)) {
       if (exactPaths.includes(fullPath)) return fullPath;
       if (exactPaths.includes(pathname)) return pathname;
@@ -263,17 +259,8 @@ export function SidebarMenu() {
     return <AccordionMenuLabel key={index}>{item.heading}</AccordionMenuLabel>;
   };
 
-  if (!isMounted) {
-    return (
-      <div className="kt-scrollable-y-hover flex grow shrink-0 py-5 px-5 lg:max-h-[calc(100vh-5.5rem)]" />
-    );
-  }
-
   return (
-    <div
-      suppressHydrationWarning
-      className="kt-scrollable-y-hover flex grow shrink-0 py-5 px-5 lg:max-h-[calc(100vh-5.5rem)]"
-    >
+    <div className="kt-scrollable-y-hover flex grow shrink-0 py-5 px-5 lg:max-h-[calc(100vh-5.5rem)]">
       <AccordionMenu
         selectedValue={activePath}
         matchPath={matchPath}

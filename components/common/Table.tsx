@@ -9,8 +9,9 @@ import {
   getSortedRowModel,
   PaginationState,
   SortingState,
+  Updater,
 } from "@tanstack/react-table";
-import { DataGrid, DataGridContainer } from "@/components/ui/data-grid";
+import { DataGrid } from "@/components/ui/data-grid";
 import { DataGridTable } from "@/components/ui/data-grid-table";
 import { DataGridPagination } from "@/components/ui/data-grid-pagination";
 import { DataGridColumnHeader } from "@/components/ui/data-grid-column-header";
@@ -19,7 +20,6 @@ import { Button } from "@/components/ui/button";
 import {
   Card,
   CardHeader,
-  CardContent,
   CardTable,
   CardFooter,
   CardTitle,
@@ -97,7 +97,7 @@ export default function Table<T extends object>({
     });
   }, [currentPageProp, pageSizeProp]);
 
-  const handlePaginationChange = (updater: any) => {
+  const handlePaginationChange = (updater: Updater<PaginationState>) => {
     setPagination(updater);
   };
 
@@ -120,11 +120,16 @@ export default function Table<T extends object>({
     prevPagination.current = pagination;
   }, [pagination, serverSide, onPageChange, onPageSizeChange]);
 
+  const onSearchRef = useRef(onSearch);
+  useEffect(() => {
+    onSearchRef.current = onSearch;
+  }, [onSearch]);
+
   // Trigger search callback if server-side
   useEffect(() => {
-    if (serverSide && onSearch) {
+    if (serverSide && onSearchRef.current) {
       const timeoutId = setTimeout(() => {
-        onSearch(searchTerm);
+        onSearchRef.current?.(searchTerm);
       }, 500);
       return () => clearTimeout(timeoutId);
     }
@@ -186,7 +191,7 @@ export default function Table<T extends object>({
 
   const [sorting, setSorting] = useState<SortingState>([]);
 
-  const handleSortingChange = (updater: any) => {
+  const handleSortingChange = (updater: Updater<SortingState>) => {
     setSorting(updater);
   };
 
@@ -198,10 +203,11 @@ export default function Table<T extends object>({
     prevSorting.current = sorting;
   }, [sorting, serverSide, onSortChange]);
 
-  const handleGlobalFilterChange = (updater: any) => {
+  const handleGlobalFilterChange = (updater: Updater<string>) => {
     setSearchTerm(updater);
   };
 
+  // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
     data,
     columns: tanstackColumns,

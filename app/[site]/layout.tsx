@@ -1,9 +1,10 @@
 import { Suspense, type ReactNode } from "react";
 import { TenantProvider } from "@/providers/TenantProvider";
 import { editorApi } from "@/lib/editorApi";
+import { TEMPLATE_CONFIG } from "@/config/template.config";
 
 export function generateStaticParams() {
-  return [{ site: "demo-travel" }];
+  return [{ site: TEMPLATE_CONFIG.demoSiteName }];
 }
 
 async function TenantSiteShell({

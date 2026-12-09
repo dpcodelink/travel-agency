@@ -1,4 +1,5 @@
 import apiClient from "@/lib/apiClient";
+import { TEMPLATE_CONFIG } from "@/config/template.config";
 
 export const editorApi = {
   getSiteData: async (
@@ -10,7 +11,7 @@ export const editorApi = {
       const params = site ? { site, status } : { status };
       const pagesToFetch = pageSlug
         ? [pageSlug]
-        : ["home", "packages", "destinations", "custom-trip", "blog", "about"];
+        : [...TEMPLATE_CONFIG.pageSlugs];
 
       const requests = [
         apiClient.get<{ data?: Record<string, unknown> }>("/site-data", {
@@ -45,7 +46,10 @@ export const editorApi = {
     const rawBase = (
       process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"
     ).replace(/\/+$/, "");
-    const uploadBase = rawBase.replace(/\/travel$/, "");
+    const uploadBase = rawBase.replace(
+      new RegExp(`${TEMPLATE_CONFIG.apiPrefix}$`),
+      "",
+    );
     const res = await apiClient.post<{ url?: string; data?: { url?: string } }>(
       `${uploadBase}/upload`,
       formData,
