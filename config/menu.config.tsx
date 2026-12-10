@@ -20,12 +20,16 @@ export const MENU_SIDEBAR: MenuConfig = [
     icon: Compass,
     children: [
       { title: "All Packages", path: "/admin/packages" },
+      { title: "Add Package", path: "/admin/packages/new" },
     ],
   },
   {
     title: "Destinations",
     icon: MapPin,
-    path: "/admin/destinations",
+    children: [
+      { title: "All Destinations", path: "/admin/destinations" },
+      { title: "Add Destination", path: "/admin/destinations/new" },
+    ],
   },
   {
     title: "Leads",
@@ -40,7 +44,10 @@ export const MENU_SIDEBAR: MenuConfig = [
   {
     title: "Guides",
     icon: BookOpen,
-    path: "/admin/guides",
+    children: [
+      { title: "All Guides", path: "/admin/guides" },
+      { title: "Add Guide", path: "/admin/guides/new" },
+    ],
   },
   {
     title: "Account Settings",

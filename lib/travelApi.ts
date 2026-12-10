@@ -209,6 +209,19 @@ export function fetchAdminPackages(
   return fetchAdminPaginated<AdminPackageItem>("/admin/packages", params);
 }
 
+export async function fetchAdminPackageById(
+  id: string,
+): Promise<AdminPackageItem | null> {
+  try {
+    const res = await apiClient.get<{ data?: AdminPackageItem }>(
+      `/admin/packages/${encodeURIComponent(id)}`,
+    );
+    return res.data?.data || null;
+  } catch {
+    return null;
+  }
+}
+
 export async function createAdminPackage(payload: Partial<AdminPackageItem>) {
   try {
     const res = await apiClient.post("/admin/packages", payload);
@@ -260,6 +273,19 @@ export function fetchAdminDestinations(
   );
 }
 
+export async function fetchAdminDestinationById(
+  id: string,
+): Promise<AdminDestinationItem | null> {
+  try {
+    const res = await apiClient.get<{ data?: AdminDestinationItem }>(
+      `/admin/destinations/${encodeURIComponent(id)}`,
+    );
+    return res.data?.data || null;
+  } catch {
+    return null;
+  }
+}
+
 export async function createAdminDestination(
   payload: Partial<AdminDestinationItem>,
 ) {
@@ -296,6 +322,19 @@ export function fetchAdminGuides(
   params?: AdminListParams,
 ): Promise<PaginatedResponse<AdminGuideItem>> {
   return fetchAdminPaginated<AdminGuideItem>("/admin/guides", params);
+}
+
+export async function fetchAdminGuideById(
+  id: string,
+): Promise<AdminGuideItem | null> {
+  try {
+    const res = await apiClient.get<{ data?: AdminGuideItem }>(
+      `/admin/guides/${encodeURIComponent(id)}`,
+    );
+    return res.data?.data || null;
+  } catch {
+    return null;
+  }
 }
 
 export async function createAdminGuide(payload: Partial<AdminGuideItem>) {

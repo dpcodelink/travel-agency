@@ -10,6 +10,7 @@ import {
 import { useUrlPagination } from "@/hooks/use-url-pagination";
 import type { AdminEnquiryItem, PaginatedResponse } from "@/lib/travelApi";
 import Table, { type Column } from "@/components/common/Table";
+import { Breadcrumb } from "@/components/common/breadcrumb";
 import { Toolbar, ToolbarHeading, ToolbarTitle } from "@/components/common/toolbar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -168,9 +169,7 @@ export function EnquiriesClient({
       <Toolbar>
         <ToolbarHeading>
           <ToolbarTitle>Enquiries</ToolbarTitle>
-          <p className="text-xs text-muted-foreground">
-            Track concierge, custom trip, and package proposal leads
-          </p>
+          <Breadcrumb />
         </ToolbarHeading>
       </Toolbar>
 
