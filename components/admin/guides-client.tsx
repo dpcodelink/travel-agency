@@ -13,10 +13,12 @@ import {
 import { useUrlPagination } from "@/hooks/use-url-pagination";
 import type { AdminGuideItem, PaginatedResponse } from "@/lib/travelApi";
 import Table, { type Column } from "@/components/common/Table";
+import { ImageUpload } from "@/components/common/ImageUpload";
 import { Toolbar, ToolbarHeading, ToolbarTitle } from "@/components/common/toolbar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Form,
@@ -39,8 +41,11 @@ const guideSchema = z.object({
   category: z.string().trim(),
   readTime: z.string().trim(),
   date: z.string().trim(),
+  author: z.string().trim(),
   image: z.string().trim(),
   excerpt: z.string().trim().min(1, "Excerpt is required"),
+  content: z.string().trim(),
+  featured: z.boolean(),
 });
 
 type GuideFormValues = z.infer<typeof guideSchema>;
@@ -50,8 +55,11 @@ const EMPTY_GUIDE: GuideFormValues = {
   category: "Coastal",
   readTime: "5 min read",
   date: "May 2027",
-  image: "/images/amalfi-coast.jpg",
+  author: "Editorial Team",
+  image: "",
   excerpt: "",
+  content: "",
+  featured: false,
 };
 
 export function GuidesClient({
@@ -96,8 +104,11 @@ export function GuidesClient({
       category: g.category || "Coastal",
       readTime: g.readTime || "5 min read",
       date: g.date || "May 2027",
-      image: g.image || "/images/amalfi-coast.jpg",
+      author: g.author || "Editorial Team",
+      image: g.image || "",
       excerpt: g.excerpt,
+      content: g.content || "",
+      featured: Boolean(g.featured),
     });
     setSheetOpen(true);
   };
@@ -282,6 +293,72 @@ export function GuidesClient({
                   )}
                 />
               </div>
+              <div className="grid grid-cols-2 gap-3">
+                <FormField
+                  control={form.control}
+                  name="date"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Published Date</FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g. May 2027" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="author"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Author</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Editorial Team" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <FormField
+                control={form.control}
+                name="featured"
+                render={({ field }) => (
+                  <FormItem className="flex items-center justify-between rounded-lg border border-border p-3">
+                    <div className="space-y-0.5">
+                      <FormLabel className="text-sm font-medium">
+                        Featured Lead Guide
+                      </FormLabel>
+                      <p className="text-xs text-muted-foreground">
+                        Highlight as the lead dispatch on the Travel Guides page
+                      </p>
+                    </div>
+                    <FormControl>
+                      <Switch
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="image"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Cover Image</FormLabel>
+                    <FormControl>
+                      <ImageUpload
+                        value={field.value}
+                        onChange={field.onChange}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
               <FormField
                 control={form.control}
                 name="excerpt"
@@ -292,6 +369,23 @@ export function GuidesClient({
                     </FormLabel>
                     <FormControl>
                       <Textarea rows={3} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="content"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Article Content (Optional)</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        rows={5}
+                        placeholder="Full travel guide notes, packing checklist, or editorial dispatch..."
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

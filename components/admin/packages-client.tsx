@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import * as z from "zod";
-import { useForm } from "react-hook-form";
+import { useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { Plus, Eye, SquarePen, Trash2 } from "lucide-react";
@@ -17,6 +17,7 @@ import {
 import { useUrlPagination } from "@/hooks/use-url-pagination";
 import type { AdminPackageItem, PaginatedResponse } from "@/lib/travelApi";
 import Table, { type Column } from "@/components/common/Table";
+import { ImageUpload } from "@/components/common/ImageUpload";
 import { Toolbar, ToolbarHeading, ToolbarTitle } from "@/components/common/toolbar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -46,6 +47,13 @@ import {
   SheetDescription,
 } from "@/components/ui/sheet";
 
+const itineraryDaySchema = z.object({
+  day: z.string().trim().min(1, "Day label is required"),
+  title: z.string().trim().min(1, "Chapter title is required"),
+  description: z.string().trim().min(1, "Description is required"),
+  image: z.string().trim(),
+});
+
 const packageSchema = z.object({
   title: z.string().trim().min(1, "Package title is required"),
   country: z.string().trim().min(1, "Country is required"),
@@ -68,13 +76,44 @@ const packageSchema = z.object({
       (v) => !Number.isNaN(Number(v)) && Number(v) >= 0,
       "Price must be a valid non-negative number",
     ),
+  originalPrice: z
+    .string()
+    .trim()
+    .refine(
+      (v) => v === "" || (!Number.isNaN(Number(v)) && Number(v) >= 0),
+      "Original price must be a valid non-negative number",
+    ),
   category: z.string().trim(),
   pace: z.enum(["Relaxed", "Balanced", "Active"]),
+  hotelTier: z.string().trim(),
+  season: z.string().trim(),
+  groupSize: z.string().trim(),
+  badge: z.string().trim(),
+  rating: z.string().trim(),
+  reviewsCount: z
+    .string()
+    .trim()
+    .refine(
+      (v) => v === "" || (Number.isInteger(Number(v)) && Number(v) >= 0),
+      "Reviews count must be a whole non-negative number",
+    ),
+  featured: z.boolean(),
   image: z.string().trim(),
   summary: z.string().trim().min(1, "Summary is required"),
+  highlightsText: z.string(),
+  inclusionsText: z.string(),
+  exclusionsText: z.string(),
+  itinerary: z.array(itineraryDaySchema),
 });
 
 type PackageFormValues = z.infer<typeof packageSchema>;
+
+function splitLines(text: string): string[] {
+  return text
+    .split("\n")
+    .map((line) => line.replace(/^[-•]\s*/, "").trim())
+    .filter(Boolean);
+}
 
 const EMPTY_FORM: PackageFormValues = {
   title: "",
@@ -83,11 +122,23 @@ const EMPTY_FORM: PackageFormValues = {
   duration: "6 Days / 5 Nights",
   days: "6",
   price: "2450",
+  originalPrice: "",
   currency: "USD",
   category: "Coastal",
   pace: "Balanced",
-  image: "/images/amalfi-coast.jpg",
+  hotelTier: "4★ Boutique",
+  season: "May – October",
+  groupSize: "2–8 Guests",
+  badge: "",
+  rating: "4.9",
+  reviewsCount: "0",
+  featured: false,
+  image: "",
   summary: "",
+  highlightsText: "",
+  inclusionsText: "",
+  exclusionsText: "",
+  itinerary: [],
 };
 
 export function PackagesClient({
@@ -126,6 +177,15 @@ export function PackagesClient({
     defaultValues: EMPTY_FORM,
   });
 
+  const {
+    fields: itineraryFields,
+    append: appendItinerary,
+    remove: removeItinerary,
+  } = useFieldArray({
+    control: form.control,
+    name: "itinerary",
+  });
+
   useEffect(() => {
     const rawBase = (
       process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"
@@ -158,20 +218,60 @@ export function PackagesClient({
       duration: pkg.duration,
       days: String(pkg.days),
       price: String(pkg.price),
+      originalPrice:
+        typeof pkg.originalPrice === "number" ? String(pkg.originalPrice) : "",
       currency: pkg.currency || defaultCurrency,
       category: pkg.category || "Coastal",
       pace: pkg.pace,
-      image: pkg.image || "/images/amalfi-coast.jpg",
+      hotelTier: pkg.hotelTier || "4★ Boutique",
+      season: pkg.season || "Year-Round",
+      groupSize: pkg.groupSize || "2–8 Guests",
+      badge: pkg.badge || "",
+      rating: pkg.rating || "4.9",
+      reviewsCount:
+        typeof pkg.reviewsCount === "number" ? String(pkg.reviewsCount) : "0",
+      featured: Boolean(pkg.featured),
+      image: pkg.image || "",
       summary: pkg.summary,
+      highlightsText: (pkg.highlights || []).join("\n"),
+      inclusionsText: (pkg.inclusions || []).join("\n"),
+      exclusionsText: (pkg.exclusions || []).join("\n"),
+      itinerary: (pkg.itinerary || []).map((item) => ({
+        day: item.day || "",
+        title: item.title || "",
+        description: item.description || "",
+        image: item.image || "",
+      })),
     });
     setSheetOpen(true);
   };
 
   const onSubmit = async (values: PackageFormValues) => {
     const payload = {
-      ...values,
+      title: values.title,
+      country: values.country,
+      region: values.region,
+      duration: values.duration,
       days: Number(values.days),
+      currency: values.currency,
       price: Number(values.price),
+      originalPrice:
+        values.originalPrice === "" ? null : Number(values.originalPrice),
+      category: values.category,
+      pace: values.pace,
+      hotelTier: values.hotelTier,
+      season: values.season,
+      groupSize: values.groupSize,
+      badge: values.badge,
+      rating: values.rating || "4.9",
+      reviewsCount: Number(values.reviewsCount || 0),
+      featured: values.featured,
+      image: values.image,
+      summary: values.summary,
+      highlights: splitLines(values.highlightsText),
+      inclusions: splitLines(values.inclusionsText),
+      exclusions: splitLines(values.exclusionsText),
+      itinerary: values.itinerary,
     };
     try {
       if (editingId) {
@@ -199,6 +299,7 @@ export function PackagesClient({
           </p>
           <p className="text-xs text-slate-500 dark:text-zinc-400">
             {pkg.country} · {pkg.region}
+            {pkg.featured ? " · Featured" : ""}
           </p>
         </div>
       ),
@@ -337,13 +438,13 @@ export function PackagesClient({
       />
 
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-        <SheetContent className="sm:max-w-lg overflow-y-auto">
+        <SheetContent className="sm:max-w-2xl overflow-y-auto">
           <SheetHeader>
             <SheetTitle>
               {editingId ? "Edit Travel Package" : "Add Travel Package"}
             </SheetTitle>
             <SheetDescription>
-              Configure itinerary details, pricing, and availability.
+              Configure itinerary details, pricing, accommodation, and route chapters shown on the public website.
             </SheetDescription>
           </SheetHeader>
           <Form {...form}>
@@ -487,12 +588,45 @@ export function PackagesClient({
               <div className="grid grid-cols-2 gap-3">
                 <FormField
                   control={form.control}
+                  name="originalPrice"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Original Price (Optional)</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="number"
+                          min={0}
+                          placeholder="For seasonal deals"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="badge"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Card Badge</FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g. Early Bird, Featured" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <FormField
+                  control={form.control}
                   name="category"
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Category</FormLabel>
                       <FormControl>
-                        <Input placeholder="e.g. Coastal" {...field} />
+                        <Input placeholder="e.g. Coastal, Alpine, Cultural" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -523,14 +657,108 @@ export function PackagesClient({
                   )}
                 />
               </div>
+              <div className="grid grid-cols-2 gap-3">
+                <FormField
+                  control={form.control}
+                  name="hotelTier"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Accommodation Tier</FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g. 5★ Heritage Hotels" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="season"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Best Season</FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g. May – October" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <div className="grid grid-cols-3 gap-3">
+                <FormField
+                  control={form.control}
+                  name="groupSize"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Group Size</FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g. 2–8 Guests" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="rating"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Rating</FormLabel>
+                      <FormControl>
+                        <Input placeholder="4.9" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="reviewsCount"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Reviews</FormLabel>
+                      <FormControl>
+                        <Input type="number" min={0} placeholder="0" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <FormField
+                control={form.control}
+                name="featured"
+                render={({ field }) => (
+                  <FormItem className="flex items-center justify-between rounded-lg border border-border p-3">
+                    <div className="space-y-0.5">
+                      <FormLabel className="text-sm font-medium">
+                        Feature on Home Page
+                      </FormLabel>
+                      <p className="text-xs text-muted-foreground">
+                        Prioritize this package in the Featured Journeys showcase
+                      </p>
+                    </div>
+                    <FormControl>
+                      <Switch
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
               <FormField
                 control={form.control}
                 name="image"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Image URL</FormLabel>
+                    <FormLabel>Package Cover Image</FormLabel>
                     <FormControl>
-                      <Input {...field} />
+                      <ImageUpload
+                        value={field.value}
+                        onChange={field.onChange}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -551,6 +779,180 @@ export function PackagesClient({
                   </FormItem>
                 )}
               />
+              <FormField
+                control={form.control}
+                name="highlightsText"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Trip Highlights (one per line)</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        rows={3}
+                        placeholder={"Private boat charter to Capri\nSunset tasting at Ravello"}
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <FormField
+                  control={form.control}
+                  name="inclusionsText"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Included in Package (one per line)</FormLabel>
+                      <FormControl>
+                        <Textarea
+                          rows={4}
+                          placeholder={"5 nights boutique stays\nDaily breakfast\nPrivate airport transfers"}
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="exclusionsText"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Excluded (one per line)</FormLabel>
+                      <FormControl>
+                        <Textarea
+                          rows={4}
+                          placeholder={"International flights\nTravel insurance"}
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <div className="space-y-3 rounded-lg border border-border p-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <p className="text-sm font-medium">
+                      Route Chapters / Day Itinerary
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Displayed sequentially on the public package detail page
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() =>
+                      appendItinerary({
+                        day: `Day ${itineraryFields.length + 1}`,
+                        title: "",
+                        description: "",
+                        image: "",
+                      })
+                    }
+                  >
+                    <Plus className="w-3.5 h-3.5 mr-1" />
+                    Add Day
+                  </Button>
+                </div>
+                {itineraryFields.length === 0 ? (
+                  <p className="text-xs text-muted-foreground py-2">
+                    No itinerary chapters added yet.
+                  </p>
+                ) : (
+                  <div className="space-y-3">
+                    {itineraryFields.map((chapter, index) => (
+                      <div
+                        key={chapter.id}
+                        className="space-y-2.5 rounded-md border border-border/80 bg-muted/20 p-3"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-mono uppercase text-muted-foreground">
+                            Chapter {index + 1}
+                          </span>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="h-7 w-7 text-red-600 hover:text-red-700"
+                            onClick={() => removeItinerary(index)}
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span className="sr-only">Remove chapter</span>
+                          </Button>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                          <FormField
+                            control={form.control}
+                            name={`itinerary.${index}.day`}
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel className="text-xs">Day</FormLabel>
+                                <FormControl>
+                                  <Input placeholder="Day 01" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={form.control}
+                            name={`itinerary.${index}.title`}
+                            render={({ field }) => (
+                              <FormItem className="sm:col-span-2">
+                                <FormLabel className="text-xs">Title</FormLabel>
+                                <FormControl>
+                                  <Input placeholder="Arrival in Positano" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        </div>
+                        <FormField
+                          control={form.control}
+                          name={`itinerary.${index}.description`}
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-xs">Description</FormLabel>
+                              <FormControl>
+                                <Textarea
+                                  rows={2}
+                                  placeholder="Private coastal transfer and check-in..."
+                                  {...field}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name={`itinerary.${index}.image`}
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-xs">
+                                Chapter Photo (Optional)
+                              </FormLabel>
+                              <FormControl>
+                                <ImageUpload
+                                  value={field.value}
+                                  onChange={field.onChange}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
               <div className="flex justify-end gap-2 pt-2">
                 <Button
                   type="button"

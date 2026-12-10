@@ -13,10 +13,12 @@ import {
 import { useUrlPagination } from "@/hooks/use-url-pagination";
 import type { AdminDestinationItem, PaginatedResponse } from "@/lib/travelApi";
 import Table, { type Column } from "@/components/common/Table";
+import { ImageUpload } from "@/components/common/ImageUpload";
 import { Toolbar, ToolbarHeading, ToolbarTitle } from "@/components/common/toolbar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import {
   Form,
   FormControl,
@@ -47,6 +49,7 @@ const destinationSchema = z.object({
     ),
   image: z.string().trim(),
   tagline: z.string().trim().min(1, "Tagline is required"),
+  featured: z.boolean(),
 });
 
 type DestinationFormValues = z.infer<typeof destinationSchema>;
@@ -57,8 +60,9 @@ const EMPTY_DEST: DestinationFormValues = {
   country: "",
   bestTime: "May – October",
   packageCount: "1",
-  image: "/images/amalfi-coast.jpg",
+  image: "",
   tagline: "",
+  featured: false,
 };
 
 export function DestinationsClient({
@@ -104,8 +108,9 @@ export function DestinationsClient({
       country: d.country || "",
       bestTime: d.bestTime,
       packageCount: String(d.packageCount ?? 0),
-      image: d.image || "/images/amalfi-coast.jpg",
+      image: d.image || "",
       tagline: d.tagline,
+      featured: Boolean(d.featured),
     });
     setSheetOpen(true);
   };
@@ -284,6 +289,36 @@ export function DestinationsClient({
                 />
                 <FormField
                   control={form.control}
+                  name="country"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Country</FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g. Italy" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <FormField
+                  control={form.control}
+                  name="bestTime"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>
+                        Best Time <span className="text-destructive">*</span>
+                      </FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g. May – October" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
                   name="packageCount"
                   render={({ field }) => (
                     <FormItem>
@@ -298,14 +333,37 @@ export function DestinationsClient({
               </div>
               <FormField
                 control={form.control}
-                name="bestTime"
+                name="featured"
+                render={({ field }) => (
+                  <FormItem className="flex items-center justify-between rounded-lg border border-border p-3">
+                    <div className="space-y-0.5">
+                      <FormLabel className="text-sm font-medium">
+                        Feature on Home Page
+                      </FormLabel>
+                      <p className="text-xs text-muted-foreground">
+                        Show in the Popular Destinations showcase
+                      </p>
+                    </div>
+                    <FormControl>
+                      <Switch
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="image"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>
-                      Best Time <span className="text-destructive">*</span>
-                    </FormLabel>
+                    <FormLabel>Destination Image</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g. May – October" {...field} />
+                      <ImageUpload
+                        value={field.value}
+                        onChange={field.onChange}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

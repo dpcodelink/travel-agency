@@ -75,7 +75,7 @@ export function DestinationsPageClient() {
             >
               <div className="relative h-52 w-full">
                 <Image
-                  src={dest.image}
+                  src={dest.image || "/images/amalfi-coast.jpg"}
                   alt={dest.name}
                   fill
                   loading={idx < 3 ? "eager" : undefined}
@@ -95,6 +95,11 @@ export function DestinationsPageClient() {
                 <h2 className="font-display text-[22px] font-semibold text-light-on-surface dark:text-dark-on-surface">
                   {dest.name}
                 </h2>
+                {dest.country || dest.region ? (
+                  <span className="font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant uppercase">
+                    {[dest.country, dest.region].filter(Boolean).join(" · ")}
+                  </span>
+                ) : null}
                 <p className="text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
                   {dest.tagline}
                 </p>

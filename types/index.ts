@@ -42,7 +42,7 @@ export interface TravelPackage {
   duration: string;
   days: number;
   price: number;
-  originalPrice?: number;
+  originalPrice?: number | null;
   currency?: string;
   rating: string;
   reviewsCount?: number;

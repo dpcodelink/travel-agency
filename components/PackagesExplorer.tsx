@@ -22,18 +22,27 @@ export function PackagesExplorer() {
     budget: "All Tiers",
   });
 
+  const regionOptions = [
+    "All Regions",
+    ...Array.from(
+      new Set(packages.flatMap((pkg) => [pkg.region, pkg.country]).filter(Boolean)),
+    ),
+  ];
+
   const filtered = packages.filter((pkg) => {
-    if (applied.region === "Italy & Mediterranean" && pkg.country !== "Italy")
+    if (
+      applied.region !== "All Regions" &&
+      pkg.region !== applied.region &&
+      pkg.country !== applied.region
+    ) {
       return false;
-    if (applied.region === "Japan & East Asia" && pkg.country !== "Japan")
-      return false;
-    if (applied.region === "Patagonia & Andes" && pkg.country !== "Chile")
-      return false;
+    }
 
     if (applied.duration === "5 – 7 Days" && (pkg.days < 5 || pkg.days > 7))
       return false;
     if (applied.duration === "8 – 12 Days" && (pkg.days < 8 || pkg.days > 12))
       return false;
+    if (applied.duration === "14+ Days" && pkg.days < 14) return false;
 
     if (applied.budget === "Under $2,500" && pkg.price >= 2500) return false;
     if (
@@ -41,6 +50,7 @@ export function PackagesExplorer() {
       (pkg.price < 2500 || pkg.price > 4000)
     )
       return false;
+    if (applied.budget === "$4,000+" && pkg.price <= 4000) return false;
 
     return true;
   });
@@ -58,12 +68,7 @@ export function PackagesExplorer() {
             ariaLabel="Destination"
             value={regionFilter}
             onChange={setRegionFilter}
-            options={[
-              "All Regions",
-              "Italy & Mediterranean",
-              "Japan & East Asia",
-              "Patagonia & Andes",
-            ]}
+            options={regionOptions}
           />
         </div>
         <div className="flex flex-col gap-1.5">
@@ -72,7 +77,7 @@ export function PackagesExplorer() {
             ariaLabel="Duration"
             value={durationFilter}
             onChange={setDurationFilter}
-            options={["Any Duration", "5 – 7 Days", "8 – 12 Days"]}
+            options={["Any Duration", "5 – 7 Days", "8 – 12 Days", "14+ Days"]}
           />
         </div>
         <div className="flex flex-col gap-1.5">
@@ -81,7 +86,12 @@ export function PackagesExplorer() {
             ariaLabel="Budget"
             value={budgetFilter}
             onChange={setBudgetFilter}
-            options={["All Tiers", "Under $2,500", "$2,500 – $4,000"]}
+            options={[
+              "All Tiers",
+              "Under $2,500",
+              "$2,500 – $4,000",
+              "$4,000+",
+            ]}
           />
         </div>
         <button
@@ -178,7 +188,7 @@ export function PackagesExplorer() {
             >
               <div className="relative h-44 w-full">
                 <Image
-                  src={pkg.image}
+                  src={pkg.image || "/images/amalfi-coast.jpg"}
                   alt={pkg.title}
                   fill
                   loading={idx < 3 ? "eager" : undefined}

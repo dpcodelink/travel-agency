@@ -86,6 +86,7 @@ export function BlogPageClient() {
               <div className="lg:col-span-5 p-8 flex flex-col justify-center gap-3">
                 <span className="font-mono text-[12px] text-light-secondary dark:text-dark-secondary uppercase">
                   {featuredGuide.category} · {featuredGuide.readTime}
+                  {featuredGuide.date ? ` · ${featuredGuide.date}` : ""}
                 </span>
                 <h2 className="font-display text-[26px] sm:text-[30px] font-bold text-light-on-surface dark:text-dark-on-surface">
                   {featuredGuide.title}
@@ -93,6 +94,24 @@ export function BlogPageClient() {
                 <p className="text-[13px] leading-[20px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
                   {featuredGuide.excerpt}
                 </p>
+                {featuredGuide.author ? (
+                  <span className="font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    By{" "}
+                    {typeof featuredGuide.author === "string"
+                      ? featuredGuide.author
+                      : featuredGuide.author.name}
+                  </span>
+                ) : null}
+                {featuredGuide.content ? (
+                  <details className="pt-1 text-[13px] text-light-on-surface dark:text-dark-on-surface">
+                    <summary className="cursor-pointer font-semibold text-light-secondary dark:text-dark-secondary hover:underline">
+                      Read Full Dispatch
+                    </summary>
+                    <p className="mt-2 whitespace-pre-line leading-[20px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                      {featuredGuide.content}
+                    </p>
+                  </details>
+                ) : null}
                 <Link
                   href="/packages"
                   className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-light-secondary dark:text-dark-secondary hover:underline pt-2"
@@ -124,6 +143,7 @@ export function BlogPageClient() {
                   <div className="p-6 flex flex-col gap-2">
                     <span className="font-mono text-[12px] text-light-secondary dark:text-dark-secondary uppercase">
                       {guide.category} · {guide.readTime}
+                      {guide.date ? ` · ${guide.date}` : ""}
                     </span>
                     <h2 className="font-display text-[17px] font-semibold text-light-on-surface dark:text-dark-on-surface">
                       {guide.title}
@@ -131,6 +151,16 @@ export function BlogPageClient() {
                     <p className="text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
                       {guide.excerpt}
                     </p>
+                    {guide.content ? (
+                      <details className="pt-1 text-[13px] text-light-on-surface dark:text-dark-on-surface">
+                        <summary className="cursor-pointer text-[12px] font-semibold text-light-secondary dark:text-dark-secondary hover:underline">
+                          Read Full Dispatch
+                        </summary>
+                        <p className="mt-2 whitespace-pre-line leading-[20px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                          {guide.content}
+                        </p>
+                      </details>
+                    ) : null}
                   </div>
                 </article>
               ))}
