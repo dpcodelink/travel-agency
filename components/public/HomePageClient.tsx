@@ -2,13 +2,24 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { ChevronDown, Phone, Mail, Clock, ArrowRight, Star } from "lucide-react";
+import {
+  ChevronDown,
+  Phone,
+  Mail,
+  Clock,
+  ArrowRight,
+  Star,
+  Compass,
+  MapPin,
+  Calendar,
+} from "lucide-react";
 import { HeroSearchBar } from "@/components/HeroSearchBar";
 import { StyleChipsBar } from "@/components/StyleChipsBar";
 import { HomeInquiryForm } from "@/components/HomeInquiryForm";
 import EditableText from "@/components/editor/EditableText";
 import EditableImage from "@/components/editor/EditableImage";
 import { EditableSectionWrapper } from "@/components/editor/EditableSectionWrapper";
+import { useEditMode } from "@/components/editor/EditModeContext";
 import {
   useDestinationsQuery,
   usePackagesQuery,
@@ -41,8 +52,11 @@ function pickDealPackages(packages: TravelPackage[]): TravelPackage[] {
 }
 
 export function HomePageClient() {
-  const { data: packages } = usePackagesQuery();
-  const { data: destinations } = useDestinationsQuery();
+  const { isEditMode } = useEditMode();
+  const { data: packages = [], isLoading: packagesLoading } =
+    usePackagesQuery();
+  const { data: destinations = [], isLoading: destinationsLoading } =
+    useDestinationsQuery();
 
   const featuredList = pickFeaturedPackages(packages);
   const leadPackage = featuredList[0];
@@ -141,7 +155,46 @@ export function HomePageClient() {
             </Link>
           </div>
 
-          {leadPackage && (
+          {packagesLoading ? (
+            <div className="rounded-2xl border border-light-outline-variant/60 dark:border-dark-outline-variant/60 bg-light-surface-container-low/50 dark:bg-dark-surface-container-low/50 p-10 text-center text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              Loading featured journeys...
+            </div>
+          ) : !leadPackage ? (
+            <div
+              style={{ borderRadius: "var(--travel-card-radius, 1rem)" }}
+              className="border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm p-8 sm:p-12 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6"
+            >
+              <div className="flex items-start gap-4 max-w-xl">
+                <span className="w-11 h-11 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container text-light-primary dark:text-dark-primary flex items-center justify-center shrink-0">
+                  <Compass className="w-5 h-5" aria-hidden="true" />
+                </span>
+                <div className="flex flex-col gap-1">
+                  <h3 className="font-display text-[19px] font-semibold text-light-on-surface dark:text-dark-on-surface">
+                    Curated Journeys Available on Request
+                  </h3>
+                  <p className="text-[13px] leading-[20px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    Our regional specialists are finalizing this season&apos;s
+                    signature departures. Share your travel dates for a private
+                    itinerary tailored to your pace.
+                  </p>
+                  {isEditMode && (
+                    <span className="font-mono text-[11px] text-amber-600 dark:text-amber-400 mt-1">
+                      Editor note: Add packages in the Packages module to
+                      populate this section.
+                    </span>
+                  )}
+                </div>
+              </div>
+              <Link
+                href="/custom-trip"
+                style={{ borderRadius: "var(--travel-btn-radius, 0.5rem)" }}
+                className="inline-flex items-center gap-2 bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary px-5 py-2.5 text-[13px] font-semibold shrink-0 hover:opacity-90 transition-opacity"
+              >
+                <span>Plan a Custom Trip</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </Link>
+            </div>
+          ) : (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
               <Link
                 href={`/packages/${leadPackage.slug}`}
@@ -289,35 +342,75 @@ export function HomePageClient() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {popularDestinations.map((dest) => (
+          {destinationsLoading ? (
+            <div className="rounded-2xl border border-light-outline-variant/60 dark:border-dark-outline-variant/60 bg-light-surface-container-low/50 dark:bg-dark-surface-container-low/50 p-10 text-center text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              Loading destinations...
+            </div>
+          ) : popularDestinations.length === 0 ? (
+            <div
+              style={{ borderRadius: "var(--travel-card-radius, 1rem)" }}
+              className="border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm p-8 sm:p-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6"
+            >
+              <div className="flex items-start gap-4 max-w-xl">
+                <span className="w-11 h-11 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container text-light-secondary dark:text-dark-secondary flex items-center justify-center shrink-0">
+                  <MapPin className="w-5 h-5" aria-hidden="true" />
+                </span>
+                <div className="flex flex-col gap-1">
+                  <h3 className="font-display text-[19px] font-semibold text-light-on-surface dark:text-dark-on-surface">
+                    Bespoke Routes Across 34 Countries
+                  </h3>
+                  <p className="text-[13px] leading-[20px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    Tell our desk where you dream of going next and we will pair
+                    you with vetted local hosts and boutique stays.
+                  </p>
+                  {isEditMode && (
+                    <span className="font-mono text-[11px] text-amber-600 dark:text-amber-400 mt-1">
+                      Editor note: Add destinations in the Destinations module
+                      to populate this grid.
+                    </span>
+                  )}
+                </div>
+              </div>
               <Link
-                key={dest.slug}
-                href="/destinations"
-                style={{ borderRadius: "var(--travel-card-radius, 1rem)" }}
-                className="group border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm overflow-hidden"
+                href="/custom-trip"
+                style={{ borderRadius: "var(--travel-btn-radius, 0.5rem)" }}
+                className="inline-flex items-center gap-2 border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface px-5 py-2.5 text-[13px] font-semibold shrink-0 hover:opacity-85 transition-opacity"
               >
-                <div className="relative h-48 overflow-hidden">
-                  <Image
-                    src={dest.image || "/images/bali-ubud.jpg"}
-                    alt={dest.name}
-                    fill
-                    loading="eager"
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                    className="object-cover transition-transform duration-200 group-hover:scale-105"
-                  />
-                </div>
-                <div className="p-5 flex items-center justify-between gap-2">
-                  <span className="font-display text-[17px] font-semibold text-light-on-surface dark:text-dark-on-surface truncate">
-                    {dest.name}
-                  </span>
-                  <span className="font-mono text-[12px] text-light-secondary dark:text-dark-secondary shrink-0">
-                    {dest.packageCount} TRIPS
-                  </span>
-                </div>
+                <span>Request a Destination</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
-            ))}
-          </div>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {popularDestinations.map((dest) => (
+                <Link
+                  key={dest.slug}
+                  href="/destinations"
+                  style={{ borderRadius: "var(--travel-card-radius, 1rem)" }}
+                  className="group border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm overflow-hidden"
+                >
+                  <div className="relative h-48 overflow-hidden">
+                    <Image
+                      src={dest.image || "/images/bali-ubud.jpg"}
+                      alt={dest.name}
+                      fill
+                      loading="eager"
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                      className="object-cover transition-transform duration-200 group-hover:scale-105"
+                    />
+                  </div>
+                  <div className="p-5 flex items-center justify-between gap-2">
+                    <span className="font-display text-[17px] font-semibold text-light-on-surface dark:text-dark-on-surface truncate">
+                      {dest.name}
+                    </span>
+                    <span className="font-mono text-[12px] text-light-secondary dark:text-dark-secondary shrink-0">
+                      {dest.packageCount} TRIPS
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
         </section>
       </EditableSectionWrapper>
 
@@ -397,8 +490,47 @@ export function HomePageClient() {
               <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
             </Link>
           </div>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {dealPackages.map((pkg) => {
+          {packagesLoading ? (
+            <div className="rounded-2xl border border-light-outline-variant/60 dark:border-dark-outline-variant/60 bg-light-surface-container-low/50 dark:bg-dark-surface-container-low/50 p-10 text-center text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              Loading seasonal deals...
+            </div>
+          ) : dealPackages.length === 0 ? (
+            <div
+              style={{ borderRadius: "var(--travel-card-radius, 1rem)" }}
+              className="border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm p-8 sm:p-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6"
+            >
+              <div className="flex items-start gap-4 max-w-xl">
+                <span className="w-11 h-11 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container text-light-primary dark:text-dark-primary flex items-center justify-center shrink-0">
+                  <Calendar className="w-5 h-5" aria-hidden="true" />
+                </span>
+                <div className="flex flex-col gap-1">
+                  <h3 className="font-display text-[19px] font-semibold text-light-on-surface dark:text-dark-on-surface">
+                    Direct Boutique Rates &amp; Zero Planning Fees
+                  </h3>
+                  <p className="text-[13px] leading-[20px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    Reach out to our concierge desk for preferred seasonal hotel
+                    rates and complimentary itinerary design.
+                  </p>
+                  {isEditMode && (
+                    <span className="font-mono text-[11px] text-amber-600 dark:text-amber-400 mt-1">
+                      Editor note: Add packages (optionally with an original
+                      price) in Packages to highlight seasonal offers here.
+                    </span>
+                  )}
+                </div>
+              </div>
+              <a
+                href="#inquiry"
+                style={{ borderRadius: "var(--travel-btn-radius, 0.5rem)" }}
+                className="inline-flex items-center gap-2 bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary px-5 py-2.5 text-[13px] font-semibold shrink-0 hover:opacity-90 transition-opacity"
+              >
+                <span>Request a Quote</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </a>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {dealPackages.map((pkg) => {
               const hasDiscount =
                 typeof pkg.originalPrice === "number" &&
                 pkg.originalPrice > pkg.price;
@@ -468,7 +600,8 @@ export function HomePageClient() {
                 </article>
               );
             })}
-          </div>
+            </div>
+          )}
         </section>
       </EditableSectionWrapper>
 

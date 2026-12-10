@@ -40,7 +40,6 @@ import {
   type PaginatedResponse,
   type SmtpCredentialsPayload,
 } from "@/lib/travelApi";
-import { DESTINATIONS, GUIDES, PACKAGES } from "@/lib/travelData";
 import type { Destination, TravelGuide, TravelPackage } from "@/types";
 
 export const travelQueryKeys = {
@@ -68,29 +67,27 @@ export const travelQueryKeys = {
   adminSmtp: ["travel", "admin", "smtp"] as const,
 };
 
-export function usePackagesQuery(initialData: TravelPackage[] = PACKAGES) {
+export function usePackagesQuery(initialData?: TravelPackage[]) {
   return useQuery({
     queryKey: travelQueryKeys.packages,
     queryFn: () => fetchPackages(),
-    initialData,
+    ...(initialData ? { initialData } : {}),
   });
 }
 
-export function useDestinationsQuery(
-  initialData: Destination[] = DESTINATIONS,
-) {
+export function useDestinationsQuery(initialData?: Destination[]) {
   return useQuery({
     queryKey: travelQueryKeys.destinations,
     queryFn: () => fetchDestinations(),
-    initialData,
+    ...(initialData ? { initialData } : {}),
   });
 }
 
-export function useGuidesQuery(initialData: TravelGuide[] = GUIDES) {
+export function useGuidesQuery(initialData?: TravelGuide[]) {
   return useQuery({
     queryKey: travelQueryKeys.guides,
     queryFn: () => fetchGuides(),
-    initialData,
+    ...(initialData ? { initialData } : {}),
   });
 }
 

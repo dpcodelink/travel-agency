@@ -3,12 +3,15 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
+import { ArrowRight, Compass } from "lucide-react";
 import { CustomSelect } from "@/components/CustomSelect";
 import { usePackagesQuery } from "@/hooks/useTravelQueries";
 import { formatPrice } from "@/lib/currency";
+import { useEditMode } from "@/components/editor/EditModeContext";
 
 export function PackagesExplorer() {
-  const { data: packages } = usePackagesQuery();
+  const { isEditMode } = useEditMode();
+  const { data: packages = [], isLoading } = usePackagesQuery();
   const [regionFilter, setRegionFilter] = useState("All Regions");
   const [durationFilter, setDurationFilter] = useState("Any Duration");
   const [budgetFilter, setBudgetFilter] = useState("All Tiers");
@@ -107,7 +110,67 @@ export function PackagesExplorer() {
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {isLoading ? (
+          <div className="py-16 text-center text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            Loading curated packages...
+          </div>
+        ) : filtered.length === 0 ? (
+          <div
+            style={{ borderRadius: "var(--travel-card-radius, 1rem)" }}
+            className="border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm p-10 sm:p-14 text-center flex flex-col items-center gap-4"
+          >
+            <span className="w-12 h-12 rounded-2xl bg-light-surface-container-low dark:bg-dark-surface-container text-light-primary dark:text-dark-primary flex items-center justify-center">
+              <Compass className="w-5 h-5" aria-hidden="true" />
+            </span>
+            <div className="flex flex-col gap-1.5 max-w-md">
+              <h2 className="font-display text-[20px] font-semibold text-light-on-surface dark:text-dark-on-surface">
+                {packages.length === 0
+                  ? "Custom Itineraries Available on Request"
+                  : "No Itineraries Match These Filters"}
+              </h2>
+              <p className="text-[13px] leading-[20px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                {packages.length === 0
+                  ? "Our travel desk is curating upcoming seasonal departures. Share your preferred destination and dates for a tailored proposal within 2 hours."
+                  : "Adjust your destination, duration, or budget filters to explore more trips."}
+              </p>
+              {packages.length === 0 && isEditMode && (
+                <span className="font-mono text-[11px] text-amber-600 dark:text-amber-400 mt-1">
+                  Editor note: Add packages in the Packages module to display
+                  them here.
+                </span>
+              )}
+            </div>
+            {packages.length === 0 ? (
+              <Link
+                href="/custom-trip"
+                style={{ borderRadius: "var(--travel-btn-radius, 0.5rem)" }}
+                className="inline-flex items-center gap-2 bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary px-5 py-2.5 text-[13px] font-semibold hover:opacity-90 transition-opacity"
+              >
+                <span>Plan a Custom Trip</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setRegionFilter("All Regions");
+                  setDurationFilter("Any Duration");
+                  setBudgetFilter("All Tiers");
+                  setApplied({
+                    region: "All Regions",
+                    duration: "Any Duration",
+                    budget: "All Tiers",
+                  });
+                }}
+                style={{ borderRadius: "var(--travel-btn-radius, 0.5rem)" }}
+                className="border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface px-4 py-2 text-[13px] font-semibold hover:opacity-85 transition-opacity"
+              >
+                Reset Filters
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {filtered.map((pkg, idx) => (
             <article
               key={pkg.slug}
@@ -146,7 +209,8 @@ export function PackagesExplorer() {
               </div>
             </article>
           ))}
-        </div>
+          </div>
+        )}
       </div>
     </main>
   );

@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, BookOpen } from "lucide-react";
 import { useGuidesQuery } from "@/hooks/useTravelQueries";
 import EditableText from "@/components/editor/EditableText";
+import { useEditMode } from "@/components/editor/EditModeContext";
 
 export function BlogPageClient() {
-  const { data: guides } = useGuidesQuery();
+  const { isEditMode } = useEditMode();
+  const { data: guides = [], isLoading } = useGuidesQuery();
 
   const featuredGuide = guides.find((g) => g.featured) || guides[0];
   const gridGuides = guides.filter((g) => g.slug !== featuredGuide?.slug);
@@ -28,72 +30,114 @@ export function BlogPageClient() {
         />
       </div>
 
-      {featuredGuide && (
-        <article
+      {isLoading ? (
+        <div className="py-16 text-center text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          Loading travel guides...
+        </div>
+      ) : guides.length === 0 ? (
+        <div
           style={{ borderRadius: "var(--travel-card-radius, 1rem)" }}
-          className="border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-12"
+          className="border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm p-10 sm:p-14 text-center flex flex-col items-center gap-4"
         >
-          <div className="relative lg:col-span-7 h-72 lg:h-auto lg:min-h-[300px] overflow-hidden">
-            <Image
-              src={featuredGuide.image || "/images/packing-flatlay.jpg"}
-              alt={featuredGuide.title}
-              fill
-              loading="eager"
-              sizes="(max-width: 1024px) 100vw, 58vw"
-              className="object-cover"
-            />
-          </div>
-          <div className="lg:col-span-5 p-8 flex flex-col justify-center gap-3">
-            <span className="font-mono text-[12px] text-light-secondary dark:text-dark-secondary uppercase">
-              {featuredGuide.category} · {featuredGuide.readTime}
-            </span>
-            <h2 className="font-display text-[26px] sm:text-[30px] font-bold text-light-on-surface dark:text-dark-on-surface">
-              {featuredGuide.title}
+          <span className="w-12 h-12 rounded-2xl bg-light-surface-container-low dark:bg-dark-surface-container text-light-secondary dark:text-dark-secondary flex items-center justify-center">
+            <BookOpen className="w-5 h-5" aria-hidden="true" />
+          </span>
+          <div className="flex flex-col gap-1.5 max-w-md">
+            <h2 className="font-display text-[20px] font-semibold text-light-on-surface dark:text-dark-on-surface">
+              Fresh Field Dispatches Coming Soon
             </h2>
             <p className="text-[13px] leading-[20px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              {featuredGuide.excerpt}
+              Our regional editors are putting the finishing touches on upcoming
+              visa checklists, rail timetables, and packing ledgers.
             </p>
-            <Link
-              href="/packages"
-              className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-light-secondary dark:text-dark-secondary hover:underline pt-2"
-            >
-              <span>Explore Related Trips</span>
-              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-            </Link>
-          </div>
-        </article>
-      )}
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {(gridGuides.length > 0 ? gridGuides : guides).map((guide) => (
-          <article
-            key={guide.slug}
-            style={{ borderRadius: "var(--travel-card-radius, 1rem)" }}
-            className="border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm overflow-hidden"
-          >
-            <div className="relative h-44 w-full">
-              <Image
-                src={guide.image || "/images/swiss-rail.jpg"}
-                alt={guide.title}
-                fill
-                sizes="(max-width: 768px) 100vw, 33vw"
-                className="object-cover"
-              />
-            </div>
-            <div className="p-6 flex flex-col gap-2">
-              <span className="font-mono text-[12px] text-light-secondary dark:text-dark-secondary uppercase">
-                {guide.category} · {guide.readTime}
+            {isEditMode && (
+              <span className="font-mono text-[11px] text-amber-600 dark:text-amber-400 mt-1">
+                Editor note: Add articles in the Guides module to publish them
+                here.
               </span>
-              <h2 className="font-display text-[17px] font-semibold text-light-on-surface dark:text-dark-on-surface">
-                {guide.title}
-              </h2>
-              <p className="text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                {guide.excerpt}
-              </p>
+            )}
+          </div>
+          <Link
+            href="/custom-trip"
+            style={{ borderRadius: "var(--travel-btn-radius, 0.5rem)" }}
+            className="inline-flex items-center gap-2 bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary px-5 py-2.5 text-[13px] font-semibold hover:opacity-90 transition-opacity"
+          >
+            <span>Ask a Travel Specialist</span>
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </Link>
+        </div>
+      ) : (
+        <>
+          {featuredGuide && (
+            <article
+              style={{ borderRadius: "var(--travel-card-radius, 1rem)" }}
+              className="border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-12"
+            >
+              <div className="relative lg:col-span-7 h-72 lg:h-auto lg:min-h-[300px] overflow-hidden">
+                <Image
+                  src={featuredGuide.image || "/images/packing-flatlay.jpg"}
+                  alt={featuredGuide.title}
+                  fill
+                  loading="eager"
+                  sizes="(max-width: 1024px) 100vw, 58vw"
+                  className="object-cover"
+                />
+              </div>
+              <div className="lg:col-span-5 p-8 flex flex-col justify-center gap-3">
+                <span className="font-mono text-[12px] text-light-secondary dark:text-dark-secondary uppercase">
+                  {featuredGuide.category} · {featuredGuide.readTime}
+                </span>
+                <h2 className="font-display text-[26px] sm:text-[30px] font-bold text-light-on-surface dark:text-dark-on-surface">
+                  {featuredGuide.title}
+                </h2>
+                <p className="text-[13px] leading-[20px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  {featuredGuide.excerpt}
+                </p>
+                <Link
+                  href="/packages"
+                  className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-light-secondary dark:text-dark-secondary hover:underline pt-2"
+                >
+                  <span>Explore Related Trips</span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+            </article>
+          )}
+
+          {gridGuides.length > 0 && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {gridGuides.map((guide) => (
+                <article
+                  key={guide.slug}
+                  style={{ borderRadius: "var(--travel-card-radius, 1rem)" }}
+                  className="border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm overflow-hidden"
+                >
+                  <div className="relative h-44 w-full">
+                    <Image
+                      src={guide.image || "/images/swiss-rail.jpg"}
+                      alt={guide.title}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                      className="object-cover"
+                    />
+                  </div>
+                  <div className="p-6 flex flex-col gap-2">
+                    <span className="font-mono text-[12px] text-light-secondary dark:text-dark-secondary uppercase">
+                      {guide.category} · {guide.readTime}
+                    </span>
+                    <h2 className="font-display text-[17px] font-semibold text-light-on-surface dark:text-dark-on-surface">
+                      {guide.title}
+                    </h2>
+                    <p className="text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                      {guide.excerpt}
+                    </p>
+                  </div>
+                </article>
+              ))}
             </div>
-          </article>
-        ))}
-      </div>
+          )}
+        </>
+      )}
     </main>
   );
 }

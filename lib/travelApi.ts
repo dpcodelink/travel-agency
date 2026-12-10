@@ -1,15 +1,13 @@
 import axios from "axios";
 import apiClient from "@/lib/apiClient";
 import type { TravelPackage, Destination, TravelGuide } from "@/types";
-import { PACKAGES, DESTINATIONS, GUIDES } from "@/lib/travelData";
 
 function tenantConfig(siteId?: string) {
   return siteId ? { headers: { "x-tenant-id": siteId } } : undefined;
 }
 
-async function fetchCollectionWithFallback<T>(
+async function fetchCollection<T>(
   endpoint: string,
-  fallback: T[],
   siteId?: string,
 ): Promise<T[]> {
   try {
@@ -18,17 +16,17 @@ async function fetchCollectionWithFallback<T>(
       { params: { limit: 50 }, ...tenantConfig(siteId) },
     );
     const json = res.data;
-    if (json?.success && Array.isArray(json.data) && json.data.length > 0) {
+    if (json?.success && Array.isArray(json.data)) {
       return json.data;
     }
-    return fallback;
+    return [];
   } catch {
-    return fallback;
+    return [];
   }
 }
 
 export function fetchPackages(siteId?: string): Promise<TravelPackage[]> {
-  return fetchCollectionWithFallback("/packages", PACKAGES, siteId);
+  return fetchCollection("/packages", siteId);
 }
 
 export async function fetchPackageBySlug(
@@ -43,17 +41,17 @@ export async function fetchPackageBySlug(
     const json = res.data;
     if (json?.success && json.data) return json.data;
   } catch {
-    // Fallback to local static data
+    return undefined;
   }
-  return PACKAGES.find((p) => p.slug === slug);
+  return undefined;
 }
 
 export function fetchDestinations(siteId?: string): Promise<Destination[]> {
-  return fetchCollectionWithFallback("/destinations", DESTINATIONS, siteId);
+  return fetchCollection("/destinations", siteId);
 }
 
 export function fetchGuides(siteId?: string): Promise<TravelGuide[]> {
-  return fetchCollectionWithFallback("/guides", GUIDES, siteId);
+  return fetchCollection("/guides", siteId);
 }
 
 export interface TravelDashboardData {
