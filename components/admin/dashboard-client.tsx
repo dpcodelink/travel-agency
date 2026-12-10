@@ -26,7 +26,7 @@ import {
   Cell,
   Legend,
 } from "recharts";
-import { Container } from "@/components/common/container";
+import { Container } from "@/components/common/Container";
 import TruncatedText from "@/components/common/TruncatedText";
 import {
   Toolbar,
