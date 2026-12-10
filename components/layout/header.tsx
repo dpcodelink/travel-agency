@@ -34,7 +34,7 @@ export function Header() {
   return (
     <header
       className={cn(
-        "header fixed top-0 z-10 start-0 flex items-stretch shrink-0 border-b border-dashed border-border bg-background end-0 pe-[var(--removed-body-scroll-bar-size,0px)]",
+        "header fixed top-0 z-20 start-0 flex items-stretch shrink-0 border-b border-dashed border-border bg-background end-0 pe-[var(--removed-body-scroll-bar-size,0px)]",
         headerSticky && "bg-background/95 backdrop-blur-sm",
       )}
     >

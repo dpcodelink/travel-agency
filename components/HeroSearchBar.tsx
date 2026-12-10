@@ -40,20 +40,20 @@ export function HeroSearchBar() {
           e.preventDefault();
           router.push("/packages");
         }}
-        className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end"
+        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_auto] gap-3 items-end"
       >
-        <label className="md:col-span-4 flex flex-col gap-1">
+        <label className="min-w-0 flex flex-col gap-1">
           <span className="text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
             Destination
           </span>
           <input
             type="text"
             placeholder="Amalfi, Kyoto, Patagonia, Marrakech..."
-            className="w-full rounded-lg border border-light-outline-variant/80 dark:border-dark-outline-variant/80 bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface px-3.5 py-2.5 text-[13px]"
+            className="w-full min-w-0 rounded-lg border border-light-outline-variant/80 dark:border-dark-outline-variant/80 bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface px-3.5 py-2.5 text-[13px]"
           />
         </label>
 
-        <div className="md:col-span-3 flex flex-col gap-1">
+        <div className="min-w-0 flex flex-col gap-1">
           <span className="text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
             Duration
           </span>
@@ -63,7 +63,7 @@ export function HeroSearchBar() {
           />
         </div>
 
-        <div className="md:col-span-3 flex flex-col gap-1">
+        <div className="min-w-0 flex flex-col gap-1">
           <span className="text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
             Budget
           </span>
@@ -77,18 +77,18 @@ export function HeroSearchBar() {
           />
         </div>
 
-        <div className="md:col-span-2 flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <button
             type="submit"
-            className="flex-1 rounded-lg bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary py-2.5 px-4 text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 hover:opacity-90 transition-opacity"
+            className="flex-1 lg:flex-initial rounded-lg bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary py-2.5 px-4 text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 hover:opacity-90 transition-opacity whitespace-nowrap"
           >
-            <Search className="w-4 h-4" aria-hidden="true" />
+            <Search className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>Explore</span>
           </button>
           <a
             href="#inquiry"
             aria-label="Chat on WhatsApp"
-            className="rounded-lg bg-whatsapp text-on-whatsapp py-2.5 px-3 text-[13px] font-semibold inline-flex items-center justify-center hover:opacity-90 transition-opacity"
+            className="rounded-lg bg-whatsapp text-on-whatsapp py-2.5 px-3 text-[13px] font-semibold inline-flex items-center justify-center hover:opacity-90 transition-opacity shrink-0"
           >
             <MessageCircle className="w-4 h-4" aria-hidden="true" />
           </a>

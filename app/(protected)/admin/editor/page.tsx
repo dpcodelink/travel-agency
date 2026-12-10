@@ -10,7 +10,10 @@ export default async function TravelEditorPage() {
     const rawHost =
       headerStore.get("x-forwarded-host") || headerStore.get("host") || "";
     const site = extractTenantSubdomain(rawHost);
-    initialSiteData = await editorApi.getSiteData(site, "draft", "home");
+    const fetched = await editorApi.getSiteData(site, "draft");
+    if (fetched && Object.keys(fetched).length > 0) {
+      initialSiteData = fetched;
+    }
   } catch {
     initialSiteData = null;
   }

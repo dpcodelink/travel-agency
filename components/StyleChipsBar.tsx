@@ -14,9 +14,9 @@ export function StyleChipsBar() {
       aria-label="Trip Categories"
       className="w-full border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60 bg-light-surface-container-lowest dark:bg-dark-surface-container-low"
     >
-      <div className="w-full max-w-[1440px] mx-auto px-6 lg:px-10 py-4 flex items-center justify-between gap-4 overflow-x-auto">
-        <div className="flex items-center gap-3">
-          <span className="font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0 mr-2">
+      <div className="w-full max-w-[1440px] mx-auto px-6 lg:px-10 py-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+          <span className="font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0 mr-1">
             CURATED BY STYLE:
           </span>
           {STYLE_CHIPS.map((style) => (

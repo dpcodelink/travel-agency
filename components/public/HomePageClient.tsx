@@ -1,0 +1,663 @@
+"use client";
+
+import Link from "next/link";
+import Image from "next/image";
+import { ChevronDown, Phone, Mail, Clock, ArrowRight, Star } from "lucide-react";
+import { HeroSearchBar } from "@/components/HeroSearchBar";
+import { StyleChipsBar } from "@/components/StyleChipsBar";
+import { HomeInquiryForm } from "@/components/HomeInquiryForm";
+import EditableText from "@/components/editor/EditableText";
+import EditableImage from "@/components/editor/EditableImage";
+import { EditableSectionWrapper } from "@/components/editor/EditableSectionWrapper";
+import {
+  useDestinationsQuery,
+  usePackagesQuery,
+} from "@/hooks/useTravelQueries";
+import { defaultSiteData } from "@/lib/defaultSiteData";
+import { formatPrice } from "@/lib/currency";
+import type { Destination, TravelPackage } from "@/types";
+
+function pickFeaturedPackages(packages: TravelPackage[]): TravelPackage[] {
+  const featured = packages.filter((p) => p.featured);
+  const rest = packages.filter((p) => !p.featured);
+  return [...featured, ...rest].slice(0, 3);
+}
+
+function pickFeaturedDestinations(destinations: Destination[]): Destination[] {
+  const featured = destinations.filter((d) => d.featured);
+  const rest = destinations.filter((d) => !d.featured);
+  return [...featured, ...rest].slice(0, 4);
+}
+
+function pickDealPackages(packages: TravelPackage[]): TravelPackage[] {
+  const discounted = packages.filter(
+    (p) => typeof p.originalPrice === "number" && p.originalPrice > p.price,
+  );
+  const others = packages.filter(
+    (p) => !(typeof p.originalPrice === "number" && p.originalPrice > p.price),
+  );
+  // Prefer distinct packages from the end if fewer than 2 explicitly discounted
+  return [...discounted, ...others.slice().reverse()].slice(0, 2);
+}
+
+export function HomePageClient() {
+  const { data: packages } = usePackagesQuery();
+  const { data: destinations } = useDestinationsQuery();
+
+  const featuredList = pickFeaturedPackages(packages);
+  const leadPackage = featuredList[0];
+  const sidePackages = featuredList.slice(1, 3);
+  const popularDestinations = pickFeaturedDestinations(destinations);
+  const dealPackages = pickDealPackages(packages);
+
+  return (
+    <main className="flex-1 flex flex-col">
+      {/* Full-Width Edge-to-Edge Hero + Integrated Tabbed Search */}
+      <EditableSectionWrapper
+        title="Hero Banner & Search"
+        sectionKey="hero"
+        hasMedia
+        onOpenMedia={() => {
+          document.getElementById("travel-hero-bg-upload")?.click();
+        }}
+      >
+        <section className="relative w-full min-h-[520px] flex flex-col justify-between py-12 px-6 lg:px-10 overflow-hidden">
+          <EditableImage
+            propId="heroImage"
+            inputId="travel-hero-bg-upload"
+            fallbackSrc="/images/amalfi-coast.jpg"
+            alt="Amalfi Coast editorial coastal cliffside"
+            className="absolute inset-0 w-full h-full"
+            imageClassName="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/45 to-black/80 pointer-events-none" />
+
+          <div className="relative z-10 w-full max-w-[1440px] mx-auto flex flex-col items-center justify-between gap-8 flex-1 pointer-events-none">
+            <EditableText
+              propId="heroBadge"
+              fallback="ISSUE NO. 14 · 2027 COASTAL & ALPINE COLLECTION"
+              className="pointer-events-auto rounded-full bg-white/90 text-zinc-900 px-4 py-1 text-[12px] font-semibold tracking-[0.3px]"
+            />
+
+            <div className="pointer-events-auto max-w-3xl mx-auto text-center flex flex-col gap-3">
+              <EditableText
+                as="h1"
+                propId="heroTitle"
+                fallback="Journeys written in unhurried detail."
+                className="font-display text-[32px] sm:text-[44px] leading-[1.14] tracking-[-0.8px] font-bold text-white text-balance"
+              />
+              <EditableText
+                as="p"
+                propId="heroSubtitle"
+                fallback="Handpicked coastal retreats, alpine rail routes, and private local hosts across 34 countries — curated end-to-end by Atlas & Tide."
+                className="text-[15px] leading-[23px] text-white/90 max-w-2xl mx-auto"
+              />
+            </div>
+
+            <div className="w-full pointer-events-auto">
+              <HeroSearchBar />
+            </div>
+          </div>
+        </section>
+      </EditableSectionWrapper>
+
+      {/* Full-Width Trip Categories Strip */}
+      <EditableSectionWrapper
+        title="Trip Style Filter Strip"
+        sectionKey="styleChips"
+      >
+        <StyleChipsBar />
+      </EditableSectionWrapper>
+
+      {/* Featured Packages (Dynamic from Packages Module) */}
+      <EditableSectionWrapper
+        title="Featured Journeys"
+        sectionKey="featuredPackages"
+      >
+        <section className="w-full max-w-[1440px] mx-auto px-6 lg:px-10 py-14 flex flex-col gap-6">
+          <div className="flex items-end justify-between gap-4 border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60 pb-4">
+            <div>
+              <EditableText
+                propId="featuredKicker"
+                fallback="01 / FEATURED PACKAGES"
+                className="font-mono text-[12px] text-light-secondary dark:text-dark-secondary block"
+              />
+              <EditableText
+                as="h2"
+                propId="featuredTitle"
+                fallback="Featured Journeys"
+                className="font-display text-[26px] sm:text-[30px] font-bold tracking-[-0.5px] text-light-on-surface dark:text-dark-on-surface mt-0.5"
+              />
+            </div>
+            <Link
+              href="/packages"
+              className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-light-secondary dark:text-dark-secondary hover:underline"
+            >
+              <EditableText
+                propId="featuredCtaLabel"
+                fallback="View All Packages"
+              />
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+
+          {leadPackage && (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+              <Link
+                href={`/packages/${leadPackage.slug}`}
+                style={{ borderRadius: "var(--travel-card-radius, 1rem)" }}
+                className="group lg:col-span-7 border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm overflow-hidden flex flex-col justify-between"
+              >
+                <div className="relative h-80 overflow-hidden">
+                  <Image
+                    src={leadPackage.image || "/images/amalfi-coast.jpg"}
+                    alt={leadPackage.title}
+                    fill
+                    loading="eager"
+                    sizes="(max-width: 1024px) 100vw, 58vw"
+                    className="object-cover transition-transform duration-200 group-hover:scale-105"
+                  />
+                  <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2">
+                    <span className="rounded-full bg-light-surface-container-lowest/95 dark:bg-dark-surface/95 text-light-on-surface dark:text-dark-on-surface px-3.5 py-1 font-mono text-[12px] border border-light-outline-variant/70 dark:border-dark-outline-variant/70 uppercase">
+                      {leadPackage.badge || "Featured"} · {leadPackage.days} DAYS
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-light-surface-container-lowest/95 dark:bg-dark-surface/95 text-light-on-surface dark:text-dark-on-surface px-3 py-1 font-mono text-[12px] border border-light-outline-variant/70 dark:border-dark-outline-variant/70">
+                      <Star className="w-3 h-3 fill-current" aria-hidden="true" />
+                      <span>
+                        {leadPackage.rating}
+                        {leadPackage.reviewsCount
+                          ? ` (${leadPackage.reviewsCount})`
+                          : ""}
+                      </span>
+                    </span>
+                  </div>
+                </div>
+                <div className="p-6 flex flex-col gap-4 flex-1 justify-between">
+                  <div className="flex flex-col gap-1.5">
+                    <span className="font-mono text-[12px] text-light-secondary dark:text-dark-secondary uppercase">
+                      {leadPackage.country} · {leadPackage.category}
+                    </span>
+                    <h3 className="font-display text-[22px] font-semibold text-light-on-surface dark:text-dark-on-surface">
+                      {leadPackage.title}
+                    </h3>
+                    <p className="text-[13px] leading-[20px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                      {leadPackage.summary}
+                    </p>
+                  </div>
+                  <div className="pt-4 border-t border-light-outline-variant/60 dark:border-dark-outline-variant/60 flex items-center justify-between gap-4">
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="font-display text-[17px] font-semibold text-light-primary dark:text-dark-primary tabular-nums">
+                        {formatPrice(leadPackage.price, leadPackage.currency)}
+                      </span>
+                      <span className="text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                        / person
+                      </span>
+                    </div>
+                    <span
+                      style={{
+                        borderRadius: "var(--travel-btn-radius, 0.5rem)",
+                      }}
+                      className="inline-flex items-center gap-1.5 bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary px-4 py-2 text-[12px] font-semibold group-hover:opacity-90 transition-opacity"
+                    >
+                      <span>Explore Itinerary</span>
+                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </span>
+                  </div>
+                </div>
+              </Link>
+
+              <div className="lg:col-span-5 grid grid-rows-2 gap-6">
+                {sidePackages.map((pkg) => (
+                  <Link
+                    key={pkg.slug}
+                    href={`/packages/${pkg.slug}`}
+                    style={{ borderRadius: "var(--travel-card-radius, 1rem)" }}
+                    className="group border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm grid grid-cols-12 overflow-hidden"
+                  >
+                    <div className="col-span-5 relative overflow-hidden min-h-[210px]">
+                      <Image
+                        src={pkg.image || "/images/kyoto-ryokan.jpg"}
+                        alt={pkg.title}
+                        fill
+                        loading="eager"
+                        sizes="(max-width: 1024px) 42vw, 20vw"
+                        className="object-cover transition-transform duration-200 group-hover:scale-105"
+                      />
+                      <span className="inline-flex items-center gap-1 absolute top-3 left-3 rounded-full bg-light-surface-container-lowest/95 dark:bg-dark-surface/95 text-light-on-surface dark:text-dark-on-surface px-2.5 py-0.5 font-mono text-[12px] border border-light-outline-variant/70 dark:border-dark-outline-variant/70">
+                        <Star
+                          className="w-3 h-3 fill-current"
+                          aria-hidden="true"
+                        />
+                        <span>{pkg.rating}</span>
+                      </span>
+                    </div>
+                    <div className="col-span-7 p-5 flex flex-col justify-between gap-3">
+                      <div className="flex flex-col gap-1">
+                        <span className="font-mono text-[12px] text-light-secondary dark:text-dark-secondary uppercase">
+                          {pkg.days} DAYS · {pkg.country}
+                        </span>
+                        <h3 className="font-display text-[17px] font-semibold text-light-on-surface dark:text-dark-on-surface">
+                          {pkg.title}
+                        </h3>
+                        <p className="text-[13px] leading-[20px] text-light-on-surface-variant dark:text-dark-on-surface-variant line-clamp-2">
+                          {pkg.summary}
+                        </p>
+                      </div>
+                      <div className="pt-3 border-t border-light-outline-variant/60 dark:border-dark-outline-variant/60 flex items-center justify-between gap-2">
+                        <span className="text-[15px] font-semibold text-light-primary dark:text-dark-primary tabular-nums">
+                          From {formatPrice(pkg.price, pkg.currency)}
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-light-secondary dark:text-dark-secondary group-hover:underline">
+                          <span>View</span>
+                          <ArrowRight
+                            className="w-3.5 h-3.5"
+                            aria-hidden="true"
+                          />
+                        </span>
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+      </EditableSectionWrapper>
+
+      {/* Curated Regions (Dynamic from Destinations Module) */}
+      <EditableSectionWrapper
+        title="Popular Destinations"
+        sectionKey="destinations"
+      >
+        <section className="w-full max-w-[1440px] mx-auto px-6 lg:px-10 pb-14 flex flex-col gap-6">
+          <div className="flex items-end justify-between border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60 pb-4">
+            <EditableText
+              as="h2"
+              propId="destinationsTitle"
+              fallback="Popular Destinations"
+              className="font-display text-[26px] sm:text-[30px] font-bold text-light-on-surface dark:text-dark-on-surface"
+            />
+            <Link
+              href="/destinations"
+              className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-light-secondary dark:text-dark-secondary hover:underline"
+            >
+              <EditableText
+                propId="destinationsCtaLabel"
+                fallback="All Destinations"
+              />
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {popularDestinations.map((dest) => (
+              <Link
+                key={dest.slug}
+                href="/destinations"
+                style={{ borderRadius: "var(--travel-card-radius, 1rem)" }}
+                className="group border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm overflow-hidden"
+              >
+                <div className="relative h-48 overflow-hidden">
+                  <Image
+                    src={dest.image || "/images/bali-ubud.jpg"}
+                    alt={dest.name}
+                    fill
+                    loading="eager"
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                    className="object-cover transition-transform duration-200 group-hover:scale-105"
+                  />
+                </div>
+                <div className="p-5 flex items-center justify-between gap-2">
+                  <span className="font-display text-[17px] font-semibold text-light-on-surface dark:text-dark-on-surface truncate">
+                    {dest.name}
+                  </span>
+                  <span className="font-mono text-[12px] text-light-secondary dark:text-dark-secondary shrink-0">
+                    {dest.packageCount} TRIPS
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      </EditableSectionWrapper>
+
+      {/* Full-Bleed Why Travelers Choose Us Band */}
+      <EditableSectionWrapper
+        title="Why Travelers Choose Us"
+        sectionKey="whyChooseUs"
+      >
+        <section className="w-full bg-light-surface-container-low/80 dark:bg-dark-surface-container-low border-y border-light-outline-variant/60 dark:border-dark-outline-variant/60 py-14">
+          <div className="w-full max-w-[1440px] mx-auto px-6 lg:px-10 flex flex-col gap-6">
+            <div className="flex flex-col gap-1">
+              <EditableText
+                as="h2"
+                propId="whyTitle"
+                fallback="Why Travelers Choose Us"
+                className="font-display text-[26px] sm:text-[30px] font-bold text-light-on-surface dark:text-dark-on-surface"
+              />
+              <EditableText
+                as="p"
+                propId="whySubtitle"
+                fallback="Independent boutique planning backed by verified local partners."
+                className="text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant"
+              />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {defaultSiteData.whyItems.map((item, idx) => (
+                <div
+                  key={item.title}
+                  style={{ borderRadius: "var(--travel-card-radius, 0.75rem)" }}
+                  className="border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container p-6 flex flex-col gap-1.5 shadow-sm"
+                >
+                  <EditableText
+                    propId={`whyItems.${idx}.num`}
+                    fallback={item.num}
+                    className={`font-display text-[22px] font-semibold tabular-nums ${
+                      item.accent
+                        ? "text-whatsapp"
+                        : "text-light-primary dark:text-dark-primary"
+                    }`}
+                  />
+                  <EditableText
+                    propId={`whyItems.${idx}.title`}
+                    fallback={item.title}
+                    className="text-[15px] font-semibold text-light-on-surface dark:text-dark-on-surface"
+                  />
+                  <EditableText
+                    as="p"
+                    propId={`whyItems.${idx}.desc`}
+                    fallback={item.desc}
+                    className="text-[13px] leading-[20px] text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      </EditableSectionWrapper>
+
+      {/* Seasonal Deals & Early-Bird Offers (Dynamic from Packages Module) */}
+      <EditableSectionWrapper
+        title="Seasonal Deals & Offers"
+        sectionKey="seasonalDeals"
+      >
+        <section className="w-full max-w-[1440px] mx-auto px-6 lg:px-10 py-14 flex flex-col gap-6">
+          <div className="flex items-end justify-between border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60 pb-4">
+            <EditableText
+              as="h2"
+              propId="dealsTitle"
+              fallback="Seasonal Deals & Early-Bird Offers"
+              className="font-display text-[26px] sm:text-[30px] font-bold text-light-on-surface dark:text-dark-on-surface"
+            />
+            <Link
+              href="/packages"
+              className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-light-secondary dark:text-dark-secondary hover:underline"
+            >
+              <EditableText propId="dealsCtaLabel" fallback="View All Offers" />
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {dealPackages.map((pkg) => {
+              const hasDiscount =
+                typeof pkg.originalPrice === "number" &&
+                pkg.originalPrice > pkg.price;
+              const pctOff = hasDiscount
+                ? Math.round(
+                    ((pkg.originalPrice! - pkg.price) / pkg.originalPrice!) *
+                      100,
+                  )
+                : null;
+              return (
+                <article
+                  key={pkg.slug}
+                  style={{ borderRadius: "var(--travel-card-radius, 1rem)" }}
+                  className="border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm overflow-hidden grid grid-cols-1 sm:grid-cols-12"
+                >
+                  <div className="sm:col-span-5 relative min-h-[200px]">
+                    <Image
+                      src={pkg.image || "/images/dolomites.jpg"}
+                      alt={pkg.title}
+                      fill
+                      sizes="(max-width: 640px) 100vw, 25vw"
+                      className="object-cover"
+                    />
+                    <span
+                      style={{ color: "var(--color-on-secondary, #ffffff)" }}
+                      className="absolute top-3 left-3 rounded-full bg-light-secondary px-3 py-0.5 font-mono text-[12px] uppercase"
+                    >
+                      {pctOff
+                        ? `SAVE ${pctOff}%`
+                        : pkg.badge || "EARLY BIRD"}
+                    </span>
+                  </div>
+                  <div className="sm:col-span-7 p-6 flex flex-col justify-between gap-3">
+                    <div>
+                      <span className="font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant block uppercase">
+                        {pkg.days} DAYS · {pkg.season}
+                      </span>
+                      <h3 className="font-display text-[17px] font-semibold text-light-on-surface dark:text-dark-on-surface mt-1 block">
+                        {pkg.title}
+                      </h3>
+                      <p className="text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1 block line-clamp-2">
+                        {pkg.summary}
+                      </p>
+                    </div>
+                    <div className="pt-3 border-t border-light-outline-variant/60 dark:border-dark-outline-variant/60 flex items-center justify-between">
+                      <div className="flex items-baseline gap-2">
+                        <span className="text-[17px] font-semibold text-light-on-surface dark:text-dark-on-surface tabular-nums">
+                          {formatPrice(pkg.price, pkg.currency)}
+                        </span>
+                        {hasDiscount && (
+                          <span className="text-[13px] text-light-on-surface-variant line-through tabular-nums">
+                            {formatPrice(pkg.originalPrice!, pkg.currency)}
+                          </span>
+                        )}
+                      </div>
+                      <Link
+                        href={`/packages/${pkg.slug}`}
+                        style={{
+                          borderRadius: "var(--travel-btn-radius, 0.5rem)",
+                        }}
+                        className="bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary px-4 py-1.5 text-[12px] font-semibold"
+                      >
+                        Claim Offer
+                      </Link>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      </EditableSectionWrapper>
+
+      {/* 3-Column Traveler Stories */}
+      <EditableSectionWrapper title="Traveler Stories" sectionKey="stories">
+        <section className="w-full max-w-[1440px] mx-auto px-6 lg:px-10 pb-14 flex flex-col gap-6">
+          <div className="border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60 pb-4">
+            <EditableText
+              as="h2"
+              propId="storiesTitle"
+              fallback="Traveler Stories"
+              className="font-display text-[26px] sm:text-[30px] font-bold text-light-on-surface dark:text-dark-on-surface"
+            />
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {defaultSiteData.stories.map((story, idx) => (
+              <blockquote
+                key={story.author}
+                style={{ borderRadius: "var(--travel-card-radius, 1rem)" }}
+                className="border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm p-6 flex flex-col justify-between gap-4"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1 font-mono text-[12px] text-light-primary dark:text-dark-primary">
+                    <span>{story.rating}</span>
+                    <Star className="w-3 h-3 fill-current" aria-hidden="true" />
+                  </span>
+                  <EditableText
+                    propId={`stories.${idx}.tag`}
+                    fallback={story.tag}
+                    className="rounded-full bg-light-surface-container-low dark:bg-dark-surface-container px-2.5 py-0.5 font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                  />
+                </div>
+                <EditableText
+                  as="p"
+                  propId={`stories.${idx}.quote`}
+                  fallback={story.quote}
+                  className="text-[13px] leading-[20px] text-light-on-surface dark:text-dark-on-surface"
+                />
+                <footer className="font-mono text-[12px] text-light-secondary dark:text-dark-secondary">
+                  <EditableText
+                    propId={`stories.${idx}.author`}
+                    fallback={story.author}
+                  />
+                </footer>
+              </blockquote>
+            ))}
+          </div>
+        </section>
+      </EditableSectionWrapper>
+
+      {/* Full-Width 2-Column FAQ Grid */}
+      <EditableSectionWrapper title="Concierge FAQ" sectionKey="faq">
+        <section className="w-full max-w-[1440px] mx-auto px-6 lg:px-10 pb-14 flex flex-col gap-6">
+          <div className="flex items-end justify-between gap-4 border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60 pb-4">
+            <div>
+              <EditableText
+                propId="faqKicker"
+                fallback="CONCIERGE FAQ"
+                className="font-mono text-[12px] text-light-secondary dark:text-dark-secondary block"
+              />
+              <EditableText
+                as="h2"
+                propId="faqTitle"
+                fallback="Frequently Asked Questions"
+                className="font-display text-[26px] sm:text-[30px] font-bold text-light-on-surface dark:text-dark-on-surface mt-0.5"
+              />
+            </div>
+            <a
+              href="#inquiry"
+              className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-light-secondary dark:text-dark-secondary hover:underline"
+            >
+              <span>Ask a Specialist</span>
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </a>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+            {defaultSiteData.faq.map((faq, idx) => (
+              <details
+                key={faq.q}
+                open
+                style={{ borderRadius: "var(--travel-card-radius, 1rem)" }}
+                className="group border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm p-6 flex flex-col"
+              >
+                <summary className="list-none flex items-center justify-between gap-4 text-[15px] font-semibold text-light-on-surface dark:text-dark-on-surface cursor-pointer">
+                  <EditableText propId={`faq.${idx}.q`} fallback={faq.q} />
+                  <ChevronDown
+                    className="w-4 h-4 text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0 transition-transform group-open:rotate-180"
+                    aria-hidden="true"
+                  />
+                </summary>
+                <EditableText
+                  as="p"
+                  propId={`faq.${idx}.a`}
+                  fallback={faq.a}
+                  className="pt-3 text-[13px] leading-[20px] text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                />
+              </details>
+            ))}
+          </div>
+        </section>
+      </EditableSectionWrapper>
+
+      {/* Full-Width Two-Panel Concierge Contact Section */}
+      <EditableSectionWrapper
+        title="Custom Trip Concierge"
+        sectionKey="concierge"
+      >
+        <section
+          id="inquiry"
+          className="w-full max-w-[1440px] mx-auto px-6 lg:px-10 pb-16"
+        >
+          <div
+            style={{ borderRadius: "var(--travel-card-radius, 1rem)" }}
+            className="border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-12"
+          >
+            <div className="lg:col-span-5 bg-light-primary dark:bg-dark-surface-container-high text-light-on-primary dark:text-dark-on-surface p-8 lg:p-10 flex flex-col justify-between gap-8">
+              <div className="flex flex-col gap-3">
+                <EditableText
+                  propId="conciergeKicker"
+                  fallback="BESPOKE CONCIERGE DESK"
+                  className="font-mono text-[12px] text-light-on-primary/75 dark:text-dark-secondary"
+                />
+                <EditableText
+                  as="h2"
+                  propId="conciergeTitle"
+                  fallback="Plan Your Custom Trip"
+                  className="font-display text-[26px] sm:text-[30px] font-bold text-light-on-primary dark:text-dark-on-surface"
+                />
+                <EditableText
+                  as="p"
+                  propId="conciergeSubtitle"
+                  fallback="Share your rough dates and wish list. Our regional desk drafts a tailored day-by-day route within 2 hours."
+                  className="text-[13px] leading-[20px] text-light-on-primary/80 dark:text-dark-on-surface-variant"
+                />
+              </div>
+
+              <div className="rounded-xl border border-light-on-primary/15 dark:border-dark-outline-variant/70 bg-light-on-primary/10 dark:bg-dark-surface p-4 flex items-center gap-4">
+                <EditableImage
+                  propId="conciergeAgentAvatar"
+                  fallbackSrc="/images/elena-rostova.jpg"
+                  alt="Elena Rostova"
+                  className="w-12 h-12 rounded-full overflow-hidden shrink-0 border border-light-on-primary/30"
+                  imageClassName="w-12 h-12 rounded-full object-cover"
+                />
+                <div className="flex flex-col gap-0.5 min-w-0">
+                  <EditableText
+                    propId="conciergeAgentName"
+                    fallback="Elena Rostova · Lead Editor"
+                    className="text-[15px] font-semibold text-light-on-primary dark:text-dark-on-surface"
+                  />
+                  <EditableText
+                    propId="conciergeAgentStatus"
+                    fallback="● ONLINE · ~15 MIN REPLY"
+                    className="font-mono text-[12px] text-light-on-primary/75 dark:text-dark-secondary"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-2.5 pt-4 border-t border-light-on-primary/15 dark:border-dark-outline-variant/60 text-[13px] text-light-on-primary/90 dark:text-dark-on-surface">
+                <span className="inline-flex items-center gap-2.5">
+                  <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <EditableText
+                    propId="conciergePhone"
+                    fallback="+1 (415) 890-4420"
+                  />
+                </span>
+                <span className="inline-flex items-center gap-2.5">
+                  <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <EditableText
+                    propId="conciergeEmail"
+                    fallback="concierge@atlasandtide.io"
+                  />
+                </span>
+                <span className="inline-flex items-center gap-2.5">
+                  <Clock className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <EditableText
+                    propId="conciergeHours"
+                    fallback="2-hour itinerary turnaround · Zero planning fees"
+                  />
+                </span>
+              </div>
+            </div>
+
+            <div className="lg:col-span-7 p-8 lg:p-10">
+              <HomeInquiryForm />
+            </div>
+          </div>
+        </section>
+      </EditableSectionWrapper>
+    </main>
+  );
+}

@@ -1,15 +1,22 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, Inter, Spline_Sans_Mono } from "next/font/google";
+import {
+  Plus_Jakarta_Sans,
+  Inter,
+  Spline_Sans_Mono,
+  Cormorant_Garamond,
+  Playfair_Display,
+  Outfit,
+  Montserrat,
+} from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { QueryProvider } from "@/providers/QueryProvider";
-import { SiteChrome } from "@/components/SiteChrome";
 import { Toaster } from "sonner";
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   variable: "--font-plus-jakarta",
-  weight: ["500", "600", "700", "800"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
 const inter = Inter({
@@ -22,6 +29,32 @@ const splineMono = Spline_Sans_Mono({
   subsets: ["latin"],
   variable: "--font-spline-mono",
   weight: ["400", "500"],
+});
+
+const cormorant = Cormorant_Garamond({
+  subsets: ["latin"],
+  variable: "--font-cormorant",
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+});
+
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  variable: "--font-playfair",
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+});
+
+const outfit = Outfit({
+  subsets: ["latin"],
+  variable: "--font-outfit",
+  weight: ["400", "500", "600", "700"],
+});
+
+const montserrat = Montserrat({
+  subsets: ["latin"],
+  variable: "--font-montserrat",
+  weight: ["300", "400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
@@ -38,7 +71,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${plusJakarta.variable} ${inter.variable} ${splineMono.variable}`}
+      className={`${plusJakarta.variable} ${inter.variable} ${splineMono.variable} ${cormorant.variable} ${playfair.variable} ${outfit.variable} ${montserrat.variable}`}
       suppressHydrationWarning
     >
       <head>
@@ -56,7 +89,7 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <QueryProvider>
-            <SiteChrome>{children}</SiteChrome>
+            {children}
             <Toaster richColors position="top-right" />
           </QueryProvider>
         </ThemeProvider>

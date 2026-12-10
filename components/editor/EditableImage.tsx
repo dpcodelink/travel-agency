@@ -5,9 +5,11 @@ import { toast } from "sonner";
 import { useEditMode } from "./EditModeContext";
 import { editorApi } from "@/lib/editorApi";
 import { resolveSiteDataPath } from "@/lib/tenantUtils";
+import { cn } from "@/lib/utils";
 
 interface EditableImageProps {
   propId?: string;
+  inputId?: string;
   fallbackSrc?: string;
   src?: string;
   onChange?: (value: string) => void;
@@ -20,6 +22,7 @@ interface EditableImageProps {
 
 export default function EditableImage({
   propId,
+  inputId,
   fallbackSrc = "",
   src,
   onChange,
@@ -102,7 +105,7 @@ export default function EditableImage({
 
   return (
     <div
-      className={`relative group ${className}`}
+      className={cn("relative group", className)}
       onClick={handleClick}
       style={{ cursor: "pointer", ...style }}
     >
@@ -115,6 +118,7 @@ export default function EditableImage({
         />
       )}
       <input
+        id={inputId}
         ref={fileInputRef}
         type="file"
         accept="image/*"

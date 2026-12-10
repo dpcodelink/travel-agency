@@ -12,6 +12,7 @@ interface EditModeContextType {
   siteData?: Record<string, unknown>;
   updateSiteData?: (key: string, value: unknown) => void;
   activePage: string;
+  isSectionHidden: (sectionKey: string) => boolean;
 }
 
 const EditModeContext = createContext<EditModeContextType | undefined>(
@@ -35,6 +36,12 @@ export function EditModeProvider({
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
 
+  const isSectionHidden = (sectionKey: string) => {
+    const hiddenMap = siteData?.hiddenSections;
+    if (!hiddenMap || typeof hiddenMap !== "object") return false;
+    return Boolean((hiddenMap as Record<string, unknown>)[sectionKey] === true);
+  };
+
   return (
     <EditModeContext.Provider
       value={{
@@ -47,6 +54,7 @@ export function EditModeProvider({
         siteData,
         updateSiteData,
         activePage,
+        isSectionHidden,
       }}
     >
       {children}
@@ -67,6 +75,7 @@ export function useEditMode() {
       siteData: {},
       updateSiteData: () => {},
       activePage: "home",
+      isSectionHidden: () => false,
     };
   }
   return context;

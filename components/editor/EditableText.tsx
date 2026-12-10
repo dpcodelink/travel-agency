@@ -76,7 +76,7 @@ export default function EditableText({
       ref={elementRef}
       id={propId}
       data-prop-id={propId}
-      className={`${className} hover:outline hover:outline-2 hover:outline-light-primary/50 hover:bg-light-primary/5 transition-all cursor-text rounded-sm empty:inline-block empty:min-w-[20px] empty:min-h-[1em]`}
+      className={`${className} hover:outline hover:outline-2 hover:outline-sky-500/70 focus:outline focus:outline-2 focus:outline-sky-500 hover:bg-sky-500/5 transition-all cursor-text rounded-sm empty:inline-block empty:min-w-[20px] empty:min-h-[1em]`}
       contentEditable
       suppressContentEditableWarning
       onBlur={handleBlur}

@@ -9,6 +9,7 @@ export const editorApi = {
   ): Promise<Record<string, unknown>> => {
     try {
       const params = site ? { site, status } : { status };
+      const headers = site ? { "x-tenant-id": site } : undefined;
       const pagesToFetch = pageSlug
         ? [pageSlug]
         : [...TEMPLATE_CONFIG.pageSlugs];
@@ -16,10 +17,12 @@ export const editorApi = {
       const requests = [
         apiClient.get<{ data?: Record<string, unknown> }>("/site-data", {
           params,
+          headers,
         }),
         ...pagesToFetch.map((slug) =>
           apiClient.get<{ data?: Record<string, unknown> }>(`/pages/${slug}`, {
             params,
+            headers,
           }),
         ),
       ];
@@ -29,7 +32,11 @@ export const editorApi = {
 
       results.forEach((res) => {
         if (res.status === "fulfilled") {
-          const payload = res.value.data?.data ?? res.value.data;
+          const raw = res.value.data;
+          const payload =
+            raw && typeof raw === "object" && "data" in raw && raw.data
+              ? raw.data
+              : raw;
           if (payload && typeof payload === "object") {
             combined = { ...combined, ...(payload as Record<string, unknown>) };
           }
@@ -51,7 +58,7 @@ export const editorApi = {
       "",
     );
     const res = await apiClient.post<{ url?: string; data?: { url?: string } }>(
-      `${uploadBase}/upload`,
+      `${uploadBase}/admin/upload`,
       formData,
       {
         headers: { "Content-Type": "multipart/form-data" },

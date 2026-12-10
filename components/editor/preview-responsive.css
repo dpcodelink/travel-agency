@@ -1,0 +1,129 @@
+/* ==========================================================================
+   Editor Device Preview Responsive Overrides (Mobile 375px & Tablet 768px)
+   Tailwind media queries track the outer browser viewport; these rules scope
+   breakpoint behavior to the simulated preview frame inside WebsiteEditorClient.
+   ========================================================================== */
+
+.website-editor-preview-container {
+  container-type: inline-size;
+}
+
+.website-editor-preview-container .min-h-screen {
+  min-height: 100%;
+}
+
+/* ---------- Mobile Preview (375px) ---------- */
+.website-editor-preview-container.is-mobile-preview {
+  overflow-x: hidden !important;
+}
+
+.website-editor-preview-container.is-mobile-preview [class*="sm:grid-cols-"],
+.website-editor-preview-container.is-mobile-preview [class*="md:grid-cols-"],
+.website-editor-preview-container.is-mobile-preview [class*="lg:grid-cols-"],
+.website-editor-preview-container.is-mobile-preview .grid-cols-12 {
+  grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
+}
+
+.website-editor-preview-container.is-mobile-preview [class*="grid-rows-"] {
+  grid-template-rows: none !important;
+}
+
+.website-editor-preview-container.is-mobile-preview [class*="col-span-"],
+.website-editor-preview-container.is-mobile-preview [class*="sm:col-span-"],
+.website-editor-preview-container.is-mobile-preview [class*="md:col-span-"],
+.website-editor-preview-container.is-mobile-preview [class*="lg:col-span-"] {
+  grid-column: span 1 / span 1 !important;
+}
+
+.website-editor-preview-container.is-mobile-preview [class*="sm:flex-row"],
+.website-editor-preview-container.is-mobile-preview [class*="md:flex-row"],
+.website-editor-preview-container.is-mobile-preview [class*="lg:flex-row"] {
+  flex-direction: column !important;
+  align-items: stretch !important;
+}
+
+/* Visibility overrides in Mobile Preview */
+.website-editor-preview-container.is-mobile-preview .hidden.sm\:flex,
+.website-editor-preview-container.is-mobile-preview .hidden.sm\:inline-flex,
+.website-editor-preview-container.is-mobile-preview .hidden.sm\:block,
+.website-editor-preview-container.is-mobile-preview .hidden.sm\:inline,
+.website-editor-preview-container.is-mobile-preview .hidden.sm\:grid,
+.website-editor-preview-container.is-mobile-preview .hidden.md\:flex,
+.website-editor-preview-container.is-mobile-preview .hidden.md\:inline-flex,
+.website-editor-preview-container.is-mobile-preview .hidden.md\:block,
+.website-editor-preview-container.is-mobile-preview .hidden.md\:inline,
+.website-editor-preview-container.is-mobile-preview .hidden.md\:grid,
+.website-editor-preview-container.is-mobile-preview .hidden.lg\:flex,
+.website-editor-preview-container.is-mobile-preview .hidden.lg\:inline-flex,
+.website-editor-preview-container.is-mobile-preview .hidden.lg\:block,
+.website-editor-preview-container.is-mobile-preview .hidden.lg\:inline,
+.website-editor-preview-container.is-mobile-preview .hidden.lg\:grid {
+  display: none !important;
+}
+
+.website-editor-preview-container.is-mobile-preview .sm\:hidden,
+.website-editor-preview-container.is-mobile-preview .md\:hidden,
+.website-editor-preview-container.is-mobile-preview .lg\:hidden {
+  display: flex !important;
+}
+
+.website-editor-preview-container.is-mobile-preview .sm\:hidden.block,
+.website-editor-preview-container.is-mobile-preview .md\:hidden.block,
+.website-editor-preview-container.is-mobile-preview .lg\:hidden.block {
+  display: block !important;
+}
+
+/* Compact horizontal padding in 375px preview */
+.website-editor-preview-container.is-mobile-preview [class*="px-6"] {
+  padding-left: 1rem !important;
+  padding-right: 1rem !important;
+}
+
+.website-editor-preview-container.is-mobile-preview [class*="p-8"] {
+  padding: 1.25rem !important;
+}
+
+/* ---------- Tablet Preview (768px: >= md, < lg) ---------- */
+.website-editor-preview-container.is-tablet-preview {
+  overflow-x: hidden !important;
+}
+
+.website-editor-preview-container.is-tablet-preview [class*="lg:grid-cols-12"],
+.website-editor-preview-container.is-tablet-preview [class*="lg:grid-cols-2"],
+.website-editor-preview-container.is-tablet-preview [class*="lg:grid-cols-["] {
+  grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
+}
+
+.website-editor-preview-container.is-tablet-preview .md\:grid-cols-2[class*="lg:grid-cols-["] {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+
+.website-editor-preview-container.is-tablet-preview [class*="lg:grid-cols-4"],
+.website-editor-preview-container.is-tablet-preview [class*="lg:grid-cols-3"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+
+.website-editor-preview-container.is-tablet-preview [class*="lg:col-span-"] {
+  grid-column: span 1 / span 1 !important;
+}
+
+.website-editor-preview-container.is-tablet-preview [class*="lg:flex-row"] {
+  flex-direction: column !important;
+  align-items: stretch !important;
+}
+
+.website-editor-preview-container.is-tablet-preview .hidden.lg\:flex,
+.website-editor-preview-container.is-tablet-preview .hidden.lg\:inline-flex,
+.website-editor-preview-container.is-tablet-preview .hidden.lg\:block,
+.website-editor-preview-container.is-tablet-preview .hidden.lg\:inline,
+.website-editor-preview-container.is-tablet-preview .hidden.lg\:grid {
+  display: none !important;
+}
+
+.website-editor-preview-container.is-tablet-preview .lg\:hidden {
+  display: flex !important;
+}
+
+.website-editor-preview-container.is-tablet-preview .lg\:hidden.block {
+  display: block !important;
+}

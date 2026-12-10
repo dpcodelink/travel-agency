@@ -2,6 +2,7 @@
 
 import React from "react";
 import { EditModeProvider } from "@/components/editor/EditModeContext";
+import { mergeTravelSiteData } from "@/lib/defaultSiteData";
 
 export function TenantProvider({
   children,
@@ -10,8 +11,10 @@ export function TenantProvider({
   children: React.ReactNode;
   siteData?: Record<string, unknown>;
 }) {
+  const normalizedSiteData = mergeTravelSiteData(siteData);
+
   return (
-    <EditModeProvider initialEditMode={false} siteData={siteData}>
+    <EditModeProvider initialEditMode={false} siteData={normalizedSiteData}>
       {children}
     </EditModeProvider>
   );
