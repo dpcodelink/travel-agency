@@ -16,11 +16,9 @@ export function CustomTripPageClient() {
       >
         <div className="lg:col-span-5 bg-light-primary dark:bg-dark-surface-container-high text-light-on-primary dark:text-dark-on-surface p-8 lg:p-10 flex flex-col justify-between gap-8">
           <div className="flex flex-col gap-3">
-            <EditableText
-              propId="customTripKicker"
-              fallback="BESPOKE CONCIERGE DESK"
-              className="font-mono text-[12px] text-light-on-primary/75 dark:text-dark-secondary"
-            />
+            <span className="font-mono text-[12px] text-light-on-primary/75 dark:text-dark-secondary">
+              BESPOKE CONCIERGE DESK
+            </span>
             <EditableText
               as="h1"
               propId="customTripTitle"

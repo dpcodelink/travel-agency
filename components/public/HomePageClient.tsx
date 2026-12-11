@@ -122,11 +122,9 @@ export function HomePageClient() {
         <section className="w-full max-w-[1440px] mx-auto px-6 lg:px-10 py-14 flex flex-col gap-6">
           <div className="flex items-end justify-between gap-4 border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60 pb-4">
             <div>
-              <EditableText
-                propId="featuredKicker"
-                fallback="01 / FEATURED PACKAGES"
-                className="font-mono text-[12px] text-light-secondary dark:text-dark-secondary block"
-              />
+              <span className="font-mono text-[12px] text-light-secondary dark:text-dark-secondary block">
+                01 / FEATURED PACKAGES
+              </span>
               <EditableText
                 as="h2"
                 propId="featuredTitle"
@@ -658,11 +656,9 @@ export function HomePageClient() {
         <section className="w-full max-w-[1440px] mx-auto px-6 lg:px-10 pb-14 flex flex-col gap-6">
           <div className="flex items-end justify-between gap-4 border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60 pb-4">
             <div>
-              <EditableText
-                propId="faqKicker"
-                fallback="CONCIERGE FAQ"
-                className="font-mono text-[12px] text-light-secondary dark:text-dark-secondary block"
-              />
+              <span className="font-mono text-[12px] text-light-secondary dark:text-dark-secondary block">
+                CONCIERGE FAQ
+              </span>
               <EditableText
                 as="h2"
                 propId="faqTitle"
@@ -720,11 +716,9 @@ export function HomePageClient() {
           >
             <div className="lg:col-span-5 bg-light-primary dark:bg-dark-surface-container-high text-light-on-primary dark:text-dark-on-surface p-8 lg:p-10 flex flex-col justify-between gap-8">
               <div className="flex flex-col gap-3">
-                <EditableText
-                  propId="conciergeKicker"
-                  fallback="BESPOKE CONCIERGE DESK"
-                  className="font-mono text-[12px] text-light-on-primary/75 dark:text-dark-secondary"
-                />
+                <span className="font-mono text-[12px] text-light-on-primary/75 dark:text-dark-secondary">
+                  BESPOKE CONCIERGE DESK
+                </span>
                 <EditableText
                   as="h2"
                   propId="conciergeTitle"

@@ -12,11 +12,9 @@ export function AboutPageClient() {
     <main className="flex-1 w-full max-w-[1440px] mx-auto px-6 lg:px-10 py-12 flex flex-col gap-12">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60 pb-10">
         <div className="lg:col-span-7 flex flex-col gap-3">
-          <EditableText
-            propId="aboutKicker"
-            fallback="OUR EDITORIAL HOUSE"
-            className="font-mono text-[12px] text-light-secondary dark:text-dark-secondary"
-          />
+          <span className="font-mono text-[12px] text-light-secondary dark:text-dark-secondary">
+            OUR EDITORIAL HOUSE
+          </span>
           <EditableText
             as="h1"
             propId="aboutTitle"

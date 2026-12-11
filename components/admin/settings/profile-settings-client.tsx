@@ -149,6 +149,8 @@ export function ProfileSettingsClient() {
         businessName: values.businessName,
         city: values.city,
         whatsappNumber: values.whatsappNumber,
+        currency: values.currency,
+        email: values.email,
       });
       toast.success("Profile updated successfully!");
     } catch {

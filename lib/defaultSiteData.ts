@@ -75,7 +75,6 @@ export interface TravelSiteData extends Record<string, unknown> {
   heroBadge: string;
   heroTitle: string;
   heroSubtitle: string;
-  featuredKicker: string;
   featuredTitle: string;
   featuredCtaLabel: string;
   destinationsTitle: string;
@@ -87,10 +86,8 @@ export interface TravelSiteData extends Record<string, unknown> {
   dealsCtaLabel: string;
   storiesTitle: string;
   stories: TravelerStoryItem[];
-  faqKicker: string;
   faqTitle: string;
   faq: ConciergeFaqItem[];
-  conciergeKicker: string;
   conciergeTitle: string;
   conciergeSubtitle: string;
   conciergeAgentAvatar: string;
@@ -101,15 +98,12 @@ export interface TravelSiteData extends Record<string, unknown> {
   conciergeHours: string;
 
   // Destinations Page Header (-> /pages/destinations)
-  destinationsPageKicker: string;
   destinationsPageTitle: string;
 
   // Blog / Guides Page Header (-> /pages/blog)
-  blogPageKicker: string;
   blogPageTitle: string;
 
   // About Page Content (-> /pages/about)
-  aboutKicker: string;
   aboutTitle: string;
   aboutSubtitle: string;
   aboutStat1Value: string;
@@ -122,7 +116,6 @@ export interface TravelSiteData extends Record<string, unknown> {
   aboutTeam: AboutTeamItem[];
 
   // Custom Trip Page Content (-> /pages/custom-trip)
-  customTripKicker: string;
   customTripTitle: string;
   customTripSubtitle: string;
   customTripLeadAvatar: string;
@@ -204,7 +197,6 @@ export const defaultSiteData: TravelSiteData = {
   heroTitle: "Journeys written in unhurried detail.",
   heroSubtitle:
     "Handpicked coastal retreats, alpine rail routes, and private local hosts across 34 countries — curated end-to-end by Atlas & Tide.",
-  featuredKicker: "01 / FEATURED PACKAGES",
   featuredTitle: "Featured Journeys",
   featuredCtaLabel: "View All Packages",
   destinationsTitle: "Popular Destinations",
@@ -264,7 +256,6 @@ export const defaultSiteData: TravelSiteData = {
       author: "ARJUN & PRIYA NAIR · PATAGONIA",
     },
   ],
-  faqKicker: "CONCIERGE FAQ",
   faqTitle: "Frequently Asked Questions",
   faq: [
     {
@@ -284,7 +275,6 @@ export const defaultSiteData: TravelSiteData = {
       a: "Land packages exclude international airfare by default, though our desk can ticket preferred flights on request.",
     },
   ],
-  conciergeKicker: "BESPOKE CONCIERGE DESK",
   conciergeTitle: "Plan Your Custom Trip",
   conciergeSubtitle:
     "Share your rough dates and wish list. Our regional desk drafts a tailored day-by-day route within 2 hours.",
@@ -295,13 +285,10 @@ export const defaultSiteData: TravelSiteData = {
   conciergeEmail: "concierge@atlasandtide.io",
   conciergeHours: "2-hour itinerary turnaround · Zero planning fees",
 
-  destinationsPageKicker: "REGIONAL ATLAS",
   destinationsPageTitle: "Destinations & Best Seasons",
 
-  blogPageKicker: "EDITORIAL FIELD DISPATCHES",
   blogPageTitle: "Travel & Visa Guides",
 
-  aboutKicker: "OUR EDITORIAL HOUSE",
   aboutTitle: "Independent travel curation backed by local hosts.",
   aboutSubtitle:
     "Founded in San Francisco, Atlas & Tide pairs magazine-grade destination research with real-time human logistics across 34 countries.",
@@ -330,7 +317,6 @@ export const defaultSiteData: TravelSiteData = {
     },
   ],
 
-  customTripKicker: "BESPOKE CONCIERGE DESK",
   customTripTitle: "Plan Your Custom Trip",
   customTripSubtitle:
     "Share your dates, preferred hotel tier, and travel pace. Our regional specialist will draft a day-by-day plan within 2 hours.",

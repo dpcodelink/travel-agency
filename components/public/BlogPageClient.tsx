@@ -17,11 +17,9 @@ export function BlogPageClient() {
   return (
     <main className="flex-1 w-full max-w-[1440px] mx-auto px-6 lg:px-10 py-12 flex flex-col gap-10">
       <div className="border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60 pb-5">
-        <EditableText
-          propId="blogPageKicker"
-          fallback="EDITORIAL FIELD DISPATCHES"
-          className="font-mono text-[12px] text-light-secondary dark:text-dark-secondary block"
-        />
+        <span className="font-mono text-[12px] text-light-secondary dark:text-dark-secondary block">
+          EDITORIAL FIELD DISPATCHES
+        </span>
         <EditableText
           as="h1"
           propId="blogPageTitle"
