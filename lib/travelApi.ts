@@ -31,6 +31,7 @@ export function fetchPackages(
     region?: string;
     category?: string;
     pace?: string;
+    tripType?: string;
   },
 ): Promise<TravelPackage[]> {
   const params: Record<string, string | number | boolean> = {};
@@ -40,6 +41,7 @@ export function fetchPackages(
   if (options?.region) params.region = options.region;
   if (options?.category) params.category = options.category;
   if (options?.pace) params.pace = options.pace;
+  if (options?.tripType) params.tripType = options.tripType;
   return fetchCollection("/packages", siteId, params);
 }
 

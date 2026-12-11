@@ -64,9 +64,16 @@ export function DestinationsClient({
     },
     {
       key: "region",
-      header: "Region",
+      header: "Location",
       sortable: true,
-      render: (d) => <Badge variant="secondary">{d.region}</Badge>,
+      render: (d) => {
+        const location = [d.country, d.region].filter(Boolean).join(", ");
+        return location ? (
+          <Badge variant="secondary">{location}</Badge>
+        ) : (
+          <span className="text-xs text-muted-foreground">—</span>
+        );
+      },
     },
     { key: "bestTime", header: "Best Season", sortable: true },
     { key: "packageCount", header: "Packages", sortable: true },

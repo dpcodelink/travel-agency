@@ -19,7 +19,7 @@ export function DestinationDetailClient({
   } = usePackagesQuery(undefined, { destination: destination.slug });
 
   return (
-    <main className="flex-1 w-full max-w-[1440px] mx-auto px-6 lg:px-10 py-12 flex flex-col gap-8">
+    <main className="flex-1 w-full max-w-360 mx-auto px-6 lg:px-10 py-12 flex flex-col gap-8">
       <div className="rounded-2xl border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm overflow-hidden">
         <div className="relative h-64 sm:h-80">
           <Image
@@ -30,7 +30,7 @@ export function DestinationDetailClient({
             sizes="(max-width: 1440px) 100vw, 1440px"
             className="object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+          <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/20 to-transparent" />
           <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-8 flex flex-col gap-2">
             <span className="font-mono text-[12px] text-white/80 uppercase">
               {[destination.country, destination.region]
@@ -99,7 +99,8 @@ export function DestinationDetailClient({
                 <div className="p-5 flex-1 flex flex-col justify-between gap-4">
                   <div>
                     <span className="font-mono text-[12px] text-light-secondary dark:text-dark-secondary uppercase">
-                      {pkg.days} DAYS · {pkg.country}
+                      {pkg.days} DAYS ·{" "}
+                      {pkg.destination?.name || pkg.country}
                     </span>
                     <h3 className="font-display text-[17px] font-semibold mt-1">
                       {pkg.title}

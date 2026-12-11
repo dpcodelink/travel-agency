@@ -16,6 +16,7 @@ import {
 } from "@/hooks/useTravelQueries";
 import type { AdminPackageItem } from "@/lib/travelApi";
 import { ImageUpload, uploadPendingImage } from "@/components/common/ImageUpload";
+import { DestinationPicker } from "@/components/admin/DestinationPicker";
 import { Breadcrumb } from "@/components/common/breadcrumb";
 import { Toolbar, ToolbarHeading, ToolbarTitle } from "@/components/common/toolbar";
 import { Button } from "@/components/ui/button";
@@ -48,9 +49,8 @@ const itineraryDaySchema = z.object({
 
 const packageSchema = z.object({
   title: z.string().trim().min(1, "Package title is required"),
-  destinationId: z.string().trim(),
-  country: z.string().trim().min(1, "Country is required"),
-  region: z.string().trim().min(1, "Region is required"),
+  destinationId: z.string().trim().min(1, "Please select a destination."),
+  tripType: z.enum(["", "Domestic", "International"]),
   duration: z.string().trim().min(1, "Duration is required"),
   days: z
     .string()
@@ -83,14 +83,6 @@ const packageSchema = z.object({
   season: z.string().trim(),
   groupSize: z.string().trim(),
   badge: z.string().trim(),
-  rating: z.string().trim(),
-  reviewsCount: z
-    .string()
-    .trim()
-    .refine(
-      (v) => v === "" || (Number.isInteger(Number(v)) && Number(v) >= 0),
-      "Please enter a valid number of reviews (0 or more).",
-    ),
   featured: z.boolean(),
   image: z.string().trim(),
   summary: z.string().trim().min(1, "Summary is required"),
@@ -126,8 +118,7 @@ function toInitialValues(
     return {
       title: "",
       destinationId: "",
-      region: "Europe",
-      country: "",
+      tripType: "",
       duration: "",
       days: "",
       price: "",
@@ -140,8 +131,6 @@ function toInitialValues(
       season: "",
       groupSize: "",
       badge: "",
-      rating: "",
-      reviewsCount: "",
       featured: false,
       image: "",
       summary: "",
@@ -154,8 +143,7 @@ function toInitialValues(
   return {
     title: pkg.title,
     destinationId: pkg.destinationId || "",
-    region: pkg.region,
-    country: pkg.country,
+    tripType: pkg.tripType || "",
     duration: pkg.duration,
     days: String(pkg.days),
     price: String(pkg.price),
@@ -169,9 +157,6 @@ function toInitialValues(
     season: pkg.season || "Year-Round",
     groupSize: pkg.groupSize || "2–8 Guests",
     badge: pkg.badge || "",
-    rating: pkg.rating || "4.9",
-    reviewsCount:
-      typeof pkg.reviewsCount === "number" ? String(pkg.reviewsCount) : "0",
     featured: Boolean(pkg.featured),
     image: pkg.image || "",
     summary: pkg.summary,
@@ -276,9 +261,11 @@ export function PackageFormClient({
 
       const payload = {
         title: values.title,
-        destinationId: values.destinationId || null,
-        country: values.country,
-        region: values.region,
+        destinationId: values.destinationId,
+        tripType: (values.tripType || "") as
+          | "Domestic"
+          | "International"
+          | "",
         duration: values.duration,
         days: Number(values.days),
         currency: values.currency,
@@ -292,8 +279,6 @@ export function PackageFormClient({
         season: values.season,
         groupSize: values.groupSize,
         badge: values.badge,
-        rating: values.rating || "4.9",
-        reviewsCount: Number(values.reviewsCount || 0),
         featured: values.featured,
         image: coverUrl,
         summary: values.summary,
@@ -338,9 +323,9 @@ export function PackageFormClient({
         >
           <Card>
             <CardContent className="p-6 space-y-6">
-              <div className="space-y-4">
+              <div className="space-y-5">
                 <div>
-                  <h3 className="text-sm font-semibold text-foreground">Overview</h3>
+                  <h3 className="text-base font-semibold text-foreground">Overview</h3>
                   <p className="text-xs text-muted-foreground">
                     Package title, linked destination, route summary, and cover image.
                   </p>
@@ -385,85 +370,49 @@ export function PackageFormClient({
                         name="destinationId"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Linked Destination</FormLabel>
-                            <Select
-                              value={field.value || "none"}
-                              onValueChange={(val) => {
-                                field.onChange(val === "none" ? "" : val);
-                                const dest = destinations.find(
-                                  (d) => d._id === val,
-                                );
-                                if (dest) {
-                                  if (dest.region) {
-                                    form.setValue("region", dest.region);
-                                  }
-                                  if (dest.country) {
-                                    form.setValue("country", dest.country);
-                                  }
-                                }
-                              }}
-                            >
-                              <FormControl>
-                                <SelectTrigger className="w-full">
-                                  <SelectValue placeholder="None" />
-                                </SelectTrigger>
-                              </FormControl>
-                              <SelectContent>
-                                <SelectItem value="none">None</SelectItem>
-                                {destinations.map((d) => (
-                                  <SelectItem key={d._id} value={d._id}>
-                                    {d.name}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
+                            <FormLabel isRequired>
+                              Destination
+                            </FormLabel>
+                            <FormControl>
+                              <DestinationPicker
+                                value={field.value}
+                                onChange={field.onChange}
+                                destinations={destinations}
+                              />
+                            </FormControl>
                             <FormMessage />
                           </FormItem>
                         )}
                       />
                       <FormField
                         control={form.control}
-                        name="country"
+                        name="tripType"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel isRequired>
-                              Country
-                            </FormLabel>
-                            <FormControl>
-                              <Input placeholder="e.g. Italy" {...field} />
-                            </FormControl>
+                            <FormLabel>Trip Type</FormLabel>
+                            <Select
+                              value={field.value || "none"}
+                              onValueChange={(val) =>
+                                field.onChange(val === "none" ? "" : val)
+                              }
+                            >
+                              <FormControl>
+                                <SelectTrigger className="w-full">
+                                  <SelectValue placeholder="Select type" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                <SelectItem value="none">Not specified</SelectItem>
+                                <SelectItem value="Domestic">Domestic</SelectItem>
+                                <SelectItem value="International">International</SelectItem>
+                              </SelectContent>
+                            </Select>
                             <FormMessage />
                           </FormItem>
                         )}
                       />
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                      <FormField
-                        control={form.control}
-                        name="region"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel isRequired>
-                              Region
-                            </FormLabel>
-                            <Select value={field.value} onValueChange={field.onChange}>
-                              <FormControl>
-                                <SelectTrigger className="w-full">
-                                  <SelectValue />
-                                </SelectTrigger>
-                              </FormControl>
-                              <SelectContent>
-                                <SelectItem value="Europe">Europe</SelectItem>
-                                <SelectItem value="Asia">Asia</SelectItem>
-                                <SelectItem value="Americas">Americas</SelectItem>
-                                <SelectItem value="Africa">Africa</SelectItem>
-                                <SelectItem value="Oceania">Oceania</SelectItem>
-                              </SelectContent>
-                            </Select>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
                       <FormField
                         control={form.control}
                         name="duration"
@@ -479,8 +428,6 @@ export function PackageFormClient({
                           </FormItem>
                         )}
                       />
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                       <FormField
                         control={form.control}
                         name="days"
@@ -496,29 +443,29 @@ export function PackageFormClient({
                           </FormItem>
                         )}
                       />
-                      <FormField
-                        control={form.control}
-                        name="summary"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel isRequired>
-                              Summary
-                            </FormLabel>
-                            <FormControl>
-                              <Input placeholder="Short trip overview" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
                     </div>
+                    <FormField
+                      control={form.control}
+                      name="summary"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel isRequired>
+                            Summary
+                          </FormLabel>
+                          <FormControl>
+                            <Input placeholder="Short trip overview" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
                   </div>
                 </div>
               </div>
 
-              <div className="border-t border-border/60 pt-5 space-y-4">
+              <div className="border-t border-border/60 pt-6 space-y-5">
                 <div>
-                  <h3 className="text-sm font-semibold text-foreground">Pricing &amp; Merchandising</h3>
+                  <h3 className="text-base font-semibold text-foreground">Pricing &amp; Merchandising</h3>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                   <FormField
@@ -643,9 +590,9 @@ export function PackageFormClient({
                 </div>
               </div>
 
-              <div className="border-t border-border/60 pt-5 space-y-4">
+              <div className="border-t border-border/60 pt-6 space-y-5">
                 <div>
-                  <h3 className="text-sm font-semibold text-foreground">Trip Details</h3>
+                  <h3 className="text-base font-semibold text-foreground">Trip Details</h3>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                   <FormField
@@ -709,8 +656,6 @@ export function PackageFormClient({
                       </FormItem>
                     )}
                   />
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <FormField
                     control={form.control}
                     name="groupSize"
@@ -724,38 +669,12 @@ export function PackageFormClient({
                       </FormItem>
                     )}
                   />
-                  <FormField
-                    control={form.control}
-                    name="rating"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Rating</FormLabel>
-                        <FormControl>
-                          <Input placeholder="4.9" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="reviewsCount"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Reviews</FormLabel>
-                        <FormControl>
-                          <Input type="number" min={0} placeholder="0" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
                 </div>
               </div>
 
-              <div className="border-t border-border/60 pt-5 space-y-4">
+              <div className="border-t border-border/60 pt-6 space-y-5">
                 <div>
-                  <h3 className="text-sm font-semibold text-foreground">Highlights, Inclusions &amp; Exclusions</h3>
+                  <h3 className="text-base font-semibold text-foreground">Highlights, Inclusions &amp; Exclusions</h3>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <FormField
@@ -812,9 +731,9 @@ export function PackageFormClient({
                 </div>
               </div>
 
-              <div className="border-t border-border/60 pt-5 space-y-4">
+              <div className="border-t border-border/60 pt-6 space-y-5">
                 <div>
-                  <h3 className="text-sm font-semibold text-foreground">Route Chapters / Day Itinerary</h3>
+                  <h3 className="text-base font-semibold text-foreground">Route Chapters / Day Itinerary</h3>
                   <p className="text-xs text-muted-foreground mt-0.5">
                     Automatically synced with Days ({itineraryFields.length}{" "}
                     {itineraryFields.length === 1 ? "day" : "days"})
@@ -831,7 +750,35 @@ export function PackageFormClient({
                         key={chapter.id}
                         className="space-y-3 rounded-lg border border-border/60 p-4"
                       >
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-[192px_1fr] gap-4 items-start">
+                          <FormField
+                            control={form.control}
+                            name={`itinerary.${index}.image`}
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel className="text-xs">
+                                  Chapter Photo (Optional)
+                                </FormLabel>
+                                <FormControl>
+                                  <ImageUpload
+                                    value={field.value}
+                                    onChange={field.onChange}
+                                    file={pendingChapterFiles[index] ?? null}
+                                    onFileSelect={(file) =>
+                                      setPendingChapterFiles((prev) => ({
+                                        ...prev,
+                                        [index]: file,
+                                      }))
+                                    }
+                                    className="w-48"
+                                  />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <div className="space-y-3">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <FormField
                             control={form.control}
                             name={`itinerary.${index}.day`}
@@ -851,7 +798,7 @@ export function PackageFormClient({
                             control={form.control}
                             name={`itinerary.${index}.title`}
                             render={({ field }) => (
-                              <FormItem className="sm:col-span-2">
+                              <FormItem >
                                 <FormLabel className="text-xs" isRequired>
                                   Title
                                 </FormLabel>
@@ -882,31 +829,8 @@ export function PackageFormClient({
                             </FormItem>
                           )}
                         />
-                        <FormField
-                          control={form.control}
-                          name={`itinerary.${index}.image`}
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel className="text-xs">
-                                Chapter Photo (Optional)
-                              </FormLabel>
-                              <FormControl>
-                                <ImageUpload
-                                  value={field.value}
-                                  onChange={field.onChange}
-                                  file={pendingChapterFiles[index] ?? null}
-                                  onFileSelect={(file) =>
-                                    setPendingChapterFiles((prev) => ({
-                                      ...prev,
-                                      [index]: file,
-                                    }))
-                                  }
-                                />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
+                          </div>
+                        </div>
                       </div>
                     ))}
                   </div>

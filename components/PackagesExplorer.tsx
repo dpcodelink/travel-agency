@@ -23,11 +23,13 @@ export function PackagesExplorer() {
   const [regionFilter, setRegionFilter] = useState("All Regions");
   const [durationFilter, setDurationFilter] = useState("Any Duration");
   const [budgetFilter, setBudgetFilter] = useState("All Tiers");
+  const [tripTypeFilter, setTripTypeFilter] = useState("All Types");
 
   const [applied, setApplied] = useState({
     region: "All Regions",
     duration: "Any Duration",
     budget: "All Tiers",
+    tripType: "All Types",
   });
 
   const regionOptions = [
@@ -49,6 +51,9 @@ export function PackagesExplorer() {
       if (!matchesDestination && !matchesRegion) return false;
     }
 
+    if (applied.tripType !== "All Types" && pkg.tripType !== applied.tripType)
+      return false;
+
     if (applied.duration === "5 – 7 Days" && (pkg.days < 5 || pkg.days > 7))
       return false;
     if (applied.duration === "8 – 12 Days" && (pkg.days < 8 || pkg.days > 12))
@@ -68,7 +73,7 @@ export function PackagesExplorer() {
   });
 
   return (
-    <main className="flex-1 w-full max-w-[1440px] mx-auto px-6 lg:px-10 py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    <main className="flex-1 w-full max-w-360 mx-auto px-6 lg:px-10 py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
       {/* Left Sticky Filter Sidebar */}
       <aside className="lg:col-span-3 rounded-2xl border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm p-6 h-fit flex flex-col gap-5">
         <span className="font-mono text-[12px] text-light-secondary dark:text-dark-secondary">
@@ -81,6 +86,15 @@ export function PackagesExplorer() {
             value={regionFilter}
             onChange={setRegionFilter}
             options={regionOptions}
+          />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <span className="text-[12px] font-semibold">Trip Type</span>
+          <CustomSelect
+            ariaLabel="Trip Type"
+            value={tripTypeFilter}
+            onChange={setTripTypeFilter}
+            options={["All Types", "Domestic", "International"]}
           />
         </div>
         <div className="flex flex-col gap-1.5">
@@ -113,6 +127,7 @@ export function PackagesExplorer() {
               region: regionFilter,
               duration: durationFilter,
               budget: budgetFilter,
+              tripType: tripTypeFilter,
             })
           }
           className="w-full rounded-xl bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary py-2.5 text-[13px] font-semibold hover:opacity-90"
@@ -154,7 +169,7 @@ export function PackagesExplorer() {
                   ? "Custom Itineraries Available on Request"
                   : "No Itineraries Match These Filters"}
               </h2>
-              <p className="text-[13px] leading-[20px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <p className="text-[13px] leading-5 text-light-on-surface-variant dark:text-dark-on-surface-variant">
                 {packages.length === 0
                   ? "Our travel desk is curating upcoming seasonal departures. Share your preferred destination and dates for a tailored proposal within 2 hours."
                   : "Adjust your destination, duration, or budget filters to explore more trips."}
@@ -182,10 +197,12 @@ export function PackagesExplorer() {
                   setRegionFilter("All Regions");
                   setDurationFilter("Any Duration");
                   setBudgetFilter("All Tiers");
+                  setTripTypeFilter("All Types");
                   setApplied({
                     region: "All Regions",
                     duration: "Any Duration",
                     budget: "All Tiers",
+                    tripType: "All Types",
                   });
                 }}
                 style={{ borderRadius: "var(--travel-btn-radius, 0.5rem)" }}
@@ -215,7 +232,8 @@ export function PackagesExplorer() {
               <div className="p-5 flex-1 flex flex-col justify-between gap-4">
                 <div>
                   <span className="font-mono text-[12px] text-light-secondary dark:text-dark-secondary uppercase">
-                    {pkg.days} DAYS · {pkg.country}
+                    {pkg.days} DAYS ·{" "}
+                    {pkg.destination?.name || pkg.country}
                   </span>
                   <h2 className="font-display text-[17px] font-semibold mt-1">
                     {pkg.title}

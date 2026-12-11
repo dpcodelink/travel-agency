@@ -119,8 +119,8 @@ export function ImageUpload({
         onChange={handleFileChange}
       />
 
-      <div className="flex items-center gap-4">
-        <div className="relative flex h-20 w-28 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-dashed border-border bg-muted/40">
+      <div className="flex flex-col gap-3">
+        <div className="relative flex aspect-[4/3] w-full max-h-48 items-center justify-center overflow-hidden rounded-lg border border-dashed border-border bg-muted/40">
           {displaySrc ? (
             <>
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -145,14 +145,14 @@ export function ImageUpload({
           )}
         </div>
 
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-2">
           <Button
             type="button"
             variant="outline"
             size="sm"
             disabled={disabled || isUploading}
             onClick={() => inputRef.current?.click()}
-            className="w-fit"
+            className="w-full justify-start"
           >
             {isUploading ? (
               <>

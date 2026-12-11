@@ -41,6 +41,7 @@ export interface TravelPackage {
   destination?: { name: string; slug: string } | null;
   region: string;
   country: string;
+  tripType?: "Domestic" | "International" | "";
   duration: string;
   days: number;
   price: number;

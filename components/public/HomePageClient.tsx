@@ -205,21 +205,25 @@ export function HomePageClient() {
                     <span className="rounded-full bg-light-surface-container-lowest/95 dark:bg-dark-surface/95 text-light-on-surface dark:text-dark-on-surface px-3.5 py-1 font-mono text-[12px] border border-light-outline-variant/70 dark:border-dark-outline-variant/70 uppercase">
                       {leadPackage.badge || "Featured"} · {leadPackage.days} DAYS
                     </span>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-light-surface-container-lowest/95 dark:bg-dark-surface/95 text-light-on-surface dark:text-dark-on-surface px-3 py-1 font-mono text-[12px] border border-light-outline-variant/70 dark:border-dark-outline-variant/70">
-                      <Star className="w-3 h-3 fill-current" aria-hidden="true" />
-                      <span>
-                        {leadPackage.rating}
-                        {leadPackage.reviewsCount
-                          ? ` (${leadPackage.reviewsCount})`
-                          : ""}
+                    {leadPackage.rating ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-light-surface-container-lowest/95 dark:bg-dark-surface/95 text-light-on-surface dark:text-dark-on-surface px-3 py-1 font-mono text-[12px] border border-light-outline-variant/70 dark:border-dark-outline-variant/70">
+                        <Star className="w-3 h-3 fill-current" aria-hidden="true" />
+                        <span>
+                          {leadPackage.rating}
+                          {leadPackage.reviewsCount
+                            ? ` (${leadPackage.reviewsCount})`
+                            : ""}
+                        </span>
                       </span>
-                    </span>
+                    ) : null}
                   </div>
                 </div>
                 <div className="p-6 flex flex-col gap-4 flex-1 justify-between">
                   <div className="flex flex-col gap-1.5">
                     <span className="font-mono text-[12px] text-light-secondary dark:text-dark-secondary uppercase">
-                      {leadPackage.country} · {leadPackage.category}
+                      {leadPackage.destination?.name ||
+                        leadPackage.country}{" "}
+                      · {leadPackage.category}
                     </span>
                     <h3 className="font-display text-[22px] font-semibold text-light-on-surface dark:text-dark-on-surface">
                       {leadPackage.title}
@@ -267,18 +271,21 @@ export function HomePageClient() {
                         sizes="(max-width: 1024px) 42vw, 20vw"
                         className="object-cover transition-transform duration-200 group-hover:scale-105"
                       />
-                      <span className="inline-flex items-center gap-1 absolute top-3 left-3 rounded-full bg-light-surface-container-lowest/95 dark:bg-dark-surface/95 text-light-on-surface dark:text-dark-on-surface px-2.5 py-0.5 font-mono text-[12px] border border-light-outline-variant/70 dark:border-dark-outline-variant/70">
-                        <Star
-                          className="w-3 h-3 fill-current"
-                          aria-hidden="true"
-                        />
-                        <span>{pkg.rating}</span>
-                      </span>
+                      {pkg.rating ? (
+                        <span className="inline-flex items-center gap-1 absolute top-3 left-3 rounded-full bg-light-surface-container-lowest/95 dark:bg-dark-surface/95 text-light-on-surface dark:text-dark-on-surface px-2.5 py-0.5 font-mono text-[12px] border border-light-outline-variant/70 dark:border-dark-outline-variant/70">
+                          <Star
+                            className="w-3 h-3 fill-current"
+                            aria-hidden="true"
+                          />
+                          <span>{pkg.rating}</span>
+                        </span>
+                      ) : null}
                     </div>
                     <div className="col-span-7 p-5 flex flex-col justify-between gap-3">
                       <div className="flex flex-col gap-1">
                         <span className="font-mono text-[12px] text-light-secondary dark:text-dark-secondary uppercase">
-                          {pkg.days} DAYS · {pkg.country}
+                          {pkg.days} DAYS ·{" "}
+                          {pkg.destination?.name || pkg.country}
                         </span>
                         <h3 className="font-display text-[17px] font-semibold text-light-on-surface dark:text-dark-on-surface">
                           {pkg.title}

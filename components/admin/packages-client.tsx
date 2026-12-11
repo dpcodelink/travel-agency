@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { Plus, Eye, SquarePen, Trash2, RotateCcw, Archive, ExternalLink } from "lucide-react";
+import { Plus, Eye, SquarePen, Trash2, RotateCcw, Archive } from "lucide-react";
 import { formatPrice } from "@/lib/currency";
 import {
   useAdminPackagesQuery,
@@ -17,15 +17,6 @@ import { Toolbar, ToolbarHeading, ToolbarTitle } from "@/components/common/toolb
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import {
-  Sheet,
-  SheetBody,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
 
 export function PackagesClient({
   initialPackages,
@@ -42,7 +33,6 @@ export function PackagesClient({
   );
   const [search, setSearch] = useState("");
   const [showDeleted, setShowDeleted] = useState(false);
-  const [viewPkg, setViewPkg] = useState<AdminPackageItem | null>(null);
   const isInitialQuery =
     page === initialPage && limit === initialLimit && !search && !showDeleted;
 
@@ -69,7 +59,8 @@ export function PackagesClient({
             {pkg.title}
           </p>
           <p className="text-xs text-slate-500 dark:text-zinc-400">
-            {pkg.country} · {pkg.region}
+            {pkg.destination?.name || [pkg.country, pkg.region].filter(Boolean).join(", ") || "—"}
+            {pkg.tripType ? ` · ${pkg.tripType}` : ""}
             {pkg.featured ? " · Featured" : ""}
           </p>
         </div>
@@ -123,36 +114,50 @@ export function PackagesClient({
       header: "Actions",
       render: (pkg) =>
         showDeleted ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            onClick={async () => {
-              try {
-                await restore.mutateAsync(pkg._id);
-                toast.success("Package restored.");
-              } catch (err) {
-                toast.error(
-                  err instanceof Error ? err.message : "Restore failed.",
-                );
-              }
-            }}
-            className="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/50 dark:text-emerald-400 rounded-lg"
-          >
-            <RotateCcw className="w-4 h-4" />
-            <span className="sr-only">Restore</span>
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="icon"
+              asChild
+              className="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/50 dark:text-emerald-400 rounded-lg"
+            >
+              <Link href={`/admin/packages/${pkg._id}`}>
+                <Eye className="w-4 h-4" />
+                <span className="sr-only">View</span>
+              </Link>
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={async () => {
+                try {
+                  await restore.mutateAsync(pkg._id);
+                  toast.success("Package restored.");
+                } catch (err) {
+                  toast.error(
+                    err instanceof Error ? err.message : "Restore failed.",
+                  );
+                }
+              }}
+              className="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/50 dark:text-emerald-400 rounded-lg"
+            >
+              <RotateCcw className="w-4 h-4" />
+              <span className="sr-only">Restore</span>
+            </Button>
+          </div>
         ) : (
         <div className="flex items-center gap-2">
           <Button
-            type="button"
             variant="ghost"
             size="icon"
-            onClick={() => setViewPkg(pkg)}
+            asChild
             className="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/50 dark:text-emerald-400 rounded-lg"
           >
-            <Eye className="w-4 h-4" />
-            <span className="sr-only">View</span>
+            <Link href={`/admin/packages/${pkg._id}`}>
+              <Eye className="w-4 h-4" />
+              <span className="sr-only">View</span>
+            </Link>
           </Button>
           <Button
             variant="ghost"
@@ -238,141 +243,6 @@ export function PackagesClient({
         }
       />
 
-      <Sheet open={!!viewPkg} onOpenChange={(open) => !open && setViewPkg(null)}>
-        <SheetContent className="w-full sm:max-w-xl overflow-y-auto">
-          {viewPkg && (
-            <>
-              <SheetHeader className="border-b pb-4">
-                <div className="flex items-start justify-between gap-3 pr-6">
-                  <div>
-                    <SheetTitle className="text-lg">{viewPkg.title}</SheetTitle>
-                    <SheetDescription>
-                      /packages/{viewPkg.slug}
-                    </SheetDescription>
-                  </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    {viewPkg.badge && <Badge variant="secondary">{viewPkg.badge}</Badge>}
-                    {viewPkg.featured && <Badge>Featured</Badge>}
-                    <Badge variant={viewPkg.isAvailable !== false ? "success" : "secondary"}>
-                      {viewPkg.isAvailable !== false ? "Available" : "Unavailable"}
-                    </Badge>
-                  </div>
-                </div>
-              </SheetHeader>
-
-              <SheetBody className="space-y-6">
-                {viewPkg.image && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={viewPkg.image}
-                    alt={viewPkg.title}
-                    className="w-full h-44 object-cover rounded-lg border"
-                  />
-                )}
-
-                <div className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
-                  {[
-                    ["Destination", viewPkg.destination?.name || "—"],
-                    ["Location", [viewPkg.country, viewPkg.region].filter(Boolean).join(", ") || "—"],
-                    ["Duration", viewPkg.duration],
-                    ["Days", String(viewPkg.days)],
-                    ["Price", formatPrice(viewPkg.price, viewPkg.currency)],
-                    ["Price Unit", viewPkg.priceUnit || "per person"],
-                    viewPkg.originalPrice
-                      ? ["Original Price", formatPrice(viewPkg.originalPrice, viewPkg.currency)]
-                      : null,
-                    ["Category", viewPkg.category],
-                    ["Pace", viewPkg.pace],
-                    ["Accommodation", viewPkg.hotelTier || "—"],
-                    ["Best Season", viewPkg.season || "—"],
-                    ["Group Size", viewPkg.groupSize || "—"],
-                    ["Rating", `${viewPkg.rating || "—"}${viewPkg.reviewsCount ? ` (${viewPkg.reviewsCount} reviews)` : ""}`],
-                  ]
-                    .filter((row): row is [string, string] => Boolean(row))
-                    .map(([label, value]) => (
-                      <div key={label}>
-                        <p className="text-xs text-muted-foreground">{label}</p>
-                        <p className="font-medium">{value}</p>
-                      </div>
-                    ))}
-                </div>
-
-                {viewPkg.summary && (
-                  <div>
-                    <p className="text-xs font-medium text-muted-foreground mb-1">Summary</p>
-                    <p className="text-sm">{viewPkg.summary}</p>
-                  </div>
-                )}
-
-                {viewPkg.highlights?.length > 0 && (
-                  <div>
-                    <p className="text-xs font-medium text-muted-foreground mb-1">Highlights</p>
-                    <ul className="text-sm list-disc list-inside space-y-0.5">
-                      {viewPkg.highlights.map((h, i) => (
-                        <li key={`${h}-${i}`}>{h}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                {(viewPkg.inclusions?.length > 0 || viewPkg.exclusions?.length > 0) && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {viewPkg.inclusions?.length > 0 && (
-                      <div>
-                        <p className="text-xs font-medium text-muted-foreground mb-1">Included</p>
-                        <ul className="text-sm list-disc list-inside space-y-0.5">
-                          {viewPkg.inclusions.map((inc, i) => (
-                            <li key={`${inc}-${i}`}>{inc}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                    {viewPkg.exclusions?.length > 0 && (
-                      <div>
-                        <p className="text-xs font-medium text-muted-foreground mb-1">Excluded</p>
-                        <ul className="text-sm list-disc list-inside space-y-0.5">
-                          {viewPkg.exclusions.map((exc, i) => (
-                            <li key={`${exc}-${i}`}>{exc}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {viewPkg.itinerary?.length > 0 && (
-                  <div>
-                    <p className="text-xs font-medium text-muted-foreground mb-2">Itinerary</p>
-                    <div className="space-y-3">
-                      {viewPkg.itinerary.map((day, i) => (
-                        <div key={`${day.day}-${day.title}-${i}`} className="rounded-lg border p-3">
-                          <p className="text-xs font-mono uppercase text-muted-foreground">{day.day}</p>
-                          <p className="text-sm font-medium">{day.title}</p>
-                          {day.description && (
-                            <p className="text-xs text-muted-foreground mt-0.5">{day.description}</p>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </SheetBody>
-
-              <SheetFooter className="border-t pt-4">
-                <Button variant="outline" size="sm" asChild>
-                  <Link href={`/packages/${viewPkg.slug}`} target="_blank" rel="noopener noreferrer">
-                    <ExternalLink className="w-4 h-4 mr-1.5" />
-                    Open Public Page
-                  </Link>
-                </Button>
-                <Button size="sm" asChild>
-                  <Link href={`/admin/packages/${viewPkg._id}/edit`}>Edit Package</Link>
-                </Button>
-              </SheetFooter>
-            </>
-          )}
-        </SheetContent>
-      </Sheet>
     </div>
   );
 }

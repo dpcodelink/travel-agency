@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { useDestinationAdminMutations } from "@/hooks/useTravelQueries";
 import type { AdminDestinationItem } from "@/lib/travelApi";
 import { ImageUpload, uploadPendingImage } from "@/components/common/ImageUpload";
+import { CountrySelect } from "@/components/common/CountrySelect";
 import { Breadcrumb } from "@/components/common/breadcrumb";
 import {
   Toolbar,
@@ -24,13 +25,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
   Form,
   FormControl,
   FormField,
@@ -41,7 +35,7 @@ import {
 
 const destinationSchema = z.object({
   name: z.string().trim().min(1, "Destination name is required"),
-  region: z.string().trim().min(1, "Region is required"),
+  region: z.string().trim(),
   country: z.string().trim(),
   bestTime: z.string().trim().min(1, "Best time is required"),
   image: z.string().trim(),
@@ -57,7 +51,7 @@ function toInitialValues(
   if (!d) {
     return {
       name: "",
-      region: "Europe",
+      region: "",
       country: "",
       bestTime: "May – October",
       image: "",
@@ -135,11 +129,11 @@ export function DestinationFormClient({
 
           <Card>
             <CardContent className="p-6 space-y-6">
-              <div className="space-y-4">
+              <div className="space-y-5">
                 <div>
-                  <h3 className="text-sm font-semibold text-foreground">Destination Details</h3>
+                  <h3 className="text-base font-semibold text-foreground">Destination Details</h3>
                   <p className="text-xs text-muted-foreground">
-                    Name, region, and best season. Package count is computed automatically.
+                    Name, location, and best season. Package count is computed automatically.
                   </p>
                 </div>
                 <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-6 items-start">
@@ -179,38 +173,29 @@ export function DestinationFormClient({
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                       <FormField
                         control={form.control}
-                        name="region"
+                        name="country"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel isRequired>
-                              Region
-                            </FormLabel>
-                            <Select value={field.value} onValueChange={field.onChange}>
-                              <FormControl>
-                                <SelectTrigger className="w-full">
-                                  <SelectValue />
-                                </SelectTrigger>
-                              </FormControl>
-                              <SelectContent>
-                                <SelectItem value="Europe">Europe</SelectItem>
-                                <SelectItem value="Asia">Asia</SelectItem>
-                                <SelectItem value="Americas">Americas</SelectItem>
-                                <SelectItem value="Africa">Africa</SelectItem>
-                                <SelectItem value="Oceania">Oceania</SelectItem>
-                              </SelectContent>
-                            </Select>
+                            <FormLabel>Country</FormLabel>
+                            <FormControl>
+                              <CountrySelect
+                                value={field.value}
+                                onChange={field.onChange}
+                                placeholder="Select country"
+                              />
+                            </FormControl>
                             <FormMessage />
                           </FormItem>
                         )}
                       />
                       <FormField
                         control={form.control}
-                        name="country"
+                        name="region"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Country</FormLabel>
+                            <FormLabel>Region</FormLabel>
                             <FormControl>
-                              <Input placeholder="e.g. Italy" {...field} />
+                              <Input placeholder="e.g. Goa, Kerala, Tuscany" {...field} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -253,7 +238,7 @@ export function DestinationFormClient({
                 </div>
               </div>
 
-              <div className="border-t border-border/60 pt-5">
+              <div className="border-t border-border/60 pt-6">
                 <FormField
                   control={form.control}
                   name="featured"

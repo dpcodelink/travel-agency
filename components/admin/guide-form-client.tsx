@@ -9,7 +9,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { useGuideAdminMutations } from "@/hooks/useTravelQueries";
 import type { AdminGuideItem } from "@/lib/travelApi";
-import { ImageUpload, uploadPendingImage } from "@/components/common/ImageUpload";
+import {
+  ImageUpload,
+  uploadPendingImage,
+} from "@/components/common/ImageUpload";
 import TinyMceEditor from "@/components/common/TinyMceEditor";
 import { Breadcrumb } from "@/components/common/breadcrumb";
 import {
@@ -18,10 +21,7 @@ import {
   ToolbarTitle,
 } from "@/components/common/toolbar";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
@@ -134,11 +134,14 @@ export function GuideFormClient({
 
           <Card>
             <CardContent className="p-6 space-y-6">
-              <div className="space-y-4">
+              <div className="space-y-5">
                 <div>
-                  <h3 className="text-sm font-semibold text-foreground">Article Content</h3>
+                  <h3 className="text-base font-semibold text-foreground">
+                    Article Content
+                  </h3>
                   <p className="text-xs text-muted-foreground">
-                    Write the guide title, short excerpt, and full travel dispatch.
+                    Write the guide title, short excerpt, and full travel
+                    dispatch.
                   </p>
                 </div>
                 <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-6 items-start">
@@ -165,11 +168,12 @@ export function GuideFormClient({
                       name="title"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel isRequired>
-                            Title
-                          </FormLabel>
+                          <FormLabel isRequired>Title</FormLabel>
                           <FormControl>
-                            <Input placeholder="e.g. Slow Travel Along the Amalfi Coast" {...field} />
+                            <Input
+                              placeholder="e.g. Slow Travel Along the Amalfi Coast"
+                              {...field}
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -230,6 +234,23 @@ export function GuideFormClient({
                           </FormItem>
                         )}
                       />
+                      <FormField
+                        control={form.control}
+                        name="featured"
+                        render={({ field }) => (
+                          <FormItem className="flex items-center gap-3 space-y-0">
+                            <FormControl>
+                              <Switch
+                                checked={field.value}
+                                onCheckedChange={field.onChange}
+                              />
+                            </FormControl>
+                            <FormLabel className="text-sm font-medium cursor-pointer">
+                              Featured Guide
+                            </FormLabel>
+                          </FormItem>
+                        )}
+                      />
                     </div>
                   </div>
                 </div>
@@ -238,9 +259,7 @@ export function GuideFormClient({
                   name="excerpt"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel isRequired>
-                        Excerpt
-                      </FormLabel>
+                      <FormLabel isRequired>Excerpt</FormLabel>
                       <FormControl>
                         <Textarea rows={2} {...field} />
                       </FormControl>
@@ -268,32 +287,9 @@ export function GuideFormClient({
                 />
               </div>
 
-              <div className="border-t border-border/60 pt-5">
-                <FormField
-                  control={form.control}
-                  name="featured"
-                  render={({ field }) => (
-                    <FormItem className="flex items-center justify-between rounded-lg border border-border p-3 max-w-md">
-                      <div className="space-y-0.5">
-                        <FormLabel className="text-sm font-medium">
-                          Featured Lead Guide
-                        </FormLabel>
-                        <p className="text-xs text-muted-foreground">
-                          Highlight on Travel Guides page
-                        </p>
-                      </div>
-                      <FormControl>
-                        <Switch
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                        />
-                      </FormControl>
-                    </FormItem>
-                  )}
-                />
-              </div>
+         
 
-              <div className="flex justify-end gap-3 border-t border-border/60 pt-4">
+              <div className="flex justify-end gap-3 ">
                 <Button type="button" variant="outline" asChild>
                   <Link href="/admin/guides">Cancel</Link>
                 </Button>

@@ -194,7 +194,7 @@ export function EnquiriesClient({
             }
           }}
         >
-          <SelectTrigger className="h-8 w-[140px] text-xs capitalize">
+          <SelectTrigger className="h-8 w-35 text-xs capitalize">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -308,7 +308,7 @@ export function EnquiriesClient({
         }
         inlineFilters={
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="h-9 w-[160px] text-xs capitalize">
+            <SelectTrigger className="h-9 w-40 text-xs capitalize">
               <SelectValue placeholder="All Statuses" />
             </SelectTrigger>
             <SelectContent>

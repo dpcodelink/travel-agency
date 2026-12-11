@@ -46,15 +46,18 @@ async function PackageDetailContent({
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between gap-2">
               <span className="font-mono text-[12px] text-light-secondary dark:text-dark-secondary uppercase">
-                {pkg.duration} · {pkg.country}
+                {pkg.duration} ·{" "}
+                {pkg.destination?.name || pkg.country}
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-light-outline-variant/70 dark:border-dark-outline-variant/70 px-2.5 py-0.5 font-mono text-[12px] text-light-on-surface dark:text-dark-on-surface">
-                <Star className="w-3 h-3 fill-current" aria-hidden="true" />
-                <span>
-                  {pkg.rating || "4.9"}
-                  {pkg.reviewsCount ? ` (${pkg.reviewsCount})` : ""}
+              {pkg.rating ? (
+                <span className="inline-flex items-center gap-1 rounded-full border border-light-outline-variant/70 dark:border-dark-outline-variant/70 px-2.5 py-0.5 font-mono text-[12px] text-light-on-surface dark:text-dark-on-surface">
+                  <Star className="w-3 h-3 fill-current" aria-hidden="true" />
+                  <span>
+                    {pkg.rating}
+                    {pkg.reviewsCount ? ` (${pkg.reviewsCount})` : ""}
+                  </span>
                 </span>
-              </span>
+              ) : null}
             </div>
             <h1 className="font-display text-[26px] sm:text-[30px] leading-[1.18] font-bold text-light-on-surface dark:text-dark-on-surface">
               {pkg.title}
@@ -125,7 +128,8 @@ async function PackageDetailContent({
             className="object-cover"
           />
           <span className="absolute bottom-4 left-4 rounded-full bg-light-surface-container-lowest/95 dark:bg-dark-surface/95 text-light-on-surface dark:text-dark-on-surface px-4 py-1.5 font-mono text-[12px] border border-light-outline-variant/70 dark:border-dark-outline-variant/70 uppercase">
-            {pkg.country} · {pkg.category}
+            {pkg.destination?.name || pkg.country} · {pkg.category}
+            {pkg.tripType ? ` · ${pkg.tripType}` : ""}
             {pkg.season ? ` · ${pkg.season}` : ""}
             {pkg.groupSize ? ` · ${pkg.groupSize}` : ""}
           </span>
