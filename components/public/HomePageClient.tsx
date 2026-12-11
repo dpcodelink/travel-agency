@@ -21,24 +21,13 @@ import EditableImage from "@/components/editor/EditableImage";
 import { EditableSectionWrapper } from "@/components/editor/EditableSectionWrapper";
 import { useEditMode } from "@/components/editor/EditModeContext";
 import {
-  useDestinationsQuery,
+  useFeaturedDestinationsQuery,
+  useFeaturedPackagesQuery,
   usePackagesQuery,
 } from "@/hooks/useTravelQueries";
 import { defaultSiteData } from "@/lib/defaultSiteData";
 import { formatPrice } from "@/lib/currency";
-import type { Destination, TravelPackage } from "@/types";
-
-function pickFeaturedPackages(packages: TravelPackage[]): TravelPackage[] {
-  const featured = packages.filter((p) => p.featured);
-  const rest = packages.filter((p) => !p.featured);
-  return [...featured, ...rest].slice(0, 3);
-}
-
-function pickFeaturedDestinations(destinations: Destination[]): Destination[] {
-  const featured = destinations.filter((d) => d.featured);
-  const rest = destinations.filter((d) => !d.featured);
-  return [...featured, ...rest].slice(0, 4);
-}
+import type { TravelPackage } from "@/types";
 
 function pickDealPackages(packages: TravelPackage[]): TravelPackage[] {
   const discounted = packages.filter(
@@ -53,16 +42,15 @@ function pickDealPackages(packages: TravelPackage[]): TravelPackage[] {
 
 export function HomePageClient() {
   const { isEditMode } = useEditMode();
-  const { data: packages = [], isLoading: packagesLoading } =
-    usePackagesQuery();
-  const { data: destinations = [], isLoading: destinationsLoading } =
-    useDestinationsQuery();
+  const { data: featuredPackages = [], isLoading: packagesLoading } =
+    useFeaturedPackagesQuery();
+  const { data: allPackages = [] } = usePackagesQuery();
+  const { data: popularDestinations = [], isLoading: destinationsLoading } =
+    useFeaturedDestinationsQuery();
 
-  const featuredList = pickFeaturedPackages(packages);
-  const leadPackage = featuredList[0];
-  const sidePackages = featuredList.slice(1, 3);
-  const popularDestinations = pickFeaturedDestinations(destinations);
-  const dealPackages = pickDealPackages(packages);
+  const leadPackage = featuredPackages[0];
+  const sidePackages = featuredPackages.slice(1, 3);
+  const dealPackages = pickDealPackages(allPackages);
 
   return (
     <main className="flex-1 flex flex-col">
@@ -243,7 +231,7 @@ export function HomePageClient() {
                         {formatPrice(leadPackage.price, leadPackage.currency)}
                       </span>
                       <span className="text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                        / person
+                        {leadPackage.priceUnit || "per person"}
                       </span>
                     </div>
                     <span
@@ -445,11 +433,10 @@ export function HomePageClient() {
                   <EditableText
                     propId={`whyItems.${idx}.num`}
                     fallback={item.num}
-                    className={`font-display text-[22px] font-semibold tabular-nums ${
-                      item.accent
-                        ? "text-whatsapp"
-                        : "text-light-primary dark:text-dark-primary"
-                    }`}
+                    className={`font-display text-[22px] font-semibold tabular-nums ${item.accent
+                      ? "text-whatsapp"
+                      : "text-light-primary dark:text-dark-primary"
+                      }`}
                   />
                   <EditableText
                     propId={`whyItems.${idx}.title`}
@@ -531,75 +518,75 @@ export function HomePageClient() {
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {dealPackages.map((pkg) => {
-              const hasDiscount =
-                typeof pkg.originalPrice === "number" &&
-                pkg.originalPrice > pkg.price;
-              const pctOff = hasDiscount
-                ? Math.round(
+                const hasDiscount =
+                  typeof pkg.originalPrice === "number" &&
+                  pkg.originalPrice > pkg.price;
+                const pctOff = hasDiscount
+                  ? Math.round(
                     ((pkg.originalPrice! - pkg.price) / pkg.originalPrice!) *
-                      100,
+                    100,
                   )
-                : null;
-              return (
-                <article
-                  key={pkg.slug}
-                  style={{ borderRadius: "var(--travel-card-radius, 1rem)" }}
-                  className="border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm overflow-hidden grid grid-cols-1 sm:grid-cols-12"
-                >
-                  <div className="sm:col-span-5 relative min-h-[200px]">
-                    <Image
-                      src={pkg.image || "/images/dolomites.jpg"}
-                      alt={pkg.title}
-                      fill
-                      sizes="(max-width: 640px) 100vw, 25vw"
-                      className="object-cover"
-                    />
-                    <span
-                      style={{ color: "var(--color-on-secondary, #ffffff)" }}
-                      className="absolute top-3 left-3 rounded-full bg-light-secondary px-3 py-0.5 font-mono text-[12px] uppercase"
-                    >
-                      {pctOff
-                        ? `SAVE ${pctOff}%`
-                        : pkg.badge || "EARLY BIRD"}
-                    </span>
-                  </div>
-                  <div className="sm:col-span-7 p-6 flex flex-col justify-between gap-3">
-                    <div>
-                      <span className="font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant block uppercase">
-                        {pkg.days} DAYS · {pkg.season}
-                      </span>
-                      <h3 className="font-display text-[17px] font-semibold text-light-on-surface dark:text-dark-on-surface mt-1 block">
-                        {pkg.title}
-                      </h3>
-                      <p className="text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1 block line-clamp-2">
-                        {pkg.summary}
-                      </p>
-                    </div>
-                    <div className="pt-3 border-t border-light-outline-variant/60 dark:border-dark-outline-variant/60 flex items-center justify-between">
-                      <div className="flex items-baseline gap-2">
-                        <span className="text-[17px] font-semibold text-light-on-surface dark:text-dark-on-surface tabular-nums">
-                          {formatPrice(pkg.price, pkg.currency)}
-                        </span>
-                        {hasDiscount && (
-                          <span className="text-[13px] text-light-on-surface-variant line-through tabular-nums">
-                            {formatPrice(pkg.originalPrice!, pkg.currency)}
-                          </span>
-                        )}
-                      </div>
-                      <Link
-                        href={`/packages/${pkg.slug}`}
-                        style={{
-                          borderRadius: "var(--travel-btn-radius, 0.5rem)",
-                        }}
-                        className="bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary px-4 py-1.5 text-[12px] font-semibold"
+                  : null;
+                return (
+                  <article
+                    key={pkg.slug}
+                    style={{ borderRadius: "var(--travel-card-radius, 1rem)" }}
+                    className="border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm overflow-hidden grid grid-cols-1 sm:grid-cols-12"
+                  >
+                    <div className="sm:col-span-5 relative min-h-[200px]">
+                      <Image
+                        src={pkg.image || "/images/dolomites.jpg"}
+                        alt={pkg.title}
+                        fill
+                        sizes="(max-width: 640px) 100vw, 25vw"
+                        className="object-cover"
+                      />
+                      <span
+                        style={{ color: "var(--color-on-secondary, #ffffff)" }}
+                        className="absolute top-3 left-3 rounded-full bg-light-secondary px-3 py-0.5 font-mono text-[12px] uppercase"
                       >
-                        Claim Offer
-                      </Link>
+                        {pctOff
+                          ? `SAVE ${pctOff}%`
+                          : pkg.badge || "EARLY BIRD"}
+                      </span>
                     </div>
-                  </div>
-                </article>
-              );
-            })}
+                    <div className="sm:col-span-7 p-6 flex flex-col justify-between gap-3">
+                      <div>
+                        <span className="font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant block uppercase">
+                          {pkg.days} DAYS · {pkg.season}
+                        </span>
+                        <h3 className="font-display text-[17px] font-semibold text-light-on-surface dark:text-dark-on-surface mt-1 block">
+                          {pkg.title}
+                        </h3>
+                        <p className="text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant mt-1 block line-clamp-2">
+                          {pkg.summary}
+                        </p>
+                      </div>
+                      <div className="pt-3 border-t border-light-outline-variant/60 dark:border-dark-outline-variant/60 flex items-center justify-between">
+                        <div className="flex items-baseline gap-2">
+                          <span className="text-[17px] font-semibold text-light-on-surface dark:text-dark-on-surface tabular-nums">
+                            {formatPrice(pkg.price, pkg.currency)}
+                          </span>
+                          {hasDiscount && (
+                            <span className="text-[13px] text-light-on-surface-variant line-through tabular-nums">
+                              {formatPrice(pkg.originalPrice!, pkg.currency)}
+                            </span>
+                          )}
+                        </div>
+                        <Link
+                          href={`/packages/${pkg.slug}`}
+                          style={{
+                            borderRadius: "var(--travel-btn-radius, 0.5rem)",
+                          }}
+                          className="bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary px-4 py-1.5 text-[12px] font-semibold"
+                        >
+                          Claim Offer
+                        </Link>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           )}
         </section>

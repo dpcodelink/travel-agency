@@ -44,6 +44,7 @@ export interface TravelPackage {
   price: number;
   originalPrice?: number | null;
   currency?: string;
+  priceUnit?: string;
   rating: string;
   reviewsCount?: number;
   category: PackageCategory;

@@ -44,7 +44,9 @@ import type { Destination, TravelGuide, TravelPackage } from "@/types";
 
 export const travelQueryKeys = {
   packages: ["travel", "packages"] as const,
+  featuredPackages: ["travel", "packages", "featured"] as const,
   destinations: ["travel", "destinations"] as const,
+  featuredDestinations: ["travel", "destinations", "featured"] as const,
   guides: ["travel", "guides"] as const,
   adminDashboard: ["travel", "admin", "dashboard"] as const,
   adminPackages: (params?: AdminListParams) =>
@@ -75,11 +77,25 @@ export function usePackagesQuery(initialData?: TravelPackage[]) {
   });
 }
 
+export function useFeaturedPackagesQuery() {
+  return useQuery({
+    queryKey: travelQueryKeys.featuredPackages,
+    queryFn: () => fetchPackages(undefined, { featured: true, limit: 3 }),
+  });
+}
+
 export function useDestinationsQuery(initialData?: Destination[]) {
   return useQuery({
     queryKey: travelQueryKeys.destinations,
     queryFn: () => fetchDestinations(),
     ...(initialData ? { initialData } : {}),
+  });
+}
+
+export function useFeaturedDestinationsQuery() {
+  return useQuery({
+    queryKey: travelQueryKeys.featuredDestinations,
+    queryFn: () => fetchDestinations(undefined, { featured: true, limit: 4 }),
   });
 }
 

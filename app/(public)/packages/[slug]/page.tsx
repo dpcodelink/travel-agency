@@ -98,7 +98,7 @@ async function PackageDetailContent({
                 {formatPrice(pkg.price, pkg.currency)}
               </span>
               <span className="text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                / person
+                {pkg.priceUnit || "per person"}
               </span>
             </div>
           </div>

@@ -7,13 +7,12 @@ import * as z from "zod";
 import { useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
-import { Plus, Trash2 } from "lucide-react";
 import apiClient from "@/lib/apiClient";
 import { TEMPLATE_CONFIG } from "@/config/template.config";
 import { SUPPORTED_CURRENCIES } from "@/lib/currency";
 import { usePackageAdminMutations } from "@/hooks/useTravelQueries";
 import type { AdminPackageItem } from "@/lib/travelApi";
-import { ImageUpload } from "@/components/common/ImageUpload";
+import { ImageUpload, uploadPendingImage } from "@/components/common/ImageUpload";
 import { Breadcrumb } from "@/components/common/breadcrumb";
 import { Toolbar, ToolbarHeading, ToolbarTitle } from "@/components/common/toolbar";
 import { Button } from "@/components/ui/button";
@@ -52,26 +51,27 @@ const packageSchema = z.object({
   days: z
     .string()
     .trim()
-    .min(1, "Days is required")
+    .min(1, "Please enter the number of days.")
     .refine(
       (v) => Number.isInteger(Number(v)) && Number(v) >= 1,
-      "Days must be a whole number of at least 1",
+      "Please enter at least 1 day (whole number).",
     ),
-  currency: z.string().trim().min(1, "Currency is required"),
+  currency: z.string().trim().min(1, "Please select a currency."),
+  priceUnit: z.string().trim(),
   price: z
     .string()
     .trim()
-    .min(1, "Price is required")
+    .min(1, "Please enter a price.")
     .refine(
       (v) => !Number.isNaN(Number(v)) && Number(v) >= 0,
-      "Price must be a valid non-negative number",
+      "Please enter a valid price (0 or more).",
     ),
   originalPrice: z
     .string()
     .trim()
     .refine(
       (v) => v === "" || (!Number.isNaN(Number(v)) && Number(v) >= 0),
-      "Original price must be a valid non-negative number",
+      "Please enter a valid original price (0 or more).",
     ),
   category: z.string().trim(),
   pace: z.enum(["Relaxed", "Balanced", "Active"]),
@@ -85,7 +85,7 @@ const packageSchema = z.object({
     .trim()
     .refine(
       (v) => v === "" || (Number.isInteger(Number(v)) && Number(v) >= 0),
-      "Reviews count must be a whole non-negative number",
+      "Please enter a valid number of reviews (0 or more).",
     ),
   featured: z.boolean(),
   image: z.string().trim(),
@@ -94,6 +94,15 @@ const packageSchema = z.object({
   inclusionsText: z.string(),
   exclusionsText: z.string(),
   itinerary: z.array(itineraryDaySchema),
+}).superRefine((data, ctx) => {
+  const daysNum = Number(data.days);
+  if (Number.isInteger(daysNum) && daysNum >= 1 && data.itinerary.length !== daysNum) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["itinerary"],
+      message: `Please complete all ${daysNum} ${daysNum === 1 ? "day" : "days"} in the itinerary.`,
+    });
+  }
 });
 
 type PackageFormValues = z.infer<typeof packageSchema>;
@@ -114,19 +123,20 @@ function toInitialValues(
       title: "",
       region: "Europe",
       country: "",
-      duration: "6 Days / 5 Nights",
-      days: "6",
-      price: "2450",
+      duration: "",
+      days: "",
+      price: "",
       originalPrice: "",
       currency: defaultCurrency,
-      category: "Coastal",
+      priceUnit: "per person",
+      category: "",
       pace: "Balanced",
-      hotelTier: "4★ Boutique",
-      season: "May – October",
-      groupSize: "2–8 Guests",
+      hotelTier: "",
+      season: "",
+      groupSize: "",
       badge: "",
-      rating: "4.9",
-      reviewsCount: "0",
+      rating: "",
+      reviewsCount: "",
       featured: false,
       image: "",
       summary: "",
@@ -146,6 +156,7 @@ function toInitialValues(
     originalPrice:
       typeof pkg.originalPrice === "number" ? String(pkg.originalPrice) : "",
     currency: pkg.currency || defaultCurrency,
+    priceUnit: pkg.priceUnit || "per person",
     category: pkg.category || "Coastal",
     pace: pkg.pace,
     hotelTier: pkg.hotelTier || "4★ Boutique",
@@ -179,20 +190,46 @@ export function PackageFormClient({
   const isEditing = Boolean(initialPackage?._id);
   const { create, update } = usePackageAdminMutations();
   const [defaultCurrency, setDefaultCurrency] = useState("USD");
+  const [pendingCoverFile, setPendingCoverFile] = useState<File | null>(null);
+  const [pendingChapterFiles, setPendingChapterFiles] = useState<
+    Record<number, File | null>
+  >({});
+  const [isUploading, setIsUploading] = useState(false);
 
   const form = useForm<PackageFormValues>({
     resolver: zodResolver(packageSchema),
     defaultValues: toInitialValues(initialPackage, defaultCurrency),
   });
 
-  const {
-    fields: itineraryFields,
-    append: appendItinerary,
-    remove: removeItinerary,
-  } = useFieldArray({
+  const { fields: itineraryFields, replace: replaceItinerary } = useFieldArray({
     control: form.control,
     name: "itinerary",
   });
+
+  const watchedDays = form.watch("days");
+
+  useEffect(() => {
+    const count = Number(watchedDays);
+    if (!Number.isInteger(count) || count < 1 || count > 30) {
+      if (watchedDays === "" && form.getValues("itinerary").length > 0) {
+        replaceItinerary([]);
+      }
+      return;
+    }
+    const current = form.getValues("itinerary");
+    if (current.length === count) return;
+
+    const next = Array.from({ length: count }, (_, idx) => {
+      const existing = current[idx];
+      return {
+        day: existing?.day || `Day ${idx + 1}`,
+        title: existing?.title || "",
+        description: existing?.description || "",
+        image: existing?.image || "",
+      };
+    });
+    replaceItinerary(next);
+  }, [watchedDays, form, replaceItinerary]);
 
   useEffect(() => {
     if (isEditing) return;
@@ -216,34 +253,47 @@ export function PackageFormClient({
   }, [isEditing, form]);
 
   const onSubmit = async (values: PackageFormValues) => {
-    const payload = {
-      title: values.title,
-      country: values.country,
-      region: values.region,
-      duration: values.duration,
-      days: Number(values.days),
-      currency: values.currency,
-      price: Number(values.price),
-      originalPrice:
-        values.originalPrice === "" ? null : Number(values.originalPrice),
-      category: values.category,
-      pace: values.pace,
-      hotelTier: values.hotelTier,
-      season: values.season,
-      groupSize: values.groupSize,
-      badge: values.badge,
-      rating: values.rating || "4.9",
-      reviewsCount: Number(values.reviewsCount || 0),
-      featured: values.featured,
-      image: values.image,
-      summary: values.summary,
-      highlights: splitLines(values.highlightsText),
-      inclusions: splitLines(values.inclusionsText),
-      exclusions: splitLines(values.exclusionsText),
-      itinerary: values.itinerary,
-    };
-
     try {
+      setIsUploading(true);
+      const coverUrl = await uploadPendingImage(pendingCoverFile, values.image);
+      const itineraryWithImages = await Promise.all(
+        values.itinerary.map(async (chapter, index) => ({
+          ...chapter,
+          image: await uploadPendingImage(
+            pendingChapterFiles[index],
+            chapter.image,
+          ),
+        })),
+      );
+
+      const payload = {
+        title: values.title,
+        country: values.country,
+        region: values.region,
+        duration: values.duration,
+        days: Number(values.days),
+        currency: values.currency,
+        priceUnit: values.priceUnit || "per person",
+        price: Number(values.price),
+        originalPrice:
+          values.originalPrice === "" ? null : Number(values.originalPrice),
+        category: values.category,
+        pace: values.pace,
+        hotelTier: values.hotelTier,
+        season: values.season,
+        groupSize: values.groupSize,
+        badge: values.badge,
+        rating: values.rating || "4.9",
+        reviewsCount: Number(values.reviewsCount || 0),
+        featured: values.featured,
+        image: coverUrl,
+        summary: values.summary,
+        highlights: splitLines(values.highlightsText),
+        inclusions: splitLines(values.inclusionsText),
+        exclusions: splitLines(values.exclusionsText),
+        itinerary: itineraryWithImages,
+      };
+
       if (isEditing && initialPackage?._id) {
         await update.mutateAsync({ id: initialPackage._id, payload });
         toast.success("Package updated.");
@@ -255,6 +305,8 @@ export function PackageFormClient({
       router.refresh();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Operation failed.");
+    } finally {
+      setIsUploading(false);
     }
   };
 
@@ -270,7 +322,11 @@ export function PackageFormClient({
       </Toolbar>
 
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
+        <form
+          noValidate
+          onSubmit={form.handleSubmit(onSubmit)}
+          className="flex flex-col gap-4"
+        >
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
             <div className="xl:col-span-8 flex flex-col gap-4">
               <Card>
@@ -387,36 +443,19 @@ export function PackageFormClient({
               </Card>
 
               <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0">
-                  <div>
-                    <CardTitle className="text-base">
-                      Route Chapters / Day Itinerary
-                    </CardTitle>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      Displayed sequentially on the public package detail page
-                    </p>
-                  </div>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() =>
-                      appendItinerary({
-                        day: `Day ${itineraryFields.length + 1}`,
-                        title: "",
-                        description: "",
-                        image: "",
-                      })
-                    }
-                  >
-                    <Plus className="w-3.5 h-3.5 mr-1" />
-                    Add Day
-                  </Button>
+                <CardHeader>
+                  <CardTitle className="text-base">
+                    Route Chapters / Day Itinerary
+                  </CardTitle>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Automatically synced with Days ({itineraryFields.length}{" "}
+                    {itineraryFields.length === 1 ? "day" : "days"})
+                  </p>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   {itineraryFields.length === 0 ? (
                     <p className="text-sm text-muted-foreground py-2">
-                      No itinerary chapters added yet. Click &quot;Add Day&quot; to build the route.
+                      Enter the number of Days above to configure daily itinerary chapters.
                     </p>
                   ) : (
                     itineraryFields.map((chapter, index) => (
@@ -428,16 +467,6 @@ export function PackageFormClient({
                           <span className="text-xs font-mono uppercase text-muted-foreground">
                             Chapter {index + 1}
                           </span>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className="h-7 w-7 text-red-600 hover:text-red-700"
-                            onClick={() => removeItinerary(index)}
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                            <span className="sr-only">Remove chapter</span>
-                          </Button>
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                           <FormField
@@ -445,7 +474,9 @@ export function PackageFormClient({
                             name={`itinerary.${index}.day`}
                             render={({ field }) => (
                               <FormItem>
-                                <FormLabel className="text-xs">Day</FormLabel>
+                                <FormLabel className="text-xs">
+                                  Day <span className="text-destructive">*</span>
+                                </FormLabel>
                                 <FormControl>
                                   <Input placeholder="Day 01" {...field} />
                                 </FormControl>
@@ -458,7 +489,9 @@ export function PackageFormClient({
                             name={`itinerary.${index}.title`}
                             render={({ field }) => (
                               <FormItem className="sm:col-span-2">
-                                <FormLabel className="text-xs">Title</FormLabel>
+                                <FormLabel className="text-xs">
+                                  Title <span className="text-destructive">*</span>
+                                </FormLabel>
                                 <FormControl>
                                   <Input placeholder="Arrival in Positano" {...field} />
                                 </FormControl>
@@ -472,7 +505,9 @@ export function PackageFormClient({
                           name={`itinerary.${index}.description`}
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel className="text-xs">Description</FormLabel>
+                              <FormLabel className="text-xs">
+                                Description <span className="text-destructive">*</span>
+                              </FormLabel>
                               <FormControl>
                                 <Textarea
                                   rows={2}
@@ -496,6 +531,13 @@ export function PackageFormClient({
                                 <ImageUpload
                                   value={field.value}
                                   onChange={field.onChange}
+                                  file={pendingChapterFiles[index] ?? null}
+                                  onFileSelect={(file) =>
+                                    setPendingChapterFiles((prev) => ({
+                                      ...prev,
+                                      [index]: file,
+                                    }))
+                                  }
                                 />
                               </FormControl>
                               <FormMessage />
@@ -585,6 +627,8 @@ export function PackageFormClient({
                           <ImageUpload
                             value={field.value}
                             onChange={field.onChange}
+                            file={pendingCoverFile}
+                            onFileSelect={setPendingCoverFile}
                           />
                         </FormControl>
                         <FormMessage />
@@ -642,6 +686,29 @@ export function PackageFormClient({
                       )}
                     />
                   </div>
+                  <FormField
+                    control={form.control}
+                    name="priceUnit"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Price Per</FormLabel>
+                        <Select value={field.value} onValueChange={field.onChange}>
+                          <FormControl>
+                            <SelectTrigger className="w-full">
+                              <SelectValue />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="per person">Per Person</SelectItem>
+                            <SelectItem value="per couple">Per Couple</SelectItem>
+                            <SelectItem value="per group">Per Group</SelectItem>
+                            <SelectItem value="total package">Total Package</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                   <FormField
                     control={form.control}
                     name="originalPrice"
@@ -818,7 +885,7 @@ export function PackageFormClient({
             </Button>
             <Button
               type="submit"
-              disabled={create.isPending || update.isPending}
+              disabled={isUploading || create.isPending || update.isPending}
             >
               {isEditing ? "Save Changes" : "Create Package"}
             </Button>

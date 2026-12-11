@@ -9,11 +9,12 @@ function tenantConfig(siteId?: string) {
 async function fetchCollection<T>(
   endpoint: string,
   siteId?: string,
+  params?: Record<string, string | number | boolean>,
 ): Promise<T[]> {
   try {
     const res = await apiClient.get<{ success?: boolean; data?: T[] }>(
       endpoint,
-      { params: { limit: 50 }, ...tenantConfig(siteId) },
+      { params: { limit: 50, ...params }, ...tenantConfig(siteId) },
     );
     const json = res.data;
     if (json?.success && Array.isArray(json.data)) {
@@ -25,8 +26,14 @@ async function fetchCollection<T>(
   }
 }
 
-export function fetchPackages(siteId?: string): Promise<TravelPackage[]> {
-  return fetchCollection("/packages", siteId);
+export function fetchPackages(
+  siteId?: string,
+  options?: { featured?: boolean; limit?: number },
+): Promise<TravelPackage[]> {
+  const params: Record<string, string | number | boolean> = {};
+  if (options?.featured !== undefined) params.featured = options.featured;
+  if (options?.limit !== undefined) params.limit = options.limit;
+  return fetchCollection("/packages", siteId, params);
 }
 
 export async function fetchPackageBySlug(
@@ -46,8 +53,14 @@ export async function fetchPackageBySlug(
   return undefined;
 }
 
-export function fetchDestinations(siteId?: string): Promise<Destination[]> {
-  return fetchCollection("/destinations", siteId);
+export function fetchDestinations(
+  siteId?: string,
+  options?: { featured?: boolean; limit?: number },
+): Promise<Destination[]> {
+  const params: Record<string, string | number | boolean> = {};
+  if (options?.featured !== undefined) params.featured = options.featured;
+  if (options?.limit !== undefined) params.limit = options.limit;
+  return fetchCollection("/destinations", siteId, params);
 }
 
 export function fetchGuides(siteId?: string): Promise<TravelGuide[]> {

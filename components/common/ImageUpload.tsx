@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ImagePlus, Loader2, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 import { editorApi } from "@/lib/editorApi";
@@ -10,6 +10,8 @@ import { cn } from "@/lib/utils";
 interface ImageUploadProps {
   value?: string;
   onChange: (url: string) => void;
+  file?: File | null;
+  onFileSelect?: (file: File | null) => void;
   disabled?: boolean;
   label?: string;
   className?: string;
@@ -17,9 +19,25 @@ interface ImageUploadProps {
 
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024;
 
+export async function uploadPendingImage(
+  file: File | null | undefined,
+  currentUrl: string,
+): Promise<string> {
+  if (!file) return currentUrl;
+  const formData = new FormData();
+  formData.append("file", file);
+  const data = await editorApi.uploadImage(formData);
+  if (!data?.url) {
+    throw new Error("Image upload failed: no URL returned.");
+  }
+  return data.url;
+}
+
 export function ImageUpload({
   value,
   onChange,
+  file,
+  onFileSelect,
   disabled = false,
   label,
   className,
@@ -27,34 +45,46 @@ export function ImageUpload({
   const inputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
 
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const objectUrl = useMemo(() => {
+    if (!file) return null;
+    return URL.createObjectURL(file);
+  }, [file]);
 
-    if (!file.type.startsWith("image/")) {
+  useEffect(() => {
+    return () => {
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
+  }, [objectUrl]);
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const selected = e.target.files?.[0];
+    if (!selected) return;
+
+    if (!selected.type.startsWith("image/")) {
       toast.error("Please select an image file.");
       if (inputRef.current) inputRef.current.value = "";
       return;
     }
 
-    if (file.size > MAX_FILE_SIZE_BYTES) {
+    if (selected.size > MAX_FILE_SIZE_BYTES) {
       toast.error("Image size must be less than 5MB.");
       if (inputRef.current) inputRef.current.value = "";
       return;
     }
 
-    const formData = new FormData();
-    formData.append("image", file);
+    if (onFileSelect) {
+      onFileSelect(selected);
+      if (inputRef.current) inputRef.current.value = "";
+      return;
+    }
 
     setIsUploading(true);
     try {
-      const data = await editorApi.uploadImage(formData);
-      if (data?.url) {
-        onChange(data.url);
-        toast.success("Image uploaded successfully.");
-      } else {
-        toast.error("Upload failed: no image URL returned.");
-      }
+      const url = await uploadPendingImage(selected, value || "");
+      onChange(url);
+      toast.success("Image uploaded successfully.");
     } catch (err: unknown) {
       const errorObj = err as { response?: { data?: { message?: string } }; message?: string };
       const message =
@@ -69,9 +99,12 @@ export function ImageUpload({
   };
 
   const handleRemove = () => {
+    onFileSelect?.(null);
     onChange("");
     if (inputRef.current) inputRef.current.value = "";
   };
+
+  const displaySrc = objectUrl || value;
 
   return (
     <div className={cn("space-y-2", className)}>
@@ -88,11 +121,11 @@ export function ImageUpload({
 
       <div className="flex items-center gap-4">
         <div className="relative flex h-20 w-28 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-dashed border-border bg-muted/40">
-          {value ? (
+          {displaySrc ? (
             <>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={value}
+                src={displaySrc}
                 alt={label || "Uploaded preview"}
                 className="h-full w-full object-cover"
               />
@@ -129,7 +162,7 @@ export function ImageUpload({
             ) : (
               <>
                 <Upload className="mr-2 h-4 w-4" />
-                {value ? "Change Image" : "Choose Image"}
+                {displaySrc ? "Change Image" : "Choose Image"}
               </>
             )}
           </Button>

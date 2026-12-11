@@ -107,9 +107,10 @@ export function BlogPageClient() {
                     <summary className="cursor-pointer font-semibold text-light-secondary dark:text-dark-secondary hover:underline">
                       Read Full Dispatch
                     </summary>
-                    <p className="mt-2 whitespace-pre-line leading-[20px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                      {featuredGuide.content}
-                    </p>
+                    <div
+                      className="mt-2 prose prose-sm dark:prose-invert max-w-none leading-[20px] text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                      dangerouslySetInnerHTML={{ __html: featuredGuide.content }}
+                    />
                   </details>
                 ) : null}
                 <Link
@@ -156,9 +157,10 @@ export function BlogPageClient() {
                         <summary className="cursor-pointer text-[12px] font-semibold text-light-secondary dark:text-dark-secondary hover:underline">
                           Read Full Dispatch
                         </summary>
-                        <p className="mt-2 whitespace-pre-line leading-[20px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                          {guide.content}
-                        </p>
+                        <div
+                          className="mt-2 prose prose-sm dark:prose-invert max-w-none leading-[20px] text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                          dangerouslySetInnerHTML={{ __html: guide.content }}
+                        />
                       </details>
                     ) : null}
                   </div>

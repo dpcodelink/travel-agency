@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import * as z from "zod";
@@ -8,11 +9,23 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { useGuideAdminMutations } from "@/hooks/useTravelQueries";
 import type { AdminGuideItem } from "@/lib/travelApi";
-import { ImageUpload } from "@/components/common/ImageUpload";
+import { ImageUpload, uploadPendingImage } from "@/components/common/ImageUpload";
+import TinyMceEditor from "@/components/common/TinyMceEditor";
 import { Breadcrumb } from "@/components/common/breadcrumb";
-import { Toolbar, ToolbarHeading, ToolbarTitle } from "@/components/common/toolbar";
+import {
+  Toolbar,
+  ToolbarActions,
+  ToolbarHeading,
+  ToolbarTitle,
+} from "@/components/common/toolbar";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
@@ -74,6 +87,8 @@ export function GuideFormClient({
   const router = useRouter();
   const isEditing = Boolean(initialGuide?._id);
   const { create, update } = useGuideAdminMutations();
+  const [pendingImageFile, setPendingImageFile] = useState<File | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
 
   const form = useForm<GuideFormValues>({
     resolver: zodResolver(guideSchema),
@@ -82,37 +97,60 @@ export function GuideFormClient({
 
   const onSubmit = async (values: GuideFormValues) => {
     try {
+      setIsUploading(true);
+      const imageUrl = await uploadPendingImage(pendingImageFile, values.image);
+      const payload = { ...values, image: imageUrl };
       if (isEditing && initialGuide?._id) {
-        await update.mutateAsync({ id: initialGuide._id, payload: values });
+        await update.mutateAsync({ id: initialGuide._id, payload });
         toast.success("Guide updated.");
       } else {
-        await create.mutateAsync(values);
+        await create.mutateAsync(payload);
         toast.success("Guide created.");
       }
       router.push("/admin/guides");
       router.refresh();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Operation failed.");
+    } finally {
+      setIsUploading(false);
     }
   };
 
   return (
     <div className="flex flex-col gap-4 w-full">
-      <Toolbar>
-        <ToolbarHeading>
-          <ToolbarTitle>
-            {isEditing ? "Edit Travel Guide" : "Add Travel Guide"}
-          </ToolbarTitle>
-          <Breadcrumb />
-        </ToolbarHeading>
-      </Toolbar>
-
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-            <Card className="lg:col-span-8">
+        <form
+          noValidate
+          onSubmit={form.handleSubmit(onSubmit)}
+          className="flex flex-col gap-6 pb-8"
+        >
+          <Toolbar>
+            <ToolbarHeading>
+              <ToolbarTitle>
+                {isEditing ? "Edit Travel Guide" : "Add Travel Guide"}
+              </ToolbarTitle>
+              <Breadcrumb />
+            </ToolbarHeading>
+            <ToolbarActions>
+              <Button type="button" variant="outline" asChild>
+                <Link href="/admin/guides">Cancel</Link>
+              </Button>
+              <Button
+                type="submit"
+                disabled={isUploading || create.isPending || update.isPending}
+              >
+                {isEditing ? "Save Changes" : "Publish Guide"}
+              </Button>
+            </ToolbarActions>
+          </Toolbar>
+
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
+            <Card className="xl:col-span-2">
               <CardHeader>
                 <CardTitle className="text-base">Article Content</CardTitle>
+                <CardDescription>
+                  Write the guide title, short excerpt, and full travel dispatch.
+                </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <FormField
@@ -152,10 +190,11 @@ export function GuideFormClient({
                     <FormItem>
                       <FormLabel>Article Content (Optional)</FormLabel>
                       <FormControl>
-                        <Textarea
-                          rows={5}
-                          placeholder="Full travel guide notes, packing checklist, or editorial dispatch..."
-                          {...field}
+                        <TinyMceEditor
+                          value={field.value}
+                          onChange={field.onChange}
+                          height={360}
+                          placeholder="Write your travel guide, packing checklist, or editorial dispatch..."
                         />
                       </FormControl>
                       <FormMessage />
@@ -165,7 +204,7 @@ export function GuideFormClient({
               </CardContent>
             </Card>
 
-            <div className="lg:col-span-4 flex flex-col gap-4">
+            <div className="flex flex-col gap-6">
               <Card>
                 <CardHeader>
                   <CardTitle className="text-base">Cover Image</CardTitle>
@@ -180,6 +219,8 @@ export function GuideFormClient({
                           <ImageUpload
                             value={field.value}
                             onChange={field.onChange}
+                            file={pendingImageFile}
+                            onFileSelect={setPendingImageFile}
                           />
                         </FormControl>
                         <FormMessage />
@@ -275,18 +316,6 @@ export function GuideFormClient({
                 </CardContent>
               </Card>
             </div>
-          </div>
-
-          <div className="flex items-center justify-end gap-3 border-t border-border pt-4">
-            <Button type="button" variant="outline" asChild>
-              <Link href="/admin/guides">Cancel</Link>
-            </Button>
-            <Button
-              type="submit"
-              disabled={create.isPending || update.isPending}
-            >
-              {isEditing ? "Save Changes" : "Create Guide"}
-            </Button>
           </div>
         </form>
       </Form>
