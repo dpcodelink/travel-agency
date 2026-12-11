@@ -9,7 +9,10 @@ import { isValidPhoneNumber } from "react-phone-number-input";
 import { CustomSelect } from "@/components/CustomSelect";
 import { PhoneInput } from "@/components/common/phone-input";
 import { WHATSAPP_NUMBER } from "@/lib/travelData";
-import { useSubmitEnquiryMutation } from "@/hooks/useTravelQueries";
+import {
+  useDestinationsQuery,
+  useSubmitEnquiryMutation,
+} from "@/hooks/useTravelQueries";
 
 const customTripSchema = z.object({
   destination: z.string().min(1, "Please select a destination"),
@@ -24,13 +27,33 @@ const customTripSchema = z.object({
   whatsapp: z
     .string()
     .trim()
-    .min(1, "WhatsApp number is required")
-    .refine(isValidPhoneNumber, "Please enter a valid WhatsApp number"),
+    .optional()
+    .refine(
+      (v) => !v || isValidPhoneNumber(v),
+      "Please enter a valid WhatsApp number",
+    ),
+  email: z
+    .string()
+    .trim()
+    .optional()
+    .refine(
+      (v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),
+      "Please enter a valid email address",
+    ),
+  website: z.string().optional(),
   notes: z
     .string()
     .trim()
     .max(1000, "Notes cannot exceed 1000 characters")
     .optional(),
+}).superRefine((data, ctx) => {
+  if (!data.whatsapp && !data.email) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["whatsapp"],
+      message: "Please provide a WhatsApp number or an email address.",
+    });
+  }
 });
 
 type CustomTripValues = z.infer<typeof customTripSchema>;
@@ -38,6 +61,8 @@ type CustomTripValues = z.infer<typeof customTripSchema>;
 export function CustomTripForm() {
   const [submitted, setSubmitted] = useState(false);
   const enquiryMutation = useSubmitEnquiryMutation();
+  const { data: destinations = [] } = useDestinationsQuery();
+  const destinationOptions = destinations.map((d) => d.name);
 
   const {
     register,
@@ -48,12 +73,14 @@ export function CustomTripForm() {
   } = useForm<CustomTripValues>({
     resolver: zodResolver(customTripSchema),
     defaultValues: {
-      destination: "Amalfi Coast & Capri",
+      destination: "",
       travelDates: "",
       travelers: "2 Adults",
       hotelTier: "4-Star Boutique",
       budget: "$2,000 – $3,500",
       whatsapp: "",
+      email: "",
+      website: "",
       notes: "",
     },
   });
@@ -62,7 +89,9 @@ export function CustomTripForm() {
     try {
       await enquiryMutation.mutateAsync({
         fullName: "Custom Trip Inquiry",
-        whatsapp: values.whatsapp,
+        whatsapp: values.whatsapp || "",
+        email: values.email || "",
+        website: values.website || "",
         destination: values.destination,
         travelDates: values.travelDates,
         travelers: values.travelers,
@@ -121,12 +150,7 @@ export function CustomTripForm() {
               ariaLabel="Destination"
               value={field.value}
               onChange={field.onChange}
-              options={[
-                "Amalfi Coast & Capri",
-                "Kyoto & Hakone",
-                "Patagonia, Chile",
-                "Marrakech & Atlas",
-              ]}
+              options={destinationOptions}
             />
           )}
         />
@@ -209,7 +233,10 @@ export function CustomTripForm() {
 
       <div className="flex flex-col gap-1.5">
         <span className="text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
-          WhatsApp Number <span className="text-red-500">*</span>
+          WhatsApp Number{" "}
+          <span className="text-light-on-surface-variant/70 dark:text-dark-on-surface-variant/70 font-normal">
+            (or email)
+          </span>
         </span>
         <Controller
           control={control}
@@ -237,6 +264,39 @@ export function CustomTripForm() {
           </span>
         )}
       </div>
+
+      <label className="flex flex-col gap-1.5">
+        <span className="text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          Email Address{" "}
+          <span className="text-light-on-surface-variant/70 dark:text-dark-on-surface-variant/70 font-normal">
+            (or WhatsApp)
+          </span>
+        </span>
+        <input
+          type="email"
+          placeholder="you@example.com"
+          {...register("email")}
+          className={`rounded-lg border bg-light-surface-container-low dark:bg-dark-surface-container px-3.5 py-2.5 text-[13px] ${
+            errors.email
+              ? "border-red-500"
+              : "border-light-outline-variant/80 dark:border-dark-outline-variant/80"
+          }`}
+        />
+        {errors.email && (
+          <span className="text-[12px] text-red-500">
+            {errors.email.message}
+          </span>
+        )}
+      </label>
+
+      <input
+        type="text"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        className="hidden"
+        {...register("website")}
+      />
 
       <label className="sm:col-span-2 flex flex-col gap-1.5">
         <span className="text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">

@@ -11,28 +11,35 @@ async function fetchCollection<T>(
   siteId?: string,
   params?: Record<string, string | number | boolean>,
 ): Promise<T[]> {
-  try {
-    const res = await apiClient.get<{ success?: boolean; data?: T[] }>(
-      endpoint,
-      { params: { limit: 50, ...params }, ...tenantConfig(siteId) },
-    );
-    const json = res.data;
-    if (json?.success && Array.isArray(json.data)) {
-      return json.data;
-    }
-    return [];
-  } catch {
-    return [];
+  const res = await apiClient.get<{ success?: boolean; data?: T[] }>(
+    endpoint,
+    { params: { limit: 50, ...params }, ...tenantConfig(siteId) },
+  );
+  const json = res.data;
+  if (json?.success && Array.isArray(json.data)) {
+    return json.data;
   }
+  return [];
 }
 
 export function fetchPackages(
   siteId?: string,
-  options?: { featured?: boolean; limit?: number },
+  options?: {
+    featured?: boolean;
+    limit?: number;
+    destination?: string;
+    region?: string;
+    category?: string;
+    pace?: string;
+  },
 ): Promise<TravelPackage[]> {
   const params: Record<string, string | number | boolean> = {};
   if (options?.featured !== undefined) params.featured = options.featured;
   if (options?.limit !== undefined) params.limit = options.limit;
+  if (options?.destination) params.destination = options.destination;
+  if (options?.region) params.region = options.region;
+  if (options?.category) params.category = options.category;
+  if (options?.pace) params.pace = options.pace;
   return fetchCollection("/packages", siteId, params);
 }
 
@@ -61,6 +68,23 @@ export function fetchDestinations(
   if (options?.featured !== undefined) params.featured = options.featured;
   if (options?.limit !== undefined) params.limit = options.limit;
   return fetchCollection("/destinations", siteId, params);
+}
+
+export async function fetchDestinationBySlug(
+  slug: string,
+  siteId?: string,
+): Promise<Destination | undefined> {
+  try {
+    const res = await apiClient.get<{
+      success?: boolean;
+      data?: Destination;
+    }>(`/destinations/${encodeURIComponent(slug)}`, tenantConfig(siteId));
+    const json = res.data;
+    if (json?.success && json.data) return json.data;
+  } catch {
+    return undefined;
+  }
+  return undefined;
 }
 
 export function fetchGuides(siteId?: string): Promise<TravelGuide[]> {
@@ -184,6 +208,7 @@ export interface AdminListParams {
   search?: string;
   status?: string;
   type?: string;
+  deleted?: boolean;
 }
 
 const DEFAULT_PAGINATION: PaginationMeta = {
@@ -208,6 +233,7 @@ async function fetchAdminPaginated<T>(
         ? { status: params.status }
         : {}),
       ...(params?.type && params.type !== "all" ? { type: params.type } : {}),
+      ...(params?.deleted ? { deleted: "true" } : {}),
     },
   });
   return {
@@ -277,6 +303,15 @@ export async function deleteAdminPackage(id: string) {
   }
 }
 
+export async function restoreAdminPackage(id: string) {
+  try {
+    const res = await apiClient.post(`/admin/packages/${id}/restore`);
+    return res.data;
+  } catch (err) {
+    throw extractApiError(err, "Failed to restore package.");
+  }
+}
+
 export function fetchAdminDestinations(
   params?: AdminListParams,
 ): Promise<PaginatedResponse<AdminDestinationItem>> {
@@ -331,6 +366,15 @@ export async function deleteAdminDestination(id: string) {
   }
 }
 
+export async function restoreAdminDestination(id: string) {
+  try {
+    const res = await apiClient.post(`/admin/destinations/${id}/restore`);
+    return res.data;
+  } catch (err) {
+    throw extractApiError(err, "Failed to restore destination.");
+  }
+}
+
 export function fetchAdminGuides(
   params?: AdminListParams,
 ): Promise<PaginatedResponse<AdminGuideItem>> {
@@ -380,6 +424,15 @@ export async function deleteAdminGuide(id: string) {
   }
 }
 
+export async function restoreAdminGuide(id: string) {
+  try {
+    const res = await apiClient.post(`/admin/guides/${id}/restore`);
+    return res.data;
+  } catch (err) {
+    throw extractApiError(err, "Failed to restore travel guide.");
+  }
+}
+
 export function fetchAdminEnquiries(
   params?: AdminListParams,
 ): Promise<PaginatedResponse<AdminEnquiryItem>> {
@@ -404,6 +457,15 @@ export async function deleteAdminEnquiry(id: string) {
     return res.data;
   } catch (err) {
     throw extractApiError(err, "Failed to delete enquiry.");
+  }
+}
+
+export async function restoreAdminEnquiry(id: string) {
+  try {
+    const res = await apiClient.post(`/admin/enquiries/${id}/restore`);
+    return res.data;
+  } catch (err) {
+    throw extractApiError(err, "Failed to restore enquiry.");
   }
 }
 
@@ -439,7 +501,8 @@ export async function testSmtpCredentials(testEmail: string) {
 export interface CreateTravelEnquiryPayload {
   fullName: string;
   email?: string;
-  whatsapp: string;
+  whatsapp?: string;
+  website?: string;
   destinationMonth?: string;
   destination?: string;
   travelDates?: string;

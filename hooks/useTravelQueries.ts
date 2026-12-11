@@ -23,6 +23,10 @@ import {
   fetchGuides,
   fetchPackages,
   fetchSmtpCredentials,
+  restoreAdminDestination,
+  restoreAdminEnquiry,
+  restoreAdminGuide,
+  restoreAdminPackage,
   saveSmtpCredentials,
   submitTravelEnquiry,
   testSmtpCredentials,
@@ -50,11 +54,11 @@ export const travelQueryKeys = {
   guides: ["travel", "guides"] as const,
   adminDashboard: ["travel", "admin", "dashboard"] as const,
   adminPackages: (params?: AdminListParams) =>
-    ["travel", "admin", "packages", params?.page ?? 1, params?.limit ?? 10, params?.search ?? ""] as const,
+    ["travel", "admin", "packages", params?.page ?? 1, params?.limit ?? 10, params?.search ?? "", params?.deleted ? "deleted" : "active"] as const,
   adminDestinations: (params?: AdminListParams) =>
-    ["travel", "admin", "destinations", params?.page ?? 1, params?.limit ?? 10, params?.search ?? ""] as const,
+    ["travel", "admin", "destinations", params?.page ?? 1, params?.limit ?? 10, params?.search ?? "", params?.deleted ? "deleted" : "active"] as const,
   adminGuides: (params?: AdminListParams) =>
-    ["travel", "admin", "guides", params?.page ?? 1, params?.limit ?? 10, params?.search ?? ""] as const,
+    ["travel", "admin", "guides", params?.page ?? 1, params?.limit ?? 10, params?.search ?? "", params?.deleted ? "deleted" : "active"] as const,
   adminEnquiries: (params?: AdminListParams) =>
     [
       "travel",
@@ -65,14 +69,21 @@ export const travelQueryKeys = {
       params?.status || "all",
       params?.type || "all",
       params?.search ?? "",
+      params?.deleted ? "deleted" : "active",
     ] as const,
   adminSmtp: ["travel", "admin", "smtp"] as const,
 };
 
-export function usePackagesQuery(initialData?: TravelPackage[]) {
+export function usePackagesQuery(
+  initialData?: TravelPackage[],
+  options?: { destination?: string },
+) {
   return useQuery({
-    queryKey: travelQueryKeys.packages,
-    queryFn: () => fetchPackages(),
+    queryKey: [
+      ...travelQueryKeys.packages,
+      options?.destination ?? "all",
+    ],
+    queryFn: () => fetchPackages(undefined, options),
     ...(initialData ? { initialData } : {}),
   });
 }
@@ -129,7 +140,6 @@ export function useAdminPackagesQuery(
     initialData: useInitial ? opts?.initialData : undefined,
     placeholderData: keepPreviousData,
     staleTime: 60 * 1000,
-    refetchOnMount: useInitial ? false : true,
   });
 }
 
@@ -143,7 +153,6 @@ export function useAdminDestinationsQuery(
     initialData: useInitial ? opts?.initialData : undefined,
     placeholderData: keepPreviousData,
     staleTime: 60 * 1000,
-    refetchOnMount: useInitial ? false : true,
   });
 }
 
@@ -155,7 +164,6 @@ export function useAdminGuidesQuery(opts?: AdminQueryOptions<AdminGuideItem>) {
     initialData: useInitial ? opts?.initialData : undefined,
     placeholderData: keepPreviousData,
     staleTime: 60 * 1000,
-    refetchOnMount: useInitial ? false : true,
   });
 }
 
@@ -169,7 +177,6 @@ export function useAdminEnquiriesQuery(
     initialData: useInitial ? opts?.initialData : undefined,
     placeholderData: keepPreviousData,
     staleTime: 60 * 1000,
-    refetchOnMount: useInitial ? false : true,
   });
 }
 
@@ -181,7 +188,6 @@ export function useSmtpCredentialsQuery(
     queryFn: () => fetchSmtpCredentials(),
     initialData: initialData ?? undefined,
     staleTime: 60 * 1000,
-    refetchOnMount: initialData ? false : true,
   });
 }
 
@@ -229,6 +235,10 @@ export function usePackageAdminMutations() {
       mutationFn: (id: string) => deleteAdminPackage(id),
       onSuccess: invalidate,
     }),
+    restore: useMutation({
+      mutationFn: (id: string) => restoreAdminPackage(id),
+      onSuccess: invalidate,
+    }),
   };
 }
 
@@ -257,6 +267,10 @@ export function useDestinationAdminMutations() {
     }),
     remove: useMutation({
       mutationFn: (id: string) => deleteAdminDestination(id),
+      onSuccess: invalidate,
+    }),
+    restore: useMutation({
+      mutationFn: (id: string) => restoreAdminDestination(id),
       onSuccess: invalidate,
     }),
   };
@@ -289,6 +303,10 @@ export function useGuideAdminMutations() {
       mutationFn: (id: string) => deleteAdminGuide(id),
       onSuccess: invalidate,
     }),
+    restore: useMutation({
+      mutationFn: (id: string) => restoreAdminGuide(id),
+      onSuccess: invalidate,
+    }),
   };
 }
 
@@ -311,6 +329,10 @@ export function useEnquiryAdminMutations() {
     }),
     remove: useMutation({
       mutationFn: (id: string) => deleteAdminEnquiry(id),
+      onSuccess: invalidate,
+    }),
+    restore: useMutation({
+      mutationFn: (id: string) => restoreAdminEnquiry(id),
       onSuccess: invalidate,
     }),
   };

@@ -10,26 +10,50 @@ import { PhoneInput } from "@/components/common/phone-input";
 import { WHATSAPP_NUMBER } from "@/lib/travelData";
 import { useSubmitEnquiryMutation } from "@/hooks/useTravelQueries";
 
-const proposalSchema = z.object({
-  travelMonth: z
-    .string()
-    .trim()
-    .min(2, "Please enter your preferred travel month")
-    .max(60, "Too long"),
-  whatsapp: z
-    .string()
-    .trim()
-    .min(1, "WhatsApp number is required")
-    .refine(isValidPhoneNumber, "Please enter a valid WhatsApp number"),
-});
+const proposalSchema = z
+  .object({
+    travelMonth: z
+      .string()
+      .trim()
+      .min(2, "Please enter your preferred travel month")
+      .max(60, "Too long"),
+    whatsapp: z
+      .string()
+      .trim()
+      .optional()
+      .refine(
+        (v) => !v || isValidPhoneNumber(v),
+        "Please enter a valid WhatsApp number",
+      ),
+    email: z
+      .string()
+      .trim()
+      .optional()
+      .refine(
+        (v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),
+        "Please enter a valid email address",
+      ),
+    website: z.string().optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (!data.whatsapp && !data.email) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["whatsapp"],
+        message: "Please provide a WhatsApp number or an email address.",
+      });
+    }
+  });
 
 type ProposalFormValues = z.infer<typeof proposalSchema>;
 
 export function PackageProposalForm({
   packageTitle,
+  packageSlug,
   duration,
 }: {
   packageTitle: string;
+  packageSlug?: string;
   duration: string;
 }) {
   const [submitted, setSubmitted] = useState(false);
@@ -46,6 +70,8 @@ export function PackageProposalForm({
     defaultValues: {
       travelMonth: "",
       whatsapp: "",
+      email: "",
+      website: "",
     },
   });
 
@@ -53,8 +79,11 @@ export function PackageProposalForm({
     try {
       await enquiryMutation.mutateAsync({
         fullName: "Package Proposal Request",
-        whatsapp: values.whatsapp,
+        whatsapp: values.whatsapp || "",
+        email: values.email || "",
+        website: values.website || "",
         travelDates: values.travelMonth,
+        packageSlug,
         packageTitle,
         notes: `Duration: ${duration}`,
         type: "package_proposal",
@@ -116,7 +145,10 @@ export function PackageProposalForm({
 
       <div className="flex flex-col gap-1">
         <span className="text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
-          WhatsApp Number <span className="text-red-500">*</span>
+          WhatsApp Number{" "}
+          <span className="text-light-on-surface-variant/70 dark:text-dark-on-surface-variant/70 font-normal">
+            (or email)
+          </span>
         </span>
         <Controller
           control={control}
@@ -144,6 +176,39 @@ export function PackageProposalForm({
           </span>
         )}
       </div>
+
+      <label className="flex flex-col gap-1">
+        <span className="text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          Email Address{" "}
+          <span className="text-light-on-surface-variant/70 dark:text-dark-on-surface-variant/70 font-normal">
+            (or WhatsApp)
+          </span>
+        </span>
+        <input
+          type="email"
+          placeholder="you@example.com"
+          {...register("email")}
+          className={`rounded-lg border bg-light-surface-container-low dark:bg-dark-surface-container px-3.5 py-2.5 text-[13px] ${
+            errors.email
+              ? "border-red-500"
+              : "border-light-outline-variant/80 dark:border-dark-outline-variant/80"
+          }`}
+        />
+        {errors.email && (
+          <span className="text-[12px] text-red-500">
+            {errors.email.message}
+          </span>
+        )}
+      </label>
+
+      <input
+        type="text"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        className="hidden"
+        {...register("website")}
+      />
 
       {enquiryMutation.isError && (
         <p className="text-[12px] text-red-500">

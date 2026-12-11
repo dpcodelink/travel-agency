@@ -73,3 +73,25 @@ export function formatPrice(amount: number, currency = "USD"): string {
     return `$${amount.toLocaleString()}`;
   }
 }
+
+// Approximate units of USD per 1 unit of currency, used only for cross-currency
+// comparisons like budget filtering. Not for display or billing.
+const USD_RATES: Record<string, number> = {
+  USD: 1,
+  EUR: 1.08,
+  GBP: 1.27,
+  INR: 0.012,
+  AED: 0.27,
+  SGD: 0.74,
+  AUD: 0.66,
+  CAD: 0.73,
+  JPY: 0.0067,
+  CHF: 1.12,
+};
+
+export function toUsdApprox(amount: number, currency = "USD"): number {
+  const code = (currency || "USD").toUpperCase();
+  const rate = USD_RATES[code];
+  if (!rate) return amount;
+  return amount * rate;
+}

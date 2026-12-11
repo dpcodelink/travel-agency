@@ -45,8 +45,11 @@ export function HomePageClient() {
   const { data: featuredPackages = [], isLoading: packagesLoading } =
     useFeaturedPackagesQuery();
   const { data: allPackages = [] } = usePackagesQuery();
-  const { data: popularDestinations = [], isLoading: destinationsLoading } =
-    useFeaturedDestinationsQuery();
+  const {
+    data: popularDestinations = [],
+    isLoading: destinationsLoading,
+    isError: destinationsError,
+  } = useFeaturedDestinationsQuery();
 
   const leadPackage = featuredPackages[0];
   const sidePackages = featuredPackages.slice(1, 3);
@@ -250,7 +253,7 @@ export function HomePageClient() {
               <div className="lg:col-span-5 grid grid-rows-2 gap-6">
                 {sidePackages.map((pkg) => (
                   <Link
-                    key={pkg.slug}
+                    key={pkg._id || pkg.slug}
                     href={`/packages/${pkg.slug}`}
                     style={{ borderRadius: "var(--travel-card-radius, 1rem)" }}
                     className="group border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm grid grid-cols-12 overflow-hidden"
@@ -334,6 +337,10 @@ export function HomePageClient() {
             <div className="rounded-2xl border border-light-outline-variant/60 dark:border-dark-outline-variant/60 bg-light-surface-container-low/50 dark:bg-dark-surface-container-low/50 p-10 text-center text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
               Loading destinations...
             </div>
+          ) : destinationsError ? (
+            <div className="rounded-2xl border border-light-outline-variant/60 dark:border-dark-outline-variant/60 bg-light-surface-container-low/50 dark:bg-dark-surface-container-low/50 p-10 text-center text-[13px] text-red-500">
+              Could not load destinations right now.
+            </div>
           ) : popularDestinations.length === 0 ? (
             <div
               style={{ borderRadius: "var(--travel-card-radius, 1rem)" }}
@@ -372,8 +379,8 @@ export function HomePageClient() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {popularDestinations.map((dest) => (
                 <Link
-                  key={dest.slug}
-                  href="/destinations"
+                  key={dest._id || dest.slug}
+                  href={`/destinations/${dest.slug}`}
                   style={{ borderRadius: "var(--travel-card-radius, 1rem)" }}
                   className="group border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm overflow-hidden"
                 >
@@ -426,7 +433,7 @@ export function HomePageClient() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {defaultSiteData.whyItems.map((item, idx) => (
                 <div
-                  key={item.title}
+                  key={`${item.title}-${idx}`}
                   style={{ borderRadius: "var(--travel-card-radius, 0.75rem)" }}
                   className="border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container p-6 flex flex-col gap-1.5 shadow-sm"
                 >
@@ -529,7 +536,7 @@ export function HomePageClient() {
                   : null;
                 return (
                   <article
-                    key={pkg.slug}
+                    key={pkg._id || pkg.slug}
                     style={{ borderRadius: "var(--travel-card-radius, 1rem)" }}
                     className="border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm overflow-hidden grid grid-cols-1 sm:grid-cols-12"
                   >

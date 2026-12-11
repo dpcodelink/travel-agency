@@ -14,7 +14,6 @@ import TinyMceEditor from "@/components/common/TinyMceEditor";
 import { Breadcrumb } from "@/components/common/breadcrumb";
 import {
   Toolbar,
-  ToolbarActions,
   ToolbarHeading,
   ToolbarTitle,
 } from "@/components/common/toolbar";
@@ -22,9 +21,6 @@ import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -99,7 +95,10 @@ export function GuideFormClient({
     try {
       setIsUploading(true);
       const imageUrl = await uploadPendingImage(pendingImageFile, values.image);
-      const payload = { ...values, image: imageUrl };
+      const payload = {
+        ...values,
+        image: imageUrl,
+      };
       if (isEditing && initialGuide?._id) {
         await update.mutateAsync({ id: initialGuide._id, payload });
         toast.success("Guide updated.");
@@ -131,53 +130,119 @@ export function GuideFormClient({
               </ToolbarTitle>
               <Breadcrumb />
             </ToolbarHeading>
-            <ToolbarActions>
-              <Button type="button" variant="outline" asChild>
-                <Link href="/admin/guides">Cancel</Link>
-              </Button>
-              <Button
-                type="submit"
-                disabled={isUploading || create.isPending || update.isPending}
-              >
-                {isEditing ? "Save Changes" : "Publish Guide"}
-              </Button>
-            </ToolbarActions>
           </Toolbar>
 
-          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
-            <Card className="xl:col-span-2">
-              <CardHeader>
-                <CardTitle className="text-base">Article Content</CardTitle>
-                <CardDescription>
-                  Write the guide title, short excerpt, and full travel dispatch.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <FormField
-                  control={form.control}
-                  name="title"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>
-                        Title <span className="text-destructive">*</span>
-                      </FormLabel>
-                      <FormControl>
-                        <Input placeholder="e.g. Slow Travel Along the Amalfi Coast" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+          <Card>
+            <CardContent className="p-6 space-y-6">
+              <div className="space-y-4">
+                <div>
+                  <h3 className="text-sm font-semibold text-foreground">Article Content</h3>
+                  <p className="text-xs text-muted-foreground">
+                    Write the guide title, short excerpt, and full travel dispatch.
+                  </p>
+                </div>
+                <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-6 items-start">
+                  <FormField
+                    control={form.control}
+                    name="image"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormControl>
+                          <ImageUpload
+                            value={field.value}
+                            onChange={field.onChange}
+                            file={pendingImageFile}
+                            onFileSelect={setPendingImageFile}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <div className="space-y-3.5">
+                    <FormField
+                      control={form.control}
+                      name="title"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel isRequired>
+                            Title
+                          </FormLabel>
+                          <FormControl>
+                            <Input placeholder="e.g. Slow Travel Along the Amalfi Coast" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                      <FormField
+                        control={form.control}
+                        name="category"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Category</FormLabel>
+                            <FormControl>
+                              <Input placeholder="e.g. Coastal" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="author"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Author</FormLabel>
+                            <FormControl>
+                              <Input placeholder="Editorial Team" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                      <FormField
+                        control={form.control}
+                        name="readTime"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Read Time</FormLabel>
+                            <FormControl>
+                              <Input placeholder="e.g. 5 min read" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="date"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Published Date</FormLabel>
+                            <FormControl>
+                              <Input placeholder="e.g. May 2027" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                  </div>
+                </div>
                 <FormField
                   control={form.control}
                   name="excerpt"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>
-                        Excerpt <span className="text-destructive">*</span>
+                      <FormLabel isRequired>
+                        Excerpt
                       </FormLabel>
                       <FormControl>
-                        <Textarea rows={3} {...field} />
+                        <Textarea rows={2} {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -201,122 +266,46 @@ export function GuideFormClient({
                     </FormItem>
                   )}
                 />
-              </CardContent>
-            </Card>
+              </div>
 
-            <div className="flex flex-col gap-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base">Cover Image</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <FormField
-                    control={form.control}
-                    name="image"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormControl>
-                          <ImageUpload
-                            value={field.value}
-                            onChange={field.onChange}
-                            file={pendingImageFile}
-                            onFileSelect={setPendingImageFile}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </CardContent>
-              </Card>
+              <div className="border-t border-border/60 pt-5">
+                <FormField
+                  control={form.control}
+                  name="featured"
+                  render={({ field }) => (
+                    <FormItem className="flex items-center justify-between rounded-lg border border-border p-3 max-w-md">
+                      <div className="space-y-0.5">
+                        <FormLabel className="text-sm font-medium">
+                          Featured Lead Guide
+                        </FormLabel>
+                        <p className="text-xs text-muted-foreground">
+                          Highlight on Travel Guides page
+                        </p>
+                      </div>
+                      <FormControl>
+                        <Switch
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+              </div>
 
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base">Metadata &amp; Visibility</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="grid grid-cols-2 gap-3">
-                    <FormField
-                      control={form.control}
-                      name="category"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Category</FormLabel>
-                          <FormControl>
-                            <Input placeholder="e.g. Coastal" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="readTime"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Read Time</FormLabel>
-                          <FormControl>
-                            <Input placeholder="e.g. 5 min read" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    <FormField
-                      control={form.control}
-                      name="date"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Published Date</FormLabel>
-                          <FormControl>
-                            <Input placeholder="e.g. May 2027" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="author"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Author</FormLabel>
-                          <FormControl>
-                            <Input placeholder="Editorial Team" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                  <FormField
-                    control={form.control}
-                    name="featured"
-                    render={({ field }) => (
-                      <FormItem className="flex items-center justify-between rounded-lg border border-border p-3">
-                        <div className="space-y-0.5">
-                          <FormLabel className="text-sm font-medium">
-                            Featured Lead Guide
-                          </FormLabel>
-                          <p className="text-xs text-muted-foreground">
-                            Highlight on Travel Guides page
-                          </p>
-                        </div>
-                        <FormControl>
-                          <Switch
-                            checked={field.value}
-                            onCheckedChange={field.onChange}
-                          />
-                        </FormControl>
-                      </FormItem>
-                    )}
-                  />
-                </CardContent>
-              </Card>
-            </div>
-          </div>
+              <div className="flex justify-end gap-3 border-t border-border/60 pt-4">
+                <Button type="button" variant="outline" asChild>
+                  <Link href="/admin/guides">Cancel</Link>
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={isUploading || create.isPending || update.isPending}
+                >
+                  {isEditing ? "Save Changes" : "Publish Guide"}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
         </form>
       </Form>
     </div>

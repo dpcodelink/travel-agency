@@ -10,13 +10,16 @@ import { toast } from "sonner";
 import apiClient from "@/lib/apiClient";
 import { TEMPLATE_CONFIG } from "@/config/template.config";
 import { SUPPORTED_CURRENCIES } from "@/lib/currency";
-import { usePackageAdminMutations } from "@/hooks/useTravelQueries";
+import {
+  useAdminDestinationsQuery,
+  usePackageAdminMutations,
+} from "@/hooks/useTravelQueries";
 import type { AdminPackageItem } from "@/lib/travelApi";
 import { ImageUpload, uploadPendingImage } from "@/components/common/ImageUpload";
 import { Breadcrumb } from "@/components/common/breadcrumb";
 import { Toolbar, ToolbarHeading, ToolbarTitle } from "@/components/common/toolbar";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
@@ -45,6 +48,7 @@ const itineraryDaySchema = z.object({
 
 const packageSchema = z.object({
   title: z.string().trim().min(1, "Package title is required"),
+  destinationId: z.string().trim(),
   country: z.string().trim().min(1, "Country is required"),
   region: z.string().trim().min(1, "Region is required"),
   duration: z.string().trim().min(1, "Duration is required"),
@@ -121,6 +125,7 @@ function toInitialValues(
   if (!pkg) {
     return {
       title: "",
+      destinationId: "",
       region: "Europe",
       country: "",
       duration: "",
@@ -148,6 +153,7 @@ function toInitialValues(
   }
   return {
     title: pkg.title,
+    destinationId: pkg.destinationId || "",
     region: pkg.region,
     country: pkg.country,
     duration: pkg.duration,
@@ -189,6 +195,8 @@ export function PackageFormClient({
   const router = useRouter();
   const isEditing = Boolean(initialPackage?._id);
   const { create, update } = usePackageAdminMutations();
+  const { data: destinationsData } = useAdminDestinationsQuery({ limit: 100 });
+  const destinations = destinationsData?.data || [];
   const [defaultCurrency, setDefaultCurrency] = useState("USD");
   const [pendingCoverFile, setPendingCoverFile] = useState<File | null>(null);
   const [pendingChapterFiles, setPendingChapterFiles] = useState<
@@ -268,6 +276,7 @@ export function PackageFormClient({
 
       const payload = {
         title: values.title,
+        destinationId: values.destinationId || null,
         country: values.country,
         region: values.region,
         duration: values.duration,
@@ -327,236 +336,428 @@ export function PackageFormClient({
           onSubmit={form.handleSubmit(onSubmit)}
           className="flex flex-col gap-4"
         >
-          <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
-            <div className="xl:col-span-8 flex flex-col gap-4">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base">Basic Information</CardTitle>
-                </CardHeader>
-                <CardContent className="flex flex-col gap-4">
-                  <FormField
-                    control={form.control}
-                    name="title"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>
-                          Package Title <span className="text-destructive">*</span>
-                        </FormLabel>
-                        <FormControl>
-                          <Input placeholder="e.g. Amalfi Coast & Capri Odyssey" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <FormField
-                      control={form.control}
-                      name="country"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>
-                            Country <span className="text-destructive">*</span>
-                          </FormLabel>
-                          <FormControl>
-                            <Input placeholder="e.g. Italy" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="region"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>
-                            Region <span className="text-destructive">*</span>
-                          </FormLabel>
-                          <Select value={field.value} onValueChange={field.onChange}>
-                            <FormControl>
-                              <SelectTrigger className="w-full">
-                                <SelectValue />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              <SelectItem value="Europe">Europe</SelectItem>
-                              <SelectItem value="Asia">Asia</SelectItem>
-                              <SelectItem value="Americas">Americas</SelectItem>
-                              <SelectItem value="Africa">Africa</SelectItem>
-                              <SelectItem value="Oceania">Oceania</SelectItem>
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <FormField
-                      control={form.control}
-                      name="duration"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>
-                            Duration <span className="text-destructive">*</span>
-                          </FormLabel>
-                          <FormControl>
-                            <Input placeholder="e.g. 6 Days / 5 Nights" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="days"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>
-                            Days <span className="text-destructive">*</span>
-                          </FormLabel>
-                          <FormControl>
-                            <Input type="number" min={1} {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                  <FormField
-                    control={form.control}
-                    name="summary"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>
-                          Summary <span className="text-destructive">*</span>
-                        </FormLabel>
-                        <FormControl>
-                          <Textarea rows={2} {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base">
-                    Route Chapters / Day Itinerary
-                  </CardTitle>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    Automatically synced with Days ({itineraryFields.length}{" "}
-                    {itineraryFields.length === 1 ? "day" : "days"})
+          <Card>
+            <CardContent className="p-6 space-y-6">
+              <div className="space-y-4">
+                <div>
+                  <h3 className="text-sm font-semibold text-foreground">Overview</h3>
+                  <p className="text-xs text-muted-foreground">
+                    Package title, linked destination, route summary, and cover image.
                   </p>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  {itineraryFields.length === 0 ? (
-                    <p className="text-sm text-muted-foreground py-2">
-                      Enter the number of Days above to configure daily itinerary chapters.
-                    </p>
-                  ) : (
-                    itineraryFields.map((chapter, index) => (
-                      <div
-                        key={chapter.id}
-                        className="space-y-3 rounded-lg border border-border bg-muted/20 p-4"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-mono uppercase text-muted-foreground">
-                            Chapter {index + 1}
-                          </span>
-                        </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                          <FormField
-                            control={form.control}
-                            name={`itinerary.${index}.day`}
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel className="text-xs">
-                                  Day <span className="text-destructive">*</span>
-                                </FormLabel>
-                                <FormControl>
-                                  <Input placeholder="Day 01" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
+                </div>
+                <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-6 items-start">
+                  <FormField
+                    control={form.control}
+                    name="image"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormControl>
+                          <ImageUpload
+                            value={field.value}
+                            onChange={field.onChange}
+                            file={pendingCoverFile}
+                            onFileSelect={setPendingCoverFile}
                           />
-                          <FormField
-                            control={form.control}
-                            name={`itinerary.${index}.title`}
-                            render={({ field }) => (
-                              <FormItem className="sm:col-span-2">
-                                <FormLabel className="text-xs">
-                                  Title <span className="text-destructive">*</span>
-                                </FormLabel>
-                                <FormControl>
-                                  <Input placeholder="Arrival in Positano" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                        </div>
-                        <FormField
-                          control={form.control}
-                          name={`itinerary.${index}.description`}
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel className="text-xs">
-                                Description <span className="text-destructive">*</span>
-                              </FormLabel>
-                              <FormControl>
-                                <Textarea
-                                  rows={2}
-                                  placeholder="Private coastal transfer and check-in..."
-                                  {...field}
-                                />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                        <FormField
-                          control={form.control}
-                          name={`itinerary.${index}.image`}
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel className="text-xs">
-                                Chapter Photo (Optional)
-                              </FormLabel>
-                              <FormControl>
-                                <ImageUpload
-                                  value={field.value}
-                                  onChange={field.onChange}
-                                  file={pendingChapterFiles[index] ?? null}
-                                  onFileSelect={(file) =>
-                                    setPendingChapterFiles((prev) => ({
-                                      ...prev,
-                                      [index]: file,
-                                    }))
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <div className="space-y-3.5">
+                    <FormField
+                      control={form.control}
+                      name="title"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel isRequired>
+                            Package Title
+                          </FormLabel>
+                          <FormControl>
+                            <Input placeholder="e.g. Amalfi Coast & Capri Odyssey" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                      <FormField
+                        control={form.control}
+                        name="destinationId"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Linked Destination</FormLabel>
+                            <Select
+                              value={field.value || "none"}
+                              onValueChange={(val) => {
+                                field.onChange(val === "none" ? "" : val);
+                                const dest = destinations.find(
+                                  (d) => d._id === val,
+                                );
+                                if (dest) {
+                                  if (dest.region) {
+                                    form.setValue("region", dest.region);
                                   }
-                                />
+                                  if (dest.country) {
+                                    form.setValue("country", dest.country);
+                                  }
+                                }
+                              }}
+                            >
+                              <FormControl>
+                                <SelectTrigger className="w-full">
+                                  <SelectValue placeholder="None" />
+                                </SelectTrigger>
                               </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                      </div>
-                    ))
-                  )}
-                </CardContent>
-              </Card>
+                              <SelectContent>
+                                <SelectItem value="none">None</SelectItem>
+                                {destinations.map((d) => (
+                                  <SelectItem key={d._id} value={d._id}>
+                                    {d.name}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="country"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel isRequired>
+                              Country
+                            </FormLabel>
+                            <FormControl>
+                              <Input placeholder="e.g. Italy" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                      <FormField
+                        control={form.control}
+                        name="region"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel isRequired>
+                              Region
+                            </FormLabel>
+                            <Select value={field.value} onValueChange={field.onChange}>
+                              <FormControl>
+                                <SelectTrigger className="w-full">
+                                  <SelectValue />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                <SelectItem value="Europe">Europe</SelectItem>
+                                <SelectItem value="Asia">Asia</SelectItem>
+                                <SelectItem value="Americas">Americas</SelectItem>
+                                <SelectItem value="Africa">Africa</SelectItem>
+                                <SelectItem value="Oceania">Oceania</SelectItem>
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="duration"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel isRequired>
+                              Duration
+                            </FormLabel>
+                            <FormControl>
+                              <Input placeholder="e.g. 6 Days / 5 Nights" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                      <FormField
+                        control={form.control}
+                        name="days"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel isRequired>
+                              Days
+                            </FormLabel>
+                            <FormControl>
+                              <Input type="number" min={1} {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="summary"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel isRequired>
+                              Summary
+                            </FormLabel>
+                            <FormControl>
+                              <Input placeholder="Short trip overview" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
 
-              <Card>
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-base">
-                    Highlights, Inclusions &amp; Exclusions
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="border-t border-border/60 pt-5 space-y-4">
+                <div>
+                  <h3 className="text-sm font-semibold text-foreground">Pricing &amp; Merchandising</h3>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="currency"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel isRequired>
+                          Currency
+                        </FormLabel>
+                        <Select value={field.value} onValueChange={field.onChange}>
+                          <FormControl>
+                            <SelectTrigger className="w-full">
+                              <SelectValue />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {SUPPORTED_CURRENCIES.map((c) => (
+                              <SelectItem key={c.code} value={c.code}>
+                                {c.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="price"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel isRequired>
+                          Price
+                        </FormLabel>
+                        <FormControl>
+                          <Input type="number" min={0} {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="priceUnit"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Price Per</FormLabel>
+                        <Select value={field.value} onValueChange={field.onChange}>
+                          <FormControl>
+                            <SelectTrigger className="w-full">
+                              <SelectValue />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="per person">Per Person</SelectItem>
+                            <SelectItem value="per couple">Per Couple</SelectItem>
+                            <SelectItem value="per group">Per Group</SelectItem>
+                            <SelectItem value="total package">Total Package</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="originalPrice"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Original Price</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="number"
+                            min={0}
+                            placeholder="For seasonal deals"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="badge"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Card Badge</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g. Early Bird, Featured" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="featured"
+                    render={({ field }) => (
+                      <FormItem className="flex items-center justify-between rounded-lg border border-border p-3">
+                        <div className="space-y-0.5">
+                          <FormLabel className="text-sm font-medium">
+                            Feature on Home Page
+                          </FormLabel>
+                          <p className="text-xs text-muted-foreground">
+                            Prioritize in Featured Journeys
+                          </p>
+                        </div>
+                        <FormControl>
+                          <Switch
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                          />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              </div>
+
+              <div className="border-t border-border/60 pt-5 space-y-4">
+                <div>
+                  <h3 className="text-sm font-semibold text-foreground">Trip Details</h3>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="category"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Category</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g. Coastal, Alpine" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="pace"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel isRequired>Pace</FormLabel>
+                        <Select value={field.value} onValueChange={field.onChange}>
+                          <FormControl>
+                            <SelectTrigger className="w-full">
+                              <SelectValue />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="Relaxed">Relaxed</SelectItem>
+                            <SelectItem value="Balanced">Balanced</SelectItem>
+                            <SelectItem value="Active">Active</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="hotelTier"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Accommodation</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g. 5★ Heritage Hotels" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="season"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Best Season</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g. May – October" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="groupSize"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Group Size</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g. 2–8 Guests" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="rating"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Rating</FormLabel>
+                        <FormControl>
+                          <Input placeholder="4.9" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="reviewsCount"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Reviews</FormLabel>
+                        <FormControl>
+                          <Input type="number" min={0} placeholder="0" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              </div>
+
+              <div className="border-t border-border/60 pt-5 space-y-4">
+                <div>
+                  <h3 className="text-sm font-semibold text-foreground">Highlights, Inclusions &amp; Exclusions</h3>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <FormField
                     control={form.control}
                     name="highlightsText"
@@ -608,288 +809,123 @@ export function PackageFormClient({
                       </FormItem>
                     )}
                   />
-                </CardContent>
-              </Card>
-            </div>
+                </div>
+              </div>
 
-            <div className="xl:col-span-4 flex flex-col gap-4">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base">Cover Image</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <FormField
-                    control={form.control}
-                    name="image"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormControl>
-                          <ImageUpload
-                            value={field.value}
-                            onChange={field.onChange}
-                            file={pendingCoverFile}
-                            onFileSelect={setPendingCoverFile}
+              <div className="border-t border-border/60 pt-5 space-y-4">
+                <div>
+                  <h3 className="text-sm font-semibold text-foreground">Route Chapters / Day Itinerary</h3>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    Automatically synced with Days ({itineraryFields.length}{" "}
+                    {itineraryFields.length === 1 ? "day" : "days"})
+                  </p>
+                </div>
+                {itineraryFields.length === 0 ? (
+                  <p className="text-sm text-muted-foreground py-2">
+                    Enter the number of Days above to configure daily itinerary chapters.
+                  </p>
+                ) : (
+                  <div className="space-y-3">
+                    {itineraryFields.map((chapter, index) => (
+                      <div
+                        key={chapter.id}
+                        className="space-y-3 rounded-lg border border-border/60 p-4"
+                      >
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                          <FormField
+                            control={form.control}
+                            name={`itinerary.${index}.day`}
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel className="text-xs" isRequired>
+                                  Day
+                                </FormLabel>
+                                <FormControl>
+                                  <Input placeholder="Day 01" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
                           />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base">Pricing &amp; Merchandising</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="grid grid-cols-2 gap-3">
-                    <FormField
-                      control={form.control}
-                      name="currency"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>
-                            Currency <span className="text-destructive">*</span>
-                          </FormLabel>
-                          <Select value={field.value} onValueChange={field.onChange}>
-                            <FormControl>
-                              <SelectTrigger className="w-full">
-                                <SelectValue />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              {SUPPORTED_CURRENCIES.map((c) => (
-                                <SelectItem key={c.code} value={c.code}>
-                                  {c.label}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="price"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>
-                            Price <span className="text-destructive">*</span>
-                          </FormLabel>
-                          <FormControl>
-                            <Input type="number" min={0} {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                  <FormField
-                    control={form.control}
-                    name="priceUnit"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Price Per</FormLabel>
-                        <Select value={field.value} onValueChange={field.onChange}>
-                          <FormControl>
-                            <SelectTrigger className="w-full">
-                              <SelectValue />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="per person">Per Person</SelectItem>
-                            <SelectItem value="per couple">Per Couple</SelectItem>
-                            <SelectItem value="per group">Per Group</SelectItem>
-                            <SelectItem value="total package">Total Package</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="originalPrice"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Original Price (Optional)</FormLabel>
-                        <FormControl>
-                          <Input
-                            type="number"
-                            min={0}
-                            placeholder="For seasonal deals"
-                            {...field}
+                          <FormField
+                            control={form.control}
+                            name={`itinerary.${index}.title`}
+                            render={({ field }) => (
+                              <FormItem className="sm:col-span-2">
+                                <FormLabel className="text-xs" isRequired>
+                                  Title
+                                </FormLabel>
+                                <FormControl>
+                                  <Input placeholder="Arrival in Positano" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
                           />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="badge"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Card Badge</FormLabel>
-                        <FormControl>
-                          <Input placeholder="e.g. Early Bird, Featured" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="featured"
-                    render={({ field }) => (
-                      <FormItem className="flex items-center justify-between rounded-lg border border-border p-3">
-                        <div className="space-y-0.5">
-                          <FormLabel className="text-sm font-medium">
-                            Feature on Home Page
-                          </FormLabel>
-                          <p className="text-xs text-muted-foreground">
-                            Prioritize in Featured Journeys
-                          </p>
                         </div>
-                        <FormControl>
-                          <Switch
-                            checked={field.value}
-                            onCheckedChange={field.onChange}
-                          />
-                        </FormControl>
-                      </FormItem>
-                    )}
-                  />
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-base">Trip Specifications</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <FormField
-                    control={form.control}
-                    name="category"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Category</FormLabel>
-                        <FormControl>
-                          <Input placeholder="e.g. Coastal, Alpine, Cultural" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="pace"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>
-                          Pace <span className="text-destructive">*</span>
-                        </FormLabel>
-                        <Select value={field.value} onValueChange={field.onChange}>
-                          <FormControl>
-                            <SelectTrigger className="w-full">
-                              <SelectValue />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="Relaxed">Relaxed</SelectItem>
-                            <SelectItem value="Balanced">Balanced</SelectItem>
-                            <SelectItem value="Active">Active</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="hotelTier"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Accommodation Tier</FormLabel>
-                        <FormControl>
-                          <Input placeholder="e.g. 5★ Heritage Hotels" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="season"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Best Season</FormLabel>
-                        <FormControl>
-                          <Input placeholder="e.g. May – October" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="groupSize"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Group Size</FormLabel>
-                        <FormControl>
-                          <Input placeholder="e.g. 2–8 Guests" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <div className="grid grid-cols-2 gap-3">
-                    <FormField
-                      control={form.control}
-                      name="rating"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Rating</FormLabel>
-                          <FormControl>
-                            <Input placeholder="4.9" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="reviewsCount"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Reviews</FormLabel>
-                          <FormControl>
-                            <Input type="number" min={0} placeholder="0" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
+                        <FormField
+                          control={form.control}
+                          name={`itinerary.${index}.description`}
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-xs" isRequired>
+                                Description
+                              </FormLabel>
+                              <FormControl>
+                                <Textarea
+                                  rows={2}
+                                  placeholder="Private coastal transfer and check-in..."
+                                  {...field}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name={`itinerary.${index}.image`}
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-xs">
+                                Chapter Photo (Optional)
+                              </FormLabel>
+                              <FormControl>
+                                <ImageUpload
+                                  value={field.value}
+                                  onChange={field.onChange}
+                                  file={pendingChapterFiles[index] ?? null}
+                                  onFileSelect={(file) =>
+                                    setPendingChapterFiles((prev) => ({
+                                      ...prev,
+                                      [index]: file,
+                                    }))
+                                  }
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                    ))}
                   </div>
-                </CardContent>
-              </Card>
-            </div>
-          </div>
+                )}
+              </div>
 
-          <div className="flex items-center justify-end gap-3 border-t border-border pt-4">
-            <Button type="button" variant="outline" asChild>
-              <Link href="/admin/packages">Cancel</Link>
-            </Button>
-            <Button
-              type="submit"
-              disabled={isUploading || create.isPending || update.isPending}
-            >
-              {isEditing ? "Save Changes" : "Create Package"}
-            </Button>
-          </div>
+              <div className="flex justify-end gap-3 border-t border-border/60 pt-4">
+                <Button type="button" variant="outline" asChild>
+                  <Link href="/admin/packages">Cancel</Link>
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={isUploading || create.isPending || update.isPending}
+                >
+                  {isEditing ? "Save Changes" : "Create Package"}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
         </form>
       </Form>
     </div>

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { Plus, SquarePen, Trash2 } from "lucide-react";
+import { Plus, SquarePen, Trash2, RotateCcw, Archive } from "lucide-react";
 import {
   useAdminDestinationsQuery,
   useDestinationAdminMutations,
@@ -30,18 +30,21 @@ export function DestinationsClient({
     initialLimit,
   );
   const [search, setSearch] = useState("");
-  const isInitialQuery = page === initialPage && limit === initialLimit && !search;
+  const [showDeleted, setShowDeleted] = useState(false);
+  const isInitialQuery =
+    page === initialPage && limit === initialLimit && !search && !showDeleted;
 
   const { data, isLoading, isFetching } = useAdminDestinationsQuery({
     page,
     limit,
     search,
+    deleted: showDeleted || undefined,
     initialData: initialDestinations,
     isInitialQuery,
   });
   const destinations = data?.data || [];
   const totalItems = data?.pagination?.totalItems ?? destinations.length;
-  const { remove } = useDestinationAdminMutations();
+  const { remove, restore } = useDestinationAdminMutations();
 
   const columns: Column<AdminDestinationItem>[] = [
     {
@@ -70,7 +73,28 @@ export function DestinationsClient({
     {
       key: "actions",
       header: "Actions",
-      render: (d) => (
+      render: (d) =>
+        showDeleted ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={async () => {
+              try {
+                await restore.mutateAsync(d._id);
+                toast.success("Destination restored.");
+              } catch (err) {
+                toast.error(
+                  err instanceof Error ? err.message : "Restore failed.",
+                );
+              }
+            }}
+            className="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/50 dark:text-emerald-400 rounded-lg"
+          >
+            <RotateCcw className="w-4 h-4" />
+            <span className="sr-only">Restore</span>
+          </Button>
+        ) : (
         <div className="flex items-center gap-2">
           <Button
             variant="ghost"
@@ -103,7 +127,7 @@ export function DestinationsClient({
             <span className="sr-only">Delete</span>
           </Button>
         </div>
-      ),
+        ),
     },
   ];
 
@@ -133,12 +157,26 @@ export function DestinationsClient({
         isFetching={isFetching}
         searchPlaceholder="Search destinations..."
         headerActions={
-          <Button size="sm" className="h-9" asChild>
-            <Link href="/admin/destinations/new">
-              <Plus className="w-4 h-4 mr-1.5" />
-              Add Destination
-            </Link>
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              variant={showDeleted ? "secondary" : "outline"}
+              className="h-9"
+              onClick={() => {
+                setShowDeleted((v) => !v);
+                handlePageChange(1);
+              }}
+            >
+              <Archive className="w-4 h-4 mr-1.5" />
+              {showDeleted ? "View Active" : "View Deleted"}
+            </Button>
+            <Button size="sm" className="h-9" asChild>
+              <Link href="/admin/destinations/new">
+                <Plus className="w-4 h-4 mr-1.5" />
+                Add Destination
+              </Link>
+            </Button>
+          </div>
         }
       />
     </div>

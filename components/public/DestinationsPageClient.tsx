@@ -9,7 +9,8 @@ import { useEditMode } from "@/components/editor/EditModeContext";
 
 export function DestinationsPageClient() {
   const { isEditMode } = useEditMode();
-  const { data: destinations = [], isLoading } = useDestinationsQuery();
+  const { data: destinations = [], isLoading, isError } =
+    useDestinationsQuery();
 
   return (
     <main className="flex-1 w-full max-w-[1440px] mx-auto px-6 lg:px-10 py-12 flex flex-col gap-8">
@@ -30,6 +31,10 @@ export function DestinationsPageClient() {
       {isLoading ? (
         <div className="py-16 text-center text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
           Loading destinations...
+        </div>
+      ) : isError ? (
+        <div className="py-16 text-center text-[13px] text-red-500">
+          Could not load destinations right now. Please try again later.
         </div>
       ) : destinations.length === 0 ? (
         <div
@@ -68,8 +73,8 @@ export function DestinationsPageClient() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {destinations.map((dest, idx) => (
             <Link
-              key={dest.slug}
-              href="/packages"
+              key={dest._id || dest.slug}
+              href={`/destinations/${dest.slug}`}
               style={{ borderRadius: "var(--travel-card-radius, 1rem)" }}
               className="group border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm overflow-hidden flex flex-col"
             >

@@ -105,6 +105,7 @@ async function PackageDetailContent({
 
           <PackageProposalForm
             packageTitle={pkg.title}
+            packageSlug={pkg.slug}
             duration={pkg.duration}
           />
         </div>
@@ -137,9 +138,9 @@ async function PackageDetailContent({
               JOURNEY HIGHLIGHTS
             </span>
             <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {pkg.highlights.map((highlight) => (
+              {pkg.highlights.map((highlight, idx) => (
                 <li
-                  key={highlight}
+                  key={`${highlight}-${idx}`}
                   className="text-[13px] leading-[20px] text-light-on-surface dark:text-dark-on-surface"
                 >
                   • {highlight}
@@ -161,11 +162,11 @@ async function PackageDetailContent({
               </span>
             </div>
 
-            {pkg.itinerary.map((item) => {
+            {pkg.itinerary.map((item, idx) => {
               if (item.image) {
                 return (
                   <article
-                    key={`${item.day}-${item.title}`}
+                    key={`${item.day}-${item.title}-${idx}`}
                     className="rounded-2xl border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm overflow-hidden grid grid-cols-1 sm:grid-cols-12"
                   >
                     <div className="relative sm:col-span-5 min-h-[200px]">
@@ -193,7 +194,7 @@ async function PackageDetailContent({
               }
               return (
                 <article
-                  key={`${item.day}-${item.title}`}
+                  key={`${item.day}-${item.title}-${idx}`}
                   className="rounded-2xl border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm p-6 flex flex-col gap-2"
                 >
                   <span className="font-mono text-[12px] text-light-secondary dark:text-dark-secondary uppercase">
@@ -220,9 +221,9 @@ async function PackageDetailContent({
                 INCLUDED IN PACKAGE
               </span>
               {pkg.inclusions && pkg.inclusions.length > 0 ? (
-                pkg.inclusions.map((inc) => (
+                pkg.inclusions.map((inc, idx) => (
                   <span
-                    key={inc}
+                    key={`${inc}-${idx}`}
                     className="text-[13px] text-light-on-surface dark:text-dark-on-surface"
                   >
                     • {inc}
@@ -239,9 +240,9 @@ async function PackageDetailContent({
                 EXCLUDED
               </span>
               {pkg.exclusions && pkg.exclusions.length > 0 ? (
-                pkg.exclusions.map((exc) => (
+                pkg.exclusions.map((exc, idx) => (
                   <span
-                    key={exc}
+                    key={`${exc}-${idx}`}
                     className="text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant"
                   >
                     • {exc}

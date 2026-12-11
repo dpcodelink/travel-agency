@@ -5,13 +5,21 @@ import Image from "next/image";
 import { useState } from "react";
 import { ArrowRight, Compass } from "lucide-react";
 import { CustomSelect } from "@/components/CustomSelect";
-import { usePackagesQuery } from "@/hooks/useTravelQueries";
-import { formatPrice } from "@/lib/currency";
+import {
+  useDestinationsQuery,
+  usePackagesQuery,
+} from "@/hooks/useTravelQueries";
+import { formatPrice, toUsdApprox } from "@/lib/currency";
 import { useEditMode } from "@/components/editor/EditModeContext";
 
 export function PackagesExplorer() {
   const { isEditMode } = useEditMode();
-  const { data: packages = [], isLoading } = usePackagesQuery();
+  const {
+    data: packages = [],
+    isLoading,
+    isError,
+  } = usePackagesQuery();
+  const { data: destinations = [] } = useDestinationsQuery();
   const [regionFilter, setRegionFilter] = useState("All Regions");
   const [durationFilter, setDurationFilter] = useState("Any Duration");
   const [budgetFilter, setBudgetFilter] = useState("All Tiers");
@@ -25,17 +33,20 @@ export function PackagesExplorer() {
   const regionOptions = [
     "All Regions",
     ...Array.from(
-      new Set(packages.flatMap((pkg) => [pkg.region, pkg.country]).filter(Boolean)),
+      new Set([
+        ...destinations.map((d) => d.name),
+        ...packages.map((pkg) => pkg.region).filter(Boolean),
+      ]),
     ),
   ];
 
   const filtered = packages.filter((pkg) => {
-    if (
-      applied.region !== "All Regions" &&
-      pkg.region !== applied.region &&
-      pkg.country !== applied.region
-    ) {
-      return false;
+    if (applied.region !== "All Regions") {
+      const matchesDestination =
+        pkg.destination?.name === applied.region ||
+        pkg.destination?.slug === applied.region;
+      const matchesRegion = pkg.region === applied.region;
+      if (!matchesDestination && !matchesRegion) return false;
     }
 
     if (applied.duration === "5 – 7 Days" && (pkg.days < 5 || pkg.days > 7))
@@ -44,13 +55,14 @@ export function PackagesExplorer() {
       return false;
     if (applied.duration === "14+ Days" && pkg.days < 14) return false;
 
-    if (applied.budget === "Under $2,500" && pkg.price >= 2500) return false;
+    const usdPrice = toUsdApprox(pkg.price, pkg.currency);
+    if (applied.budget === "Under $2,500" && usdPrice >= 2500) return false;
     if (
       applied.budget === "$2,500 – $4,000" &&
-      (pkg.price < 2500 || pkg.price > 4000)
+      (usdPrice < 2500 || usdPrice > 4000)
     )
       return false;
-    if (applied.budget === "$4,000+" && pkg.price <= 4000) return false;
+    if (applied.budget === "$4,000+" && usdPrice <= 4000) return false;
 
     return true;
   });
@@ -124,6 +136,10 @@ export function PackagesExplorer() {
           <div className="py-16 text-center text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
             Loading curated packages...
           </div>
+        ) : isError ? (
+          <div className="py-16 text-center text-[13px] text-red-500">
+            Could not load packages right now. Please try again later.
+          </div>
         ) : filtered.length === 0 ? (
           <div
             style={{ borderRadius: "var(--travel-card-radius, 1rem)" }}
@@ -183,7 +199,7 @@ export function PackagesExplorer() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {filtered.map((pkg, idx) => (
             <article
-              key={pkg.slug}
+              key={pkg._id || pkg.slug}
               className="rounded-2xl border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm overflow-hidden flex flex-col"
             >
               <div className="relative h-44 w-full">

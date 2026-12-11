@@ -19,13 +19,17 @@ const inquirySchema = z.object({
   whatsapp: z
     .string()
     .trim()
-    .min(1, "WhatsApp number is required")
-    .refine(isValidPhoneNumber, "Please enter a valid WhatsApp number"),
+    .optional()
+    .refine(
+      (v) => !v || isValidPhoneNumber(v),
+      "Please enter a valid WhatsApp number",
+    ),
   email: z
     .string()
     .trim()
     .min(1, "Email address is required")
     .email("Please enter a valid email address"),
+  website: z.string().optional(),
   destinationMonth: z
     .string()
     .trim()
@@ -56,6 +60,7 @@ export function HomeInquiryForm() {
       fullName: "",
       whatsapp: "",
       email: "",
+      website: "",
       destinationMonth: "",
       notes: "",
     },
@@ -65,8 +70,9 @@ export function HomeInquiryForm() {
     try {
       await enquiryMutation.mutateAsync({
         fullName: values.fullName,
-        whatsapp: values.whatsapp,
+        whatsapp: values.whatsapp || "",
         email: values.email,
+        website: values.website || "",
         destinationMonth: values.destinationMonth,
         notes: values.notes || "",
         type: "concierge",
@@ -129,7 +135,10 @@ export function HomeInquiryForm() {
 
       <div className="flex flex-col gap-1.5">
         <span className="text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
-          WhatsApp Number <span className="text-red-500">*</span>
+          WhatsApp Number{" "}
+          <span className="text-light-on-surface-variant/70 dark:text-dark-on-surface-variant/70 font-normal">
+            (optional)
+          </span>
         </span>
         <Controller
           control={control}
@@ -216,6 +225,15 @@ export function HomeInquiryForm() {
           </span>
         )}
       </label>
+
+      <input
+        type="text"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        className="hidden"
+        {...register("website")}
+      />
 
       {enquiryMutation.isError && (
         <p className="sm:col-span-2 text-[12px] text-red-500">

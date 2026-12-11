@@ -37,6 +37,8 @@ export interface TravelPackage {
   _id?: string;
   slug: string;
   title: string;
+  destinationId?: string | null;
+  destination?: { name: string; slug: string } | null;
   region: string;
   country: string;
   duration: string;

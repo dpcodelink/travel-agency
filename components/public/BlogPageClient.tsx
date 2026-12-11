@@ -128,7 +128,7 @@ export function BlogPageClient() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {gridGuides.map((guide) => (
                 <article
-                  key={guide.slug}
+                  key={guide._id || guide.slug}
                   style={{ borderRadius: "var(--travel-card-radius, 1rem)" }}
                   className="border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm overflow-hidden"
                 >
