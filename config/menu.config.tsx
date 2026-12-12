@@ -6,6 +6,10 @@ import {
   Monitor,
   BookOpen,
   Settings,
+  MessageSquare,
+  HelpCircle,
+  Users2,
+  Star,
 } from "lucide-react";
 import { type MenuConfig } from "./types";
 
@@ -47,6 +51,16 @@ export const MENU_SIDEBAR: MenuConfig = [
     children: [
       { title: "All Guides", path: "/admin/guides" },
       { title: "Add Guide", path: "/admin/guides/new" },
+    ],
+  },
+  {
+    title: "Content",
+    icon: Star,
+    children: [
+      { title: "Reviews", path: "/admin/reviews" },
+      { title: "FAQ", path: "/admin/faq" },
+      { title: "Team", path: "/admin/team" },
+      { title: "Features", path: "/admin/features" },
     ],
   },
   {

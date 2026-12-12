@@ -568,3 +568,315 @@ export async function submitTravelEnquiry(
     throw new Error("Unable to reach the server. Please check your connection.");
   }
 }
+
+// ==========================================
+// Reviews / Testimonials
+// ==========================================
+
+export interface ReviewItem {
+  _id: string;
+  name: string;
+  rating: string;
+  tag: string;
+  quote: string;
+  location: string;
+  image: string;
+  featured: boolean;
+  createdAt: string;
+}
+
+export function fetchReviews(
+  siteId?: string,
+  options?: { featured?: boolean; limit?: number },
+): Promise<ReviewItem[]> {
+  const params: Record<string, string | number | boolean> = {};
+  if (options?.featured !== undefined) params.featured = options.featured;
+  if (options?.limit !== undefined) params.limit = options.limit;
+  return fetchCollection("/reviews", siteId, params);
+}
+
+export function fetchAdminReviews(
+  params?: AdminListParams,
+): Promise<PaginatedResponse<ReviewItem>> {
+  return fetchAdminPaginated<ReviewItem>("/admin/reviews", params);
+}
+
+export async function fetchAdminReviewById(id: string): Promise<ReviewItem | null> {
+  try {
+    const res = await apiClient.get<{ data?: ReviewItem }>(
+      `/admin/reviews/${encodeURIComponent(id)}`,
+    );
+    return res.data?.data || null;
+  } catch {
+    return null;
+  }
+}
+
+export async function createAdminReview(payload: Partial<ReviewItem>) {
+  try {
+    const res = await apiClient.post("/admin/reviews", payload);
+    return res.data;
+  } catch (err) {
+    throw extractApiError(err, "Failed to create review.");
+  }
+}
+
+export async function updateAdminReview(id: string, payload: Partial<ReviewItem>) {
+  try {
+    const res = await apiClient.put(`/admin/reviews/${encodeURIComponent(id)}`, payload);
+    return res.data;
+  } catch (err) {
+    throw extractApiError(err, "Failed to update review.");
+  }
+}
+
+export async function deleteAdminReview(id: string) {
+  try {
+    const res = await apiClient.delete(`/admin/reviews/${encodeURIComponent(id)}`);
+    return res.data;
+  } catch (err) {
+    throw extractApiError(err, "Failed to delete review.");
+  }
+}
+
+export async function restoreAdminReview(id: string) {
+  try {
+    const res = await apiClient.post(`/admin/reviews/${encodeURIComponent(id)}/restore`);
+    return res.data;
+  } catch (err) {
+    throw extractApiError(err, "Failed to restore review.");
+  }
+}
+
+// ==========================================
+// FAQ
+// ==========================================
+
+export interface FaqItem {
+  _id: string;
+  question: string;
+  answer: string;
+  category: string;
+  order: number;
+  featured: boolean;
+  createdAt: string;
+}
+
+export function fetchFaqs(
+  siteId?: string,
+  options?: { featured?: boolean; limit?: number },
+): Promise<FaqItem[]> {
+  const params: Record<string, string | number | boolean> = {};
+  if (options?.featured !== undefined) params.featured = options.featured;
+  if (options?.limit !== undefined) params.limit = options.limit;
+  return fetchCollection("/faqs", siteId, params);
+}
+
+export function fetchAdminFaqs(
+  params?: AdminListParams,
+): Promise<PaginatedResponse<FaqItem>> {
+  return fetchAdminPaginated<FaqItem>("/admin/faqs", params);
+}
+
+export async function fetchAdminFaqById(id: string): Promise<FaqItem | null> {
+  try {
+    const res = await apiClient.get<{ data?: FaqItem }>(
+      `/admin/faqs/${encodeURIComponent(id)}`,
+    );
+    return res.data?.data || null;
+  } catch {
+    return null;
+  }
+}
+
+export async function createAdminFaq(payload: Partial<FaqItem>) {
+  try {
+    const res = await apiClient.post("/admin/faqs", payload);
+    return res.data;
+  } catch (err) {
+    throw extractApiError(err, "Failed to create FAQ.");
+  }
+}
+
+export async function updateAdminFaq(id: string, payload: Partial<FaqItem>) {
+  try {
+    const res = await apiClient.put(`/admin/faqs/${encodeURIComponent(id)}`, payload);
+    return res.data;
+  } catch (err) {
+    throw extractApiError(err, "Failed to update FAQ.");
+  }
+}
+
+export async function deleteAdminFaq(id: string) {
+  try {
+    const res = await apiClient.delete(`/admin/faqs/${encodeURIComponent(id)}`);
+    return res.data;
+  } catch (err) {
+    throw extractApiError(err, "Failed to delete FAQ.");
+  }
+}
+
+export async function restoreAdminFaq(id: string) {
+  try {
+    const res = await apiClient.post(`/admin/faqs/${encodeURIComponent(id)}/restore`);
+    return res.data;
+  } catch (err) {
+    throw extractApiError(err, "Failed to restore FAQ.");
+  }
+}
+
+// ==========================================
+// Team
+// ==========================================
+
+export interface TeamItem {
+  _id: string;
+  name: string;
+  role: string;
+  image: string;
+  bio: string;
+  linkedin: string;
+  featured: boolean;
+  order: number;
+  createdAt: string;
+}
+
+export function fetchTeam(
+  siteId?: string,
+  options?: { featured?: boolean; limit?: number },
+): Promise<TeamItem[]> {
+  const params: Record<string, string | number | boolean> = {};
+  if (options?.featured !== undefined) params.featured = options.featured;
+  if (options?.limit !== undefined) params.limit = options.limit;
+  return fetchCollection("/team", siteId, params);
+}
+
+export function fetchAdminTeam(
+  params?: AdminListParams,
+): Promise<PaginatedResponse<TeamItem>> {
+  return fetchAdminPaginated<TeamItem>("/admin/team", params);
+}
+
+export async function fetchAdminTeamMemberById(id: string): Promise<TeamItem | null> {
+  try {
+    const res = await apiClient.get<{ data?: TeamItem }>(
+      `/admin/team/${encodeURIComponent(id)}`,
+    );
+    return res.data?.data || null;
+  } catch {
+    return null;
+  }
+}
+
+export async function createAdminTeamMember(payload: Partial<TeamItem>) {
+  try {
+    const res = await apiClient.post("/admin/team", payload);
+    return res.data;
+  } catch (err) {
+    throw extractApiError(err, "Failed to create team member.");
+  }
+}
+
+export async function updateAdminTeamMember(id: string, payload: Partial<TeamItem>) {
+  try {
+    const res = await apiClient.put(`/admin/team/${encodeURIComponent(id)}`, payload);
+    return res.data;
+  } catch (err) {
+    throw extractApiError(err, "Failed to update team member.");
+  }
+}
+
+export async function deleteAdminTeamMember(id: string) {
+  try {
+    const res = await apiClient.delete(`/admin/team/${encodeURIComponent(id)}`);
+    return res.data;
+  } catch (err) {
+    throw extractApiError(err, "Failed to delete team member.");
+  }
+}
+
+export async function restoreAdminTeamMember(id: string) {
+  try {
+    const res = await apiClient.post(`/admin/team/${encodeURIComponent(id)}/restore`);
+    return res.data;
+  } catch (err) {
+    throw extractApiError(err, "Failed to restore team member.");
+  }
+}
+
+// ==========================================
+// Features (Why Choose Us)
+// ==========================================
+
+export interface FeatureItem {
+  _id: string;
+  number: string;
+  title: string;
+  description: string;
+  accent: boolean;
+  icon: string;
+  order: number;
+  createdAt: string;
+}
+
+export function fetchFeatures(
+  siteId?: string,
+  options?: { limit?: number },
+): Promise<FeatureItem[]> {
+  const params: Record<string, string | number | boolean> = {};
+  if (options?.limit !== undefined) params.limit = options.limit;
+  return fetchCollection("/features", siteId, params);
+}
+
+export function fetchAdminFeatures(
+  params?: AdminListParams,
+): Promise<PaginatedResponse<FeatureItem>> {
+  return fetchAdminPaginated<FeatureItem>("/admin/features", params);
+}
+
+export async function fetchAdminFeatureById(id: string): Promise<FeatureItem | null> {
+  try {
+    const res = await apiClient.get<{ data?: FeatureItem }>(
+      `/admin/features/${encodeURIComponent(id)}`,
+    );
+    return res.data?.data || null;
+  } catch {
+    return null;
+  }
+}
+
+export async function createAdminFeature(payload: Partial<FeatureItem>) {
+  try {
+    const res = await apiClient.post("/admin/features", payload);
+    return res.data;
+  } catch (err) {
+    throw extractApiError(err, "Failed to create feature.");
+  }
+}
+
+export async function updateAdminFeature(id: string, payload: Partial<FeatureItem>) {
+  try {
+    const res = await apiClient.put(`/admin/features/${encodeURIComponent(id)}`, payload);
+    return res.data;
+  } catch (err) {
+    throw extractApiError(err, "Failed to update feature.");
+  }
+}
+
+export async function deleteAdminFeature(id: string) {
+  try {
+    const res = await apiClient.delete(`/admin/features/${encodeURIComponent(id)}`);
+    return res.data;
+  } catch (err) {
+    throw extractApiError(err, "Failed to delete feature.");
+  }
+}
+
+export async function restoreAdminFeature(id: string) {
+  try {
+    const res = await apiClient.post(`/admin/features/${encodeURIComponent(id)}/restore`);
+    return res.data;
+  } catch (err) {
+    throw extractApiError(err, "Failed to restore feature.");
+  }
+}

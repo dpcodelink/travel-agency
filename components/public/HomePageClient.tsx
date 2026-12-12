@@ -12,6 +12,7 @@ import {
   Compass,
   MapPin,
   Calendar,
+  HelpCircle,
 } from "lucide-react";
 import { HeroSearchBar } from "@/components/HeroSearchBar";
 import { StyleChipsBar } from "@/components/StyleChipsBar";
@@ -24,6 +25,9 @@ import {
   useFeaturedDestinationsQuery,
   useFeaturedPackagesQuery,
   usePackagesQuery,
+  useReviewsQuery,
+  useFaqsQuery,
+  useFeaturesQuery,
 } from "@/hooks/useTravelQueries";
 import { defaultSiteData } from "@/lib/defaultSiteData";
 import { formatPrice } from "@/lib/currency";
@@ -50,6 +54,9 @@ export function HomePageClient() {
     isLoading: destinationsLoading,
     isError: destinationsError,
   } = useFeaturedDestinationsQuery();
+  const { data: reviews = [] } = useReviewsQuery();
+  const { data: faqs = [] } = useFaqsQuery();
+  const { data: features = [] } = useFeaturesQuery();
 
   const leadPackage = featuredPackages[0];
   const sidePackages = featuredPackages.slice(1, 3);
@@ -435,35 +442,55 @@ export function HomePageClient() {
                 className="text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant"
               />
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {defaultSiteData.whyItems.map((item, idx) => (
-                <div
-                  key={`${item.title}-${idx}`}
-                  style={{ borderRadius: "var(--travel-card-radius, 0.75rem)" }}
-                  className="border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container p-6 flex flex-col gap-1.5 shadow-sm"
-                >
-                  <EditableText
-                    propId={`whyItems.${idx}.num`}
-                    fallback={item.num}
-                    className={`font-display text-[22px] font-semibold tabular-nums ${item.accent
-                      ? "text-whatsapp"
-                      : "text-light-primary dark:text-dark-primary"
-                      }`}
-                  />
-                  <EditableText
-                    propId={`whyItems.${idx}.title`}
-                    fallback={item.title}
-                    className="text-[15px] font-semibold text-light-on-surface dark:text-dark-on-surface"
-                  />
-                  <EditableText
-                    as="p"
-                    propId={`whyItems.${idx}.desc`}
-                    fallback={item.desc}
-                    className="text-[13px] leading-[20px] text-light-on-surface-variant dark:text-dark-on-surface-variant"
-                  />
+            {features.length === 0 ? (
+              <div
+                style={{ borderRadius: "var(--travel-card-radius, 1rem)" }}
+                className="border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm p-8 sm:p-10 text-center flex flex-col items-center gap-4"
+              >
+                <span className="w-12 h-12 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container text-light-secondary dark:text-dark-secondary flex items-center justify-center">
+                  <Star className="w-5 h-5" aria-hidden="true" />
+                </span>
+                <div className="flex flex-col gap-1 max-w-md">
+                  <h3 className="font-display text-[20px] font-semibold text-light-on-surface dark:text-dark-on-surface">
+                    Coming Soon
+                  </h3>
+                  <p className="text-[13px] leading-[20px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    Our team is preparing the key reasons why travelers choose us.
+                  </p>
+                  {isEditMode && (
+                    <span className="font-mono text-[11px] text-amber-600 dark:text-amber-400 mt-1">
+                      Editor note: Add features in the Features module to populate this section.
+                    </span>
+                  )}
                 </div>
-              ))}
-            </div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {features.map((feature) => (
+                  <div
+                    key={feature._id}
+                    style={{ borderRadius: "var(--travel-card-radius, 0.75rem)" }}
+                    className="border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container p-6 flex flex-col gap-1.5 shadow-sm"
+                  >
+                    <span
+                      className={`font-display text-[22px] font-semibold tabular-nums ${
+                        feature.accent
+                          ? "text-whatsapp"
+                          : "text-light-primary dark:text-dark-primary"
+                      }`}
+                    >
+                      {feature.number}
+                    </span>
+                    <span className="text-[15px] font-semibold text-light-on-surface dark:text-dark-on-surface">
+                      {feature.title}
+                    </span>
+                    <p className="text-[13px] leading-[20px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                      {feature.description}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </section>
       </EditableSectionWrapper>
@@ -615,39 +642,58 @@ export function HomePageClient() {
               className="font-display text-[26px] sm:text-[30px] font-bold text-light-on-surface dark:text-dark-on-surface"
             />
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {defaultSiteData.stories.map((story, idx) => (
-              <blockquote
-                key={story.author}
-                style={{ borderRadius: "var(--travel-card-radius, 1rem)" }}
-                className="border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm p-6 flex flex-col justify-between gap-4"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1 font-mono text-[12px] text-light-primary dark:text-dark-primary">
-                    <span>{story.rating}</span>
-                    <Star className="w-3 h-3 fill-current" aria-hidden="true" />
+          {reviews.length === 0 ? (
+            <div
+              style={{ borderRadius: "var(--travel-card-radius, 1rem)" }}
+              className="border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm p-8 sm:p-10 text-center flex flex-col items-center gap-4"
+            >
+              <span className="w-12 h-12 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container text-light-secondary dark:text-dark-secondary flex items-center justify-center">
+                <Star className="w-5 h-5" aria-hidden="true" />
+              </span>
+              <div className="flex flex-col gap-1 max-w-md">
+                <h3 className="font-display text-[20px] font-semibold text-light-on-surface dark:text-dark-on-surface">
+                  No Reviews Yet
+                </h3>
+                <p className="text-[13px] leading-[20px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Be the first to share your travel experience with us.
+                </p>
+                {isEditMode && (
+                  <span className="font-mono text-[11px] text-amber-600 dark:text-amber-400 mt-1">
+                    Editor note: Add reviews in the Reviews module to populate this section.
                   </span>
-                  <EditableText
-                    propId={`stories.${idx}.tag`}
-                    fallback={story.tag}
-                    className="rounded-full bg-light-surface-container-low dark:bg-dark-surface-container px-2.5 py-0.5 font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant"
-                  />
-                </div>
-                <EditableText
-                  as="p"
-                  propId={`stories.${idx}.quote`}
-                  fallback={story.quote}
-                  className="text-[13px] leading-[20px] text-light-on-surface dark:text-dark-on-surface"
-                />
-                <footer className="font-mono text-[12px] text-light-secondary dark:text-dark-secondary">
-                  <EditableText
-                    propId={`stories.${idx}.author`}
-                    fallback={story.author}
-                  />
-                </footer>
-              </blockquote>
-            ))}
-          </div>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {reviews.map((review) => (
+                <blockquote
+                  key={review._id}
+                  style={{ borderRadius: "var(--travel-card-radius, 1rem)" }}
+                  className="border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm p-6 flex flex-col justify-between gap-4"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1 font-mono text-[12px] text-light-primary dark:text-dark-primary">
+                      <span>{review.rating}</span>
+                      <Star className="w-3 h-3 fill-current" aria-hidden="true" />
+                    </span>
+                    {review.tag && (
+                      <span className="rounded-full bg-light-surface-container-low dark:bg-dark-surface-container px-2.5 py-0.5 font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                        {review.tag}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[13px] leading-[20px] text-light-on-surface dark:text-dark-on-surface">
+                    {review.quote}
+                  </p>
+                  <footer className="font-mono text-[12px] text-light-secondary dark:text-dark-secondary">
+                    {review.name}
+                    {review.location && ` · ${review.location}`}
+                  </footer>
+                </blockquote>
+              ))}
+            </div>
+          )}
         </section>
       </EditableSectionWrapper>
 
@@ -674,30 +720,51 @@ export function HomePageClient() {
               <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
             </a>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
-            {defaultSiteData.faq.map((faq, idx) => (
-              <details
-                key={faq.q}
-                open
-                style={{ borderRadius: "var(--travel-card-radius, 1rem)" }}
-                className="group border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm p-6 flex flex-col"
-              >
-                <summary className="list-none flex items-center justify-between gap-4 text-[15px] font-semibold text-light-on-surface dark:text-dark-on-surface cursor-pointer">
-                  <EditableText propId={`faq.${idx}.q`} fallback={faq.q} />
-                  <ChevronDown
-                    className="w-4 h-4 text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0 transition-transform group-open:rotate-180"
-                    aria-hidden="true"
-                  />
-                </summary>
-                <EditableText
-                  as="p"
-                  propId={`faq.${idx}.a`}
-                  fallback={faq.a}
-                  className="pt-3 text-[13px] leading-[20px] text-light-on-surface-variant dark:text-dark-on-surface-variant"
-                />
-              </details>
-            ))}
-          </div>
+          {faqs.length === 0 ? (
+            <div
+              style={{ borderRadius: "var(--travel-card-radius, 1rem)" }}
+              className="border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm p-8 sm:p-10 text-center flex flex-col items-center gap-4"
+            >
+              <span className="w-12 h-12 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container text-light-secondary dark:text-dark-secondary flex items-center justify-center">
+                <HelpCircle className="w-5 h-5" aria-hidden="true" />
+              </span>
+              <div className="flex flex-col gap-1 max-w-md">
+                <h3 className="font-display text-[20px] font-semibold text-light-on-surface dark:text-dark-on-surface">
+                  No FAQs Available
+                </h3>
+                <p className="text-[13px] leading-[20px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  Check back soon for frequently asked questions about our services.
+                </p>
+                {isEditMode && (
+                  <span className="font-mono text-[11px] text-amber-600 dark:text-amber-400 mt-1">
+                    Editor note: Add FAQs in the FAQ module to populate this section.
+                  </span>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+              {faqs.map((faq) => (
+                <details
+                  key={faq._id}
+                  open
+                  style={{ borderRadius: "var(--travel-card-radius, 1rem)" }}
+                  className="group border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm p-6 flex flex-col"
+                >
+                  <summary className="list-none flex items-center justify-between gap-4 text-[15px] font-semibold text-light-on-surface dark:text-dark-on-surface cursor-pointer">
+                    {faq.question}
+                    <ChevronDown
+                      className="w-4 h-4 text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0 transition-transform group-open:rotate-180"
+                      aria-hidden="true"
+                    />
+                  </summary>
+                  <p className="pt-3 text-[13px] leading-[20px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    {faq.answer}
+                  </p>
+                </details>
+              ))}
+            </div>
+          )}
         </section>
       </EditableSectionWrapper>
 

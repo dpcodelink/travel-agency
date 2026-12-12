@@ -8,41 +8,69 @@ import {
 } from "@tanstack/react-query";
 import {
   createAdminDestination,
+  createAdminFeature,
+  createAdminFaq,
   createAdminGuide,
   createAdminPackage,
+  createAdminReview,
+  createAdminTeamMember,
   deleteAdminDestination,
   deleteAdminEnquiry,
+  deleteAdminFeature,
+  deleteAdminFaq,
   deleteAdminGuide,
   deleteAdminPackage,
+  deleteAdminReview,
+  deleteAdminTeamMember,
   fetchAdminDashboard,
   fetchAdminDestinations,
   fetchAdminEnquiries,
+  fetchAdminFaqs,
+  fetchAdminFeatures,
   fetchAdminGuides,
   fetchAdminPackages,
+  fetchAdminReviews,
+  fetchAdminTeam,
   fetchDestinations,
+  fetchFaqs,
+  fetchFeatures,
   fetchGuides,
   fetchPackages,
+  fetchReviews,
   fetchSmtpCredentials,
+  fetchTeam,
   restoreAdminDestination,
   restoreAdminEnquiry,
+  restoreAdminFeature,
+  restoreAdminFaq,
   restoreAdminGuide,
   restoreAdminPackage,
+  restoreAdminReview,
+  restoreAdminTeamMember,
   saveSmtpCredentials,
   submitTravelEnquiry,
   testSmtpCredentials,
   updateAdminDestination,
   updateAdminEnquiry,
+  updateAdminFeature,
+  updateAdminFaq,
   updateAdminGuide,
   updateAdminPackage,
   updateAdminPackageStatus,
+  updateAdminReview,
+  updateAdminTeamMember,
   type AdminDestinationItem,
   type AdminEnquiryItem,
   type AdminGuideItem,
   type AdminListParams,
   type AdminPackageItem,
   type CreateTravelEnquiryPayload,
+  type FaqItem,
+  type FeatureItem,
   type PaginatedResponse,
+  type ReviewItem,
   type SmtpCredentialsPayload,
+  type TeamItem,
 } from "@/lib/travelApi";
 import type { Destination, TravelGuide, TravelPackage } from "@/types";
 
@@ -52,6 +80,10 @@ export const travelQueryKeys = {
   destinations: ["travel", "destinations"] as const,
   featuredDestinations: ["travel", "destinations", "featured"] as const,
   guides: ["travel", "guides"] as const,
+  reviews: ["travel", "reviews"] as const,
+  faqs: ["travel", "faqs"] as const,
+  team: ["travel", "team"] as const,
+  features: ["travel", "features"] as const,
   adminDashboard: ["travel", "admin", "dashboard"] as const,
   adminPackages: (params?: AdminListParams) =>
     ["travel", "admin", "packages", params?.page ?? 1, params?.limit ?? 10, params?.search ?? "", params?.deleted ? "deleted" : "active"] as const,
@@ -71,6 +103,14 @@ export const travelQueryKeys = {
       params?.search ?? "",
       params?.deleted ? "deleted" : "active",
     ] as const,
+  adminReviews: (params?: AdminListParams) =>
+    ["travel", "admin", "reviews", params?.page ?? 1, params?.limit ?? 10, params?.search ?? "", params?.deleted ? "deleted" : "active"] as const,
+  adminFaqs: (params?: AdminListParams) =>
+    ["travel", "admin", "faqs", params?.page ?? 1, params?.limit ?? 10, params?.search ?? "", params?.deleted ? "deleted" : "active"] as const,
+  adminTeam: (params?: AdminListParams) =>
+    ["travel", "admin", "team", params?.page ?? 1, params?.limit ?? 10, params?.search ?? "", params?.deleted ? "deleted" : "active"] as const,
+  adminFeatures: (params?: AdminListParams) =>
+    ["travel", "admin", "features", params?.page ?? 1, params?.limit ?? 10, params?.search ?? "", params?.deleted ? "deleted" : "active"] as const,
   adminSmtp: ["travel", "admin", "smtp"] as const,
 };
 
@@ -352,6 +392,203 @@ export function useSmtpMutations() {
     }),
     test: useMutation({
       mutationFn: (testEmail: string) => testSmtpCredentials(testEmail),
+    }),
+  };
+}
+
+// ==========================================
+// Reviews Hooks
+// ==========================================
+
+export function useReviewsQuery(initialData?: ReviewItem[]) {
+  return useQuery({
+    queryKey: travelQueryKeys.reviews,
+    queryFn: () => fetchReviews(undefined, { featured: true, limit: 10 }),
+    ...(initialData ? { initialData } : {}),
+  });
+}
+
+export function useAdminReviewsQuery(opts?: AdminQueryOptions<ReviewItem>) {
+  const useInitial = Boolean(opts?.isInitialQuery && opts?.initialData);
+  return useQuery({
+    queryKey: travelQueryKeys.adminReviews(opts),
+    queryFn: () => fetchAdminReviews(opts),
+    initialData: useInitial ? opts?.initialData : undefined,
+    placeholderData: keepPreviousData,
+    staleTime: 60 * 1000,
+  });
+}
+
+export function useReviewAdminMutations() {
+  const qc = useQueryClient();
+  const invalidate = () => {
+    qc.invalidateQueries({ queryKey: ["travel", "admin", "reviews"] });
+  };
+  return {
+    create: useMutation({
+      mutationFn: (payload: Partial<ReviewItem>) =>
+        createAdminReview(payload),
+      onSuccess: invalidate,
+    }),
+    update: useMutation({
+      mutationFn: ({ id, payload }: { id: string; payload: Partial<ReviewItem> }) =>
+        updateAdminReview(id, payload),
+      onSuccess: invalidate,
+    }),
+    remove: useMutation({
+      mutationFn: (id: string) => deleteAdminReview(id),
+      onSuccess: invalidate,
+    }),
+    restore: useMutation({
+      mutationFn: (id: string) => restoreAdminReview(id),
+      onSuccess: invalidate,
+    }),
+  };
+}
+
+// ==========================================
+// FAQ Hooks
+// ==========================================
+
+export function useFaqsQuery(initialData?: FaqItem[]) {
+  return useQuery({
+    queryKey: travelQueryKeys.faqs,
+    queryFn: () => fetchFaqs(undefined, { limit: 10 }),
+    ...(initialData ? { initialData } : {}),
+  });
+}
+
+export function useAdminFaqsQuery(opts?: AdminQueryOptions<FaqItem>) {
+  const useInitial = Boolean(opts?.isInitialQuery && opts?.initialData);
+  return useQuery({
+    queryKey: travelQueryKeys.adminFaqs(opts),
+    queryFn: () => fetchAdminFaqs(opts),
+    initialData: useInitial ? opts?.initialData : undefined,
+    placeholderData: keepPreviousData,
+    staleTime: 60 * 1000,
+  });
+}
+
+export function useFaqAdminMutations() {
+  const qc = useQueryClient();
+  const invalidate = () => {
+    qc.invalidateQueries({ queryKey: ["travel", "admin", "faqs"] });
+  };
+  return {
+    create: useMutation({
+      mutationFn: (payload: Partial<FaqItem>) => createAdminFaq(payload),
+      onSuccess: invalidate,
+    }),
+    update: useMutation({
+      mutationFn: ({ id, payload }: { id: string; payload: Partial<FaqItem> }) =>
+        updateAdminFaq(id, payload),
+      onSuccess: invalidate,
+    }),
+    remove: useMutation({
+      mutationFn: (id: string) => deleteAdminFaq(id),
+      onSuccess: invalidate,
+    }),
+    restore: useMutation({
+      mutationFn: (id: string) => restoreAdminFaq(id),
+      onSuccess: invalidate,
+    }),
+  };
+}
+
+// ==========================================
+// Team Hooks
+// ==========================================
+
+export function useTeamQuery(initialData?: TeamItem[]) {
+  return useQuery({
+    queryKey: travelQueryKeys.team,
+    queryFn: () => fetchTeam(undefined, { featured: true, limit: 10 }),
+    ...(initialData ? { initialData } : {}),
+  });
+}
+
+export function useAdminTeamQuery(opts?: AdminQueryOptions<TeamItem>) {
+  const useInitial = Boolean(opts?.isInitialQuery && opts?.initialData);
+  return useQuery({
+    queryKey: travelQueryKeys.adminTeam(opts),
+    queryFn: () => fetchAdminTeam(opts),
+    initialData: useInitial ? opts?.initialData : undefined,
+    placeholderData: keepPreviousData,
+    staleTime: 60 * 1000,
+  });
+}
+
+export function useTeamAdminMutations() {
+  const qc = useQueryClient();
+  const invalidate = () => {
+    qc.invalidateQueries({ queryKey: ["travel", "admin", "team"] });
+  };
+  return {
+    create: useMutation({
+      mutationFn: (payload: Partial<TeamItem>) => createAdminTeamMember(payload),
+      onSuccess: invalidate,
+    }),
+    update: useMutation({
+      mutationFn: ({ id, payload }: { id: string; payload: Partial<TeamItem> }) =>
+        updateAdminTeamMember(id, payload),
+      onSuccess: invalidate,
+    }),
+    remove: useMutation({
+      mutationFn: (id: string) => deleteAdminTeamMember(id),
+      onSuccess: invalidate,
+    }),
+    restore: useMutation({
+      mutationFn: (id: string) => restoreAdminTeamMember(id),
+      onSuccess: invalidate,
+    }),
+  };
+}
+
+// ==========================================
+// Features Hooks
+// ==========================================
+
+export function useFeaturesQuery(initialData?: FeatureItem[]) {
+  return useQuery({
+    queryKey: travelQueryKeys.features,
+    queryFn: () => fetchFeatures(undefined, { limit: 10 }),
+    ...(initialData ? { initialData } : {}),
+  });
+}
+
+export function useAdminFeaturesQuery(opts?: AdminQueryOptions<FeatureItem>) {
+  const useInitial = Boolean(opts?.isInitialQuery && opts?.initialData);
+  return useQuery({
+    queryKey: travelQueryKeys.adminFeatures(opts),
+    queryFn: () => fetchAdminFeatures(opts),
+    initialData: useInitial ? opts?.initialData : undefined,
+    placeholderData: keepPreviousData,
+    staleTime: 60 * 1000,
+  });
+}
+
+export function useFeatureAdminMutations() {
+  const qc = useQueryClient();
+  const invalidate = () => {
+    qc.invalidateQueries({ queryKey: ["travel", "admin", "features"] });
+  };
+  return {
+    create: useMutation({
+      mutationFn: (payload: Partial<FeatureItem>) => createAdminFeature(payload),
+      onSuccess: invalidate,
+    }),
+    update: useMutation({
+      mutationFn: ({ id, payload }: { id: string; payload: Partial<FeatureItem> }) =>
+        updateAdminFeature(id, payload),
+      onSuccess: invalidate,
+    }),
+    remove: useMutation({
+      mutationFn: (id: string) => deleteAdminFeature(id),
+      onSuccess: invalidate,
+    }),
+    restore: useMutation({
+      mutationFn: (id: string) => restoreAdminFeature(id),
+      onSuccess: invalidate,
     }),
   };
 }

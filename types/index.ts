@@ -118,9 +118,54 @@ export interface Testimonial {
   location?: string;
 }
 
+export interface ReviewItem {
+  _id?: string;
+  name: string;
+  rating: string;
+  tag: string;
+  quote: string;
+  location: string;
+  image: string;
+  featured: boolean;
+  createdAt?: string;
+}
+
 export interface FaqItem {
   q: string;
   a: string;
+}
+
+export interface Faq {
+  _id?: string;
+  question: string;
+  answer: string;
+  category: string;
+  order: number;
+  featured: boolean;
+  createdAt?: string;
+}
+
+export interface TeamMember {
+  _id?: string;
+  name: string;
+  role: string;
+  image: string;
+  bio: string;
+  linkedin: string;
+  featured: boolean;
+  order: number;
+  createdAt?: string;
+}
+
+export interface Feature {
+  _id?: string;
+  number: string;
+  title: string;
+  description: string;
+  accent: boolean;
+  icon: string;
+  order: number;
+  createdAt?: string;
 }
 
 export type EnquiryStatus =
