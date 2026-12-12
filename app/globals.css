@@ -163,6 +163,44 @@ body {
   font-family: var(--font-body);
 }
 
+/* Guide content styling */
+.guide-content h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.25rem;
+  margin-top: 2rem;
+  margin-bottom: 1rem;
+  color: var(--color-light-on-surface);
+}
+
+.dark .guide-content h3 {
+  color: var(--color-dark-on-surface);
+}
+
+.guide-content p {
+  margin-bottom: 1rem;
+  line-height: 1.7;
+  font-size: 0.9375rem;
+  color: var(--color-light-on-surface-variant);
+}
+
+.dark .guide-content p {
+  color: var(--color-dark-on-surface-variant);
+}
+
+.guide-content strong {
+  color: var(--color-light-on-surface);
+  font-weight: 600;
+}
+
+.dark .guide-content strong {
+  color: var(--color-dark-on-surface);
+}
+
+.guide-content h3 + p {
+  margin-top: 0;
+}
+
 @layer base {
   * {
     @apply border-border;

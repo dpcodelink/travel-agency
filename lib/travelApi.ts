@@ -13,7 +13,7 @@ async function fetchCollection<T>(
 ): Promise<T[]> {
   const res = await apiClient.get<{ success?: boolean; data?: T[] }>(
     endpoint,
-    { params: { limit: 50, ...params }, ...tenantConfig(siteId) },
+    { params: { limit: 10, ...params }, ...tenantConfig(siteId) },
   );
   const json = res.data;
   if (json?.success && Array.isArray(json.data)) {
@@ -89,8 +89,30 @@ export async function fetchDestinationBySlug(
   return undefined;
 }
 
-export function fetchGuides(siteId?: string): Promise<TravelGuide[]> {
-  return fetchCollection("/guides", siteId);
+export function fetchGuides(
+  siteId?: string,
+  options?: { limit?: number },
+): Promise<TravelGuide[]> {
+  const params: Record<string, string | number | boolean> = {};
+  if (options?.limit !== undefined) params.limit = options.limit;
+  return fetchCollection("/guides", siteId, params);
+}
+
+export async function fetchGuideBySlug(
+  slug: string,
+  siteId?: string,
+): Promise<TravelGuide | undefined> {
+  try {
+    const res = await apiClient.get<{
+      success?: boolean;
+      data?: TravelGuide;
+    }>(`/guides/${encodeURIComponent(slug)}`, tenantConfig(siteId));
+    const json = res.data;
+    if (json?.success && json.data) return json.data;
+  } catch {
+    return undefined;
+  }
+  return undefined;
 }
 
 export interface TravelDashboardData {

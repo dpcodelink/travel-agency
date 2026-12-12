@@ -27,6 +27,7 @@ export const TEMPLATE_CONFIG = {
     "destinations",
     "custom-trip",
     "blog",
+    "guides",
     "about",
   ],
 } as const;

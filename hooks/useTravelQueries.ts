@@ -110,10 +110,13 @@ export function useFeaturedDestinationsQuery() {
   });
 }
 
-export function useGuidesQuery(initialData?: TravelGuide[]) {
+export function useGuidesQuery(
+  initialData?: TravelGuide[],
+  options?: { limit?: number },
+) {
   return useQuery({
-    queryKey: travelQueryKeys.guides,
-    queryFn: () => fetchGuides(),
+    queryKey: [...travelQueryKeys.guides, options?.limit ?? 10],
+    queryFn: () => fetchGuides(undefined, options),
     ...(initialData ? { initialData } : {}),
   });
 }

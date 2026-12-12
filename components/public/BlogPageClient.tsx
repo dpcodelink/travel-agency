@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, BookOpen } from "lucide-react";
@@ -9,10 +10,18 @@ import { useEditMode } from "@/components/editor/EditModeContext";
 
 export function BlogPageClient() {
   const { isEditMode } = useEditMode();
-  const { data: guides = [], isLoading } = useGuidesQuery();
+  const [showAll, setShowAll] = useState(false);
+  const { data: guides = [], isLoading, refetch } = useGuidesQuery(
+    undefined,
+    { limit: showAll ? 50 : 10 },
+  );
 
   const featuredGuide = guides.find((g) => g.featured) || guides[0];
   const gridGuides = guides.filter((g) => g.slug !== featuredGuide?.slug);
+
+  const handleViewMore = () => {
+    setShowAll(true);
+  };
 
   return (
     <main className="flex-1 w-full max-w-[1440px] mx-auto px-6 lg:px-10 py-12 flex flex-col gap-10">
@@ -101,15 +110,13 @@ export function BlogPageClient() {
                   </span>
                 ) : null}
                 {featuredGuide.content ? (
-                  <details className="pt-1 text-[13px] text-light-on-surface dark:text-dark-on-surface">
-                    <summary className="cursor-pointer font-semibold text-light-secondary dark:text-dark-secondary hover:underline">
-                      Read Full Dispatch
-                    </summary>
-                    <div
-                      className="mt-2 prose prose-sm dark:prose-invert max-w-none leading-[20px] text-light-on-surface-variant dark:text-dark-on-surface-variant"
-                      dangerouslySetInnerHTML={{ __html: featuredGuide.content }}
-                    />
-                  </details>
+                  <Link
+                    href={`/guides/${featuredGuide.slug}`}
+                    className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-light-primary dark:text-dark-primary hover:underline pt-1 w-fit"
+                  >
+                    <span>Read Full Guide</span>
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </Link>
                 ) : null}
                 <Link
                   href="/packages"
@@ -123,48 +130,55 @@ export function BlogPageClient() {
           )}
 
           {gridGuides.length > 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {gridGuides.map((guide) => (
-                <article
-                  key={guide._id || guide.slug}
-                  style={{ borderRadius: "var(--travel-card-radius, 1rem)" }}
-                  className="border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm overflow-hidden"
+            <>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {gridGuides.map((guide) => (
+                  <Link
+                    key={guide._id || guide.slug}
+                    href={`/guides/${guide.slug}`}
+                    style={{ borderRadius: "var(--travel-card-radius, 1rem)" }}
+                    className="border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm overflow-hidden flex flex-col hover:shadow-md transition-shadow"
+                  >
+                    <div className="relative h-44 w-full">
+                      <Image
+                        src={guide.image || "/images/swiss-rail.jpg"}
+                        alt={guide.title}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 33vw"
+                        className="object-cover"
+                      />
+                    </div>
+                    <div className="p-6 flex flex-col gap-2">
+                      <span className="font-mono text-[12px] text-light-secondary dark:text-dark-secondary uppercase">
+                        {guide.category} · {guide.readTime}
+                        {guide.date ? ` · ${guide.date}` : ""}
+                      </span>
+                      <h2 className="font-display text-[17px] font-semibold text-light-on-surface dark:text-dark-on-surface">
+                        {guide.title}
+                      </h2>
+                      <p className="text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                        {guide.excerpt}
+                      </p>
+                      {guide.content ? (
+                        <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-light-secondary dark:text-dark-secondary pt-1">
+                          <span>Read Guide</span>
+                          <ArrowRight className="w-3 h-3" aria-hidden="true" />
+                        </span>
+                      ) : null}
+                    </div>
+                  </Link>
+                ))}
+              </div>
+              {!showAll && gridGuides.length >= 9 && (
+                <button
+                  onClick={handleViewMore}
+                  className="mx-auto flex items-center gap-2 px-6 py-2.5 rounded-lg border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-[13px] font-semibold text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors"
                 >
-                  <div className="relative h-44 w-full">
-                    <Image
-                      src={guide.image || "/images/swiss-rail.jpg"}
-                      alt={guide.title}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                      className="object-cover"
-                    />
-                  </div>
-                  <div className="p-6 flex flex-col gap-2">
-                    <span className="font-mono text-[12px] text-light-secondary dark:text-dark-secondary uppercase">
-                      {guide.category} · {guide.readTime}
-                      {guide.date ? ` · ${guide.date}` : ""}
-                    </span>
-                    <h2 className="font-display text-[17px] font-semibold text-light-on-surface dark:text-dark-on-surface">
-                      {guide.title}
-                    </h2>
-                    <p className="text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                      {guide.excerpt}
-                    </p>
-                    {guide.content ? (
-                      <details className="pt-1 text-[13px] text-light-on-surface dark:text-dark-on-surface">
-                        <summary className="cursor-pointer text-[12px] font-semibold text-light-secondary dark:text-dark-secondary hover:underline">
-                          Read Full Dispatch
-                        </summary>
-                        <div
-                          className="mt-2 prose prose-sm dark:prose-invert max-w-none leading-[20px] text-light-on-surface-variant dark:text-dark-on-surface-variant"
-                          dangerouslySetInnerHTML={{ __html: guide.content }}
-                        />
-                      </details>
-                    ) : null}
-                  </div>
-                </article>
-              ))}
-            </div>
+                  <span>View More Guides</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </button>
+              )}
+            </>
           )}
         </>
       )}
