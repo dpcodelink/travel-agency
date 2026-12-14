@@ -13,6 +13,8 @@ import {
   useDestinationsQuery,
   useSubmitEnquiryMutation,
 } from "@/hooks/useTravelQueries";
+import { useEditMode } from "@/components/editor/EditModeContext";
+import { formatPrice } from "@/lib/currency";
 
 const customTripSchema = z.object({
   destination: z.string().min(1, "Please select a destination"),
@@ -62,6 +64,19 @@ export function CustomTripForm() {
   const [submitted, setSubmitted] = useState(false);
   const enquiryMutation = useSubmitEnquiryMutation();
   const { data: destinations = [] } = useDestinationsQuery();
+  const { siteData } = useEditMode();
+  const whatsappDigits =
+    (
+      (siteData as { whatsappNumber?: string } | undefined)?.whatsappNumber ||
+      WHATSAPP_NUMBER
+    ).replace(/\D/g, "") || WHATSAPP_NUMBER;
+  const currency =
+    (siteData as { currency?: string } | undefined)?.currency || "INR";
+  const budgetOptions = [
+    `${formatPrice(2000, currency)} – ${formatPrice(3500, currency)}`,
+    `${formatPrice(3500, currency)} – ${formatPrice(5000, currency)}`,
+    `${formatPrice(5000, currency)}+`,
+  ];
   const destinationOptions = destinations.map((d) => d.name);
 
   const {
@@ -225,7 +240,7 @@ export function CustomTripForm() {
               ariaLabel="Budget per Person"
               value={field.value}
               onChange={field.onChange}
-              options={["$2,000 – $3,500", "$3,500 – $5,000", "$5,000+"]}
+              options={budgetOptions}
             />
           )}
         />
@@ -323,7 +338,7 @@ export function CustomTripForm() {
 
       <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-3 pt-2">
         <a
-          href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+          href={`https://wa.me/${whatsappDigits}?text=${encodeURIComponent(
             "Hello! I'd like to plan a custom trip.",
           )}`}
           target="_blank"

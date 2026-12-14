@@ -13,7 +13,7 @@ import { formatPrice, toUsdApprox } from "@/lib/currency";
 import { useEditMode } from "@/components/editor/EditModeContext";
 
 export function PackagesExplorer() {
-  const { isEditMode } = useEditMode();
+  const { isEditMode, siteData } = useEditMode();
   const {
     data: packages = [],
     isLoading,
@@ -42,6 +42,12 @@ export function PackagesExplorer() {
     ),
   ];
 
+  const currency =
+    (siteData as { currency?: string } | undefined)?.currency || "INR";
+  const budgetLow = `Under ${formatPrice(2500, currency)}`;
+  const budgetMid = `${formatPrice(2500, currency)} – ${formatPrice(4000, currency)}`;
+  const budgetHigh = `${formatPrice(4000, currency)}+`;
+
   const filtered = packages.filter((pkg) => {
     if (applied.region !== "All Regions") {
       const matchesDestination =
@@ -61,13 +67,13 @@ export function PackagesExplorer() {
     if (applied.duration === "14+ Days" && pkg.days < 14) return false;
 
     const usdPrice = toUsdApprox(pkg.price, pkg.currency);
-    if (applied.budget === "Under $2,500" && usdPrice >= 2500) return false;
+    if (applied.budget === budgetLow && usdPrice >= 2500) return false;
     if (
-      applied.budget === "$2,500 – $4,000" &&
+      applied.budget === budgetMid &&
       (usdPrice < 2500 || usdPrice > 4000)
     )
       return false;
-    if (applied.budget === "$4,000+" && usdPrice <= 4000) return false;
+    if (applied.budget === budgetHigh && usdPrice <= 4000) return false;
 
     return true;
   });
@@ -114,9 +120,9 @@ export function PackagesExplorer() {
             onChange={setBudgetFilter}
             options={[
               "All Tiers",
-              "Under $2,500",
-              "$2,500 – $4,000",
-              "$4,000+",
+              budgetLow,
+              budgetMid,
+              budgetHigh,
             ]}
           />
         </div>

@@ -4,12 +4,27 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search, MessageCircle, Star } from "lucide-react";
 import { CustomSelect } from "@/components/CustomSelect";
+import { useReviewsQuery } from "@/hooks/useTravelQueries";
+import { useEditMode } from "@/components/editor/EditModeContext";
+import { formatPrice } from "@/lib/currency";
 
 const SEARCH_TABS = ["Holiday Packages", "Private Villas", "Scenic Rail"];
 
 export function HeroSearchBar() {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState("Holiday Packages");
+  const { data: reviews = [] } = useReviewsQuery();
+  const { siteData } = useEditMode();
+
+  const currency =
+    (siteData as { currency?: string } | undefined)?.currency || "INR";
+  const avgRating =
+    reviews.length > 0
+      ? (
+          reviews.reduce((sum, r) => sum + (Number(r.rating) || 0), 0) /
+          reviews.length
+        ).toFixed(1)
+      : null;
 
   return (
     <div className="w-full max-w-5xl mx-auto rounded-2xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant/80 dark:border-dark-outline-variant/80 p-4 shadow-xl flex flex-col gap-3.5">
@@ -30,9 +45,12 @@ export function HeroSearchBar() {
             </button>
           ))}
         </div>
-        <span className="hidden sm:inline-flex items-center gap-1 font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-          4.9 <Star className="w-3 h-3 fill-current" aria-hidden="true" /> · 10,000+ GUESTS
-        </span>
+        {avgRating && (
+          <span className="hidden sm:inline-flex items-center gap-1 font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+            {avgRating} <Star className="w-3 h-3 fill-amber-400 text-amber-400" aria-hidden="true" /> · {reviews.length}{" "}
+            {reviews.length === 1 ? "REVIEW" : "REVIEWS"}
+          </span>
+        )}
       </div>
 
       <form
@@ -68,11 +86,12 @@ export function HeroSearchBar() {
             Budget
           </span>
           <CustomSelect
+            key={currency}
             ariaLabel="Budget"
             options={[
-              "$2,000 – $3,500",
-              "$3,500 – $6,000",
-              "$6,000+ Private",
+              `${formatPrice(2000, currency)} – ${formatPrice(3500, currency)}`,
+              `${formatPrice(3500, currency)} – ${formatPrice(6000, currency)}`,
+              `${formatPrice(6000, currency)}+ Private`,
             ]}
           />
         </div>
