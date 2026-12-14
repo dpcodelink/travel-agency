@@ -16,6 +16,13 @@ import { ConfirmDeleteDialog } from "@/components/common/ConfirmDeleteDialog";
 import { Toolbar, ToolbarHeading, ToolbarTitle } from "@/components/common/toolbar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export function GuidesClient({
   initialGuides,
@@ -31,14 +38,19 @@ export function GuidesClient({
     initialLimit,
   );
   const [search, setSearch] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("all");
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; label: string } | null>(null);
   const isInitialQuery =
-    page === initialPage && limit === initialLimit && !search;
+    page === initialPage &&
+    limit === initialLimit &&
+    categoryFilter === "all" &&
+    !search;
 
   const { data, isLoading, isFetching } = useAdminGuidesQuery({
     page,
     limit,
     search,
+    category: categoryFilter === "all" ? undefined : categoryFilter,
     initialData: initialGuides,
     isInitialQuery,
   });
@@ -164,6 +176,28 @@ export function GuidesClient({
         isLoading={isLoading}
         isFetching={isFetching}
         searchPlaceholder="Search guides..."
+        inlineFilters={
+          <Select
+            value={categoryFilter}
+            onValueChange={(val) => {
+              setCategoryFilter(val);
+              handlePageChange(1);
+            }}
+          >
+            <SelectTrigger className="h-9 w-40 text-xs">
+              <SelectValue placeholder="All Categories" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all" className="text-xs">All Categories</SelectItem>
+              <SelectItem value="Coastal" className="text-xs">Coastal</SelectItem>
+              <SelectItem value="Alpine" className="text-xs">Alpine</SelectItem>
+              <SelectItem value="Cultural" className="text-xs">Cultural</SelectItem>
+              <SelectItem value="Packing" className="text-xs">Packing</SelectItem>
+              <SelectItem value="Visas & Entry" className="text-xs">Visas &amp; Entry</SelectItem>
+              <SelectItem value="Rail & Routes" className="text-xs">Rail &amp; Routes</SelectItem>
+            </SelectContent>
+          </Select>
+        }
         headerActions={
           <Button size="sm" className="h-9" asChild>
             <Link href="/admin/guides/new">

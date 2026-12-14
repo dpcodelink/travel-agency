@@ -46,6 +46,7 @@ export function EnquiriesClient({
     initialLimit,
   );
   const [statusFilter, setStatusFilter] = useState("all");
+  const [typeFilter, setTypeFilter] = useState("all");
   const [search, setSearch] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; label: string } | null>(null);
   const [isExporting, setIsExporting] = useState(false);
@@ -53,12 +54,14 @@ export function EnquiriesClient({
     page === initialPage &&
     limit === initialLimit &&
     statusFilter === "all" &&
+    typeFilter === "all" &&
     !search;
 
   const { data, isLoading, isFetching } = useAdminEnquiriesQuery({
     page,
     limit,
     status: statusFilter === "all" ? undefined : statusFilter,
+    type: typeFilter === "all" ? undefined : typeFilter,
     search,
     initialData: initialEnquiries,
     isInitialQuery,
@@ -280,21 +283,54 @@ export function EnquiriesClient({
           </Button>
         }
         inlineFilters={
-          <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="h-9 w-40 text-xs capitalize">
-              <SelectValue placeholder="All Statuses" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all" className="text-xs">
-                All Statuses
-              </SelectItem>
-              {STATUSES.map((s) => (
-                <SelectItem key={s} value={s} className="text-xs capitalize">
-                  {s.replace("_", " ")}
+          <div className="flex items-center gap-2">
+            <Select
+              value={statusFilter}
+              onValueChange={(val) => {
+                setStatusFilter(val);
+                handlePageChange(1);
+              }}
+            >
+              <SelectTrigger className="h-9 w-40 text-xs capitalize">
+                <SelectValue placeholder="All Statuses" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all" className="text-xs">
+                  All Statuses
                 </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+                {STATUSES.map((s) => (
+                  <SelectItem key={s} value={s} className="text-xs capitalize">
+                    {s.replace("_", " ")}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select
+              value={typeFilter}
+              onValueChange={(val) => {
+                setTypeFilter(val);
+                handlePageChange(1);
+              }}
+            >
+              <SelectTrigger className="h-9 w-40 text-xs">
+                <SelectValue placeholder="All Types" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all" className="text-xs">
+                  All Types
+                </SelectItem>
+                <SelectItem value="concierge" className="text-xs">
+                  Concierge
+                </SelectItem>
+                <SelectItem value="custom_trip" className="text-xs">
+                  Custom Trip
+                </SelectItem>
+                <SelectItem value="package_proposal" className="text-xs">
+                  Package Proposal
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         }
       />
       <ConfirmDeleteDialog

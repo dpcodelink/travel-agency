@@ -236,6 +236,9 @@ export interface AdminListParams {
   search?: string;
   status?: string;
   type?: string;
+  region?: string;
+  isAvailable?: string;
+  category?: string;
   deleted?: boolean;
 }
 
@@ -261,6 +264,15 @@ async function fetchAdminPaginated<T>(
         ? { status: params.status }
         : {}),
       ...(params?.type && params.type !== "all" ? { type: params.type } : {}),
+      ...(params?.region && params.region !== "all"
+        ? { region: params.region }
+        : {}),
+      ...(params?.isAvailable && params.isAvailable !== "all"
+        ? { isAvailable: params.isAvailable }
+        : {}),
+      ...(params?.category && params.category !== "all"
+        ? { category: params.category }
+        : {}),
       ...(params?.deleted ? { deleted: "true" } : {}),
     },
   });

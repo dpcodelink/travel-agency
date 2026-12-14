@@ -87,11 +87,39 @@ export const travelQueryKeys = {
   features: ["travel", "features"] as const,
   adminDashboard: ["travel", "admin", "dashboard"] as const,
   adminPackages: (params?: AdminListParams) =>
-    ["travel", "admin", "packages", params?.page ?? 1, params?.limit ?? 10, params?.search ?? "", params?.deleted ? "deleted" : "active"] as const,
+    [
+      "travel",
+      "admin",
+      "packages",
+      params?.page ?? 1,
+      params?.limit ?? 10,
+      params?.region || "all",
+      params?.isAvailable || "all",
+      params?.search ?? "",
+      params?.deleted ? "deleted" : "active",
+    ] as const,
   adminDestinations: (params?: AdminListParams) =>
-    ["travel", "admin", "destinations", params?.page ?? 1, params?.limit ?? 10, params?.search ?? "", params?.deleted ? "deleted" : "active"] as const,
+    [
+      "travel",
+      "admin",
+      "destinations",
+      params?.page ?? 1,
+      params?.limit ?? 10,
+      params?.region || "all",
+      params?.search ?? "",
+      params?.deleted ? "deleted" : "active",
+    ] as const,
   adminGuides: (params?: AdminListParams) =>
-    ["travel", "admin", "guides", params?.page ?? 1, params?.limit ?? 10, params?.search ?? "", params?.deleted ? "deleted" : "active"] as const,
+    [
+      "travel",
+      "admin",
+      "guides",
+      params?.page ?? 1,
+      params?.limit ?? 10,
+      params?.category || "all",
+      params?.search ?? "",
+      params?.deleted ? "deleted" : "active",
+    ] as const,
   adminEnquiries: (params?: AdminListParams) =>
     [
       "travel",

@@ -18,6 +18,13 @@ import { Toolbar, ToolbarHeading, ToolbarTitle } from "@/components/common/toolb
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export function PackagesClient({
   initialPackages,
@@ -33,14 +40,19 @@ export function PackagesClient({
     initialLimit,
   );
   const [search, setSearch] = useState("");
+  const [availabilityFilter, setAvailabilityFilter] = useState("all");
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; label: string } | null>(null);
   const isInitialQuery =
-    page === initialPage && limit === initialLimit && !search;
+    page === initialPage &&
+    limit === initialLimit &&
+    availabilityFilter === "all" &&
+    !search;
 
   const { data, isLoading, isFetching } = useAdminPackagesQuery({
     page,
     limit,
     search,
+    isAvailable: availabilityFilter === "all" ? undefined : availabilityFilter,
     initialData: initialPackages,
     isInitialQuery,
   });
@@ -214,6 +226,24 @@ export function PackagesClient({
         isLoading={isLoading}
         isFetching={isFetching}
         searchPlaceholder="Search packages..."
+        inlineFilters={
+          <Select
+            value={availabilityFilter}
+            onValueChange={(val) => {
+              setAvailabilityFilter(val);
+              handlePageChange(1);
+            }}
+          >
+            <SelectTrigger className="h-9 w-36 text-xs">
+              <SelectValue placeholder="All Status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all" className="text-xs">All Status</SelectItem>
+              <SelectItem value="true" className="text-xs">Available</SelectItem>
+              <SelectItem value="false" className="text-xs">Unavailable</SelectItem>
+            </SelectContent>
+          </Select>
+        }
         headerActions={
           <Button size="sm" className="h-9" asChild>
             <Link href="/admin/packages/new">
