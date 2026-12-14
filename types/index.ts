@@ -64,6 +64,7 @@ export interface TravelPackage {
   inclusions: string[];
   exclusions: string[];
   featured?: boolean;
+  isSeasonalDeal?: boolean;
   isAvailable?: boolean;
   createdAt?: string;
   updatedAt?: string;

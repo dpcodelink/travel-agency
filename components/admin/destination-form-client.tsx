@@ -238,12 +238,12 @@ export function DestinationFormClient({
                 </div>
               </div>
 
-              <div className="border-t border-border/60 pt-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-border/60 pt-5">
                 <FormField
                   control={form.control}
                   name="featured"
                   render={({ field }) => (
-                    <FormItem className="flex items-center justify-between rounded-lg border border-border p-3 max-w-md">
+                    <FormItem className="flex items-center justify-between gap-4 rounded-lg border border-border px-3.5 py-2.5 sm:min-w-[300px]">
                       <div className="space-y-0.5">
                         <FormLabel className="text-sm font-medium">
                           Feature on Home Page
@@ -261,18 +261,17 @@ export function DestinationFormClient({
                     </FormItem>
                   )}
                 />
-              </div>
-
-              <div className="flex justify-end gap-3 border-t border-border/60 pt-4">
-                <Button type="button" variant="outline" asChild>
-                  <Link href="/admin/destinations">Cancel</Link>
-                </Button>
-                <Button
-                  type="submit"
-                  disabled={isUploading || create.isPending || update.isPending}
-                >
-                  {isEditing ? "Save Changes" : "Create Destination"}
-                </Button>
+                <div className="flex items-center justify-end gap-3">
+                  <Button type="button" variant="outline" asChild>
+                    <Link href="/admin/destinations">Cancel</Link>
+                  </Button>
+                  <Button
+                    type="submit"
+                    disabled={isUploading || create.isPending || update.isPending}
+                  >
+                    {isEditing ? "Save Changes" : "Create Destination"}
+                  </Button>
+                </div>
               </div>
             </CardContent>
           </Card>

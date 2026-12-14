@@ -32,21 +32,19 @@ export function PackagesClient({
     initialLimit,
   );
   const [search, setSearch] = useState("");
-  const [showDeleted, setShowDeleted] = useState(false);
   const isInitialQuery =
-    page === initialPage && limit === initialLimit && !search && !showDeleted;
+    page === initialPage && limit === initialLimit && !search;
 
   const { data, isLoading, isFetching } = useAdminPackagesQuery({
     page,
     limit,
     search,
-    deleted: showDeleted || undefined,
     initialData: initialPackages,
     isInitialQuery,
   });
   const packages = data?.data || [];
   const totalItems = data?.pagination?.totalItems ?? packages.length;
-  const { toggleStatus, remove, restore } = usePackageAdminMutations();
+  const { toggleStatus, remove } = usePackageAdminMutations();
 
   const columns: Column<AdminPackageItem>[] = [
     {
@@ -112,41 +110,7 @@ export function PackagesClient({
     {
       key: "actions",
       header: "Actions",
-      render: (pkg) =>
-        showDeleted ? (
-          <div className="flex items-center gap-2">
-            <Button
-              variant="ghost"
-              size="icon"
-              asChild
-              className="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/50 dark:text-emerald-400 rounded-lg"
-            >
-              <Link href={`/admin/packages/${pkg._id}`}>
-                <Eye className="w-4 h-4" />
-                <span className="sr-only">View</span>
-              </Link>
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              onClick={async () => {
-                try {
-                  await restore.mutateAsync(pkg._id);
-                  toast.success("Package restored.");
-                } catch (err) {
-                  toast.error(
-                    err instanceof Error ? err.message : "Restore failed.",
-                  );
-                }
-              }}
-              className="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/50 dark:text-emerald-400 rounded-lg"
-            >
-              <RotateCcw className="w-4 h-4" />
-              <span className="sr-only">Restore</span>
-            </Button>
-          </div>
-        ) : (
+      render: (pkg) => (
         <div className="flex items-center gap-2">
           <Button
             variant="ghost"
@@ -190,7 +154,7 @@ export function PackagesClient({
             <span className="sr-only">Delete</span>
           </Button>
         </div>
-        ),
+      ),
     },
   ];
 
@@ -220,26 +184,12 @@ export function PackagesClient({
         isFetching={isFetching}
         searchPlaceholder="Search packages..."
         headerActions={
-          <div className="flex items-center gap-2">
-            <Button
-              size="sm"
-              variant={showDeleted ? "secondary" : "outline"}
-              className="h-9"
-              onClick={() => {
-                setShowDeleted((v) => !v);
-                handlePageChange(1);
-              }}
-            >
-              <Archive className="w-4 h-4 mr-1.5" />
-              {showDeleted ? "View Active" : "View Deleted"}
-            </Button>
-            <Button size="sm" className="h-9" asChild>
-              <Link href="/admin/packages/new">
-                <Plus className="w-4 h-4 mr-1.5" />
-                Add Package
-              </Link>
-            </Button>
-          </div>
+          <Button size="sm" className="h-9" asChild>
+            <Link href="/admin/packages/new">
+              <Plus className="w-4 h-4 mr-1.5" />
+              Add Package
+            </Link>
+          </Button>
         }
       />
 

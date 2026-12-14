@@ -77,6 +77,7 @@ import type { Destination, TravelGuide, TravelPackage } from "@/types";
 export const travelQueryKeys = {
   packages: ["travel", "packages"] as const,
   featuredPackages: ["travel", "packages", "featured"] as const,
+  seasonalDealPackages: ["travel", "packages", "seasonalDeals"] as const,
   destinations: ["travel", "destinations"] as const,
   featuredDestinations: ["travel", "destinations", "featured"] as const,
   guides: ["travel", "guides"] as const,
@@ -132,6 +133,13 @@ export function useFeaturedPackagesQuery() {
   return useQuery({
     queryKey: travelQueryKeys.featuredPackages,
     queryFn: () => fetchPackages(undefined, { featured: true, limit: 3 }),
+  });
+}
+
+export function useSeasonalDealPackagesQuery() {
+  return useQuery({
+    queryKey: travelQueryKeys.seasonalDealPackages,
+    queryFn: () => fetchPackages(undefined, { seasonalDeal: true, limit: 2 }),
   });
 }
 

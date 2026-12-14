@@ -144,7 +144,7 @@ export function FeaturesClient({
     <div className="flex flex-col gap-2">
       <Toolbar>
         <ToolbarHeading>
-          <ToolbarTitle>Features</ToolbarTitle>
+          <ToolbarTitle>Why Choose Us</ToolbarTitle>
           <Breadcrumb />
         </ToolbarHeading>
       </Toolbar>
@@ -164,11 +164,11 @@ export function FeaturesClient({
         }}
         isLoading={isLoading}
         isFetching={isFetching}
-        searchPlaceholder="Search features..."
+        searchPlaceholder="Search highlights..."
         headerActions={
           <Button size="sm" className="h-9" onClick={openCreate}>
             <Plus className="w-4 h-4 mr-1.5" />
-            Add Feature
+            Add Highlight
           </Button>
         }
       />

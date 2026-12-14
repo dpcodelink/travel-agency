@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -24,31 +25,20 @@ import { useEditMode } from "@/components/editor/EditModeContext";
 import {
   useFeaturedDestinationsQuery,
   useFeaturedPackagesQuery,
-  usePackagesQuery,
+  useSeasonalDealPackagesQuery,
   useReviewsQuery,
   useFaqsQuery,
   useFeaturesQuery,
 } from "@/hooks/useTravelQueries";
 import { defaultSiteData } from "@/lib/defaultSiteData";
 import { formatPrice } from "@/lib/currency";
-import type { TravelPackage } from "@/types";
-
-function pickDealPackages(packages: TravelPackage[]): TravelPackage[] {
-  const discounted = packages.filter(
-    (p) => typeof p.originalPrice === "number" && p.originalPrice > p.price,
-  );
-  const others = packages.filter(
-    (p) => !(typeof p.originalPrice === "number" && p.originalPrice > p.price),
-  );
-  // Prefer distinct packages from the end if fewer than 2 explicitly discounted
-  return [...discounted, ...others.slice().reverse()].slice(0, 2);
-}
 
 export function HomePageClient() {
   const { isEditMode } = useEditMode();
+  const [expandedReviews, setExpandedReviews] = useState<Record<string, boolean>>({});
   const { data: featuredPackages = [], isLoading: packagesLoading } =
     useFeaturedPackagesQuery();
-  const { data: allPackages = [] } = usePackagesQuery();
+  const { data: dealPackages = [] } = useSeasonalDealPackagesQuery();
   const {
     data: popularDestinations = [],
     isLoading: destinationsLoading,
@@ -60,7 +50,6 @@ export function HomePageClient() {
 
   const leadPackage = featuredPackages[0];
   const sidePackages = featuredPackages.slice(1, 3);
-  const dealPackages = pickDealPackages(allPackages);
 
   return (
     <main className="flex-1 flex flex-col">
@@ -673,9 +662,35 @@ export function HomePageClient() {
                   className="border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm p-6 flex flex-col justify-between gap-4"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1 font-mono text-[12px] text-light-primary dark:text-dark-primary">
+                    <span className="inline-flex items-center gap-1.5 font-mono text-[12px] text-light-primary dark:text-dark-primary">
+                      <span className="inline-flex items-center gap-0.5" aria-label={`Rated ${review.rating} out of 5`}>
+                        {Array.from({ length: 5 }, (_, idx) => {
+                          const score = Math.min(5, Math.max(0, Number(review.rating) || 0));
+                          const full = score >= idx + 1;
+                          const half = !full && score >= idx + 0.5;
+                          return (
+                            <span key={idx} className="relative inline-block w-3.5 h-3.5">
+                              <Star
+                                className="w-3.5 h-3.5 text-light-outline-variant/60 dark:text-dark-outline-variant/60"
+                                aria-hidden="true"
+                              />
+                              {(full || half) && (
+                                <span
+                                  className={`absolute inset-y-0 left-0 overflow-hidden ${
+                                    half ? "w-1/2" : "w-full"
+                                  }`}
+                                >
+                                  <Star
+                                    className="w-3.5 h-3.5 fill-amber-400 text-amber-400"
+                                    aria-hidden="true"
+                                  />
+                                </span>
+                              )}
+                            </span>
+                          );
+                        })}
+                      </span>
                       <span>{review.rating}</span>
-                      <Star className="w-3 h-3 fill-current" aria-hidden="true" />
                     </span>
                     {review.tag && (
                       <span className="rounded-full bg-light-surface-container-low dark:bg-dark-surface-container px-2.5 py-0.5 font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
@@ -683,8 +698,27 @@ export function HomePageClient() {
                       </span>
                     )}
                   </div>
-                  <p className="text-[13px] leading-[20px] text-light-on-surface dark:text-dark-on-surface">
-                    {review.quote}
+                  <p className="text-[13px] leading-[20px] text-light-on-surface dark:text-dark-on-surface break-words">
+                    {review.quote.length > 160 && !expandedReviews[review._id]
+                      ? `${review.quote.slice(0, 160).trimEnd()}...`
+                      : review.quote}
+                    {review.quote.length > 160 && (
+                      <>
+                        {" "}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setExpandedReviews((prev) => ({
+                              ...prev,
+                              [review._id]: !prev[review._id],
+                            }))
+                          }
+                          className="inline text-[12px] font-semibold text-light-secondary dark:text-dark-secondary hover:underline"
+                        >
+                          {expandedReviews[review._id] ? "View less" : "View more"}
+                        </button>
+                      </>
+                    )}
                   </p>
                   <footer className="font-mono text-[12px] text-light-secondary dark:text-dark-secondary">
                     {review.name}

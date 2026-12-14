@@ -46,27 +46,24 @@ export function EnquiriesClient({
   );
   const [statusFilter, setStatusFilter] = useState("all");
   const [search, setSearch] = useState("");
-  const [showDeleted, setShowDeleted] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const isInitialQuery =
     page === initialPage &&
     limit === initialLimit &&
     statusFilter === "all" &&
-    !search &&
-    !showDeleted;
+    !search;
 
   const { data, isLoading, isFetching } = useAdminEnquiriesQuery({
     page,
     limit,
     status: statusFilter === "all" ? undefined : statusFilter,
     search,
-    deleted: showDeleted || undefined,
     initialData: initialEnquiries,
     isInitialQuery,
   });
   const enquiries = data?.data || [];
   const totalItems = data?.pagination?.totalItems ?? enquiries.length;
-  const { update, remove, restore } = useEnquiryAdminMutations();
+  const { update, remove } = useEnquiryAdminMutations();
 
   const handleExportCsv = async () => {
     setIsExporting(true);
@@ -76,7 +73,6 @@ export function EnquiriesClient({
         limit: 1000,
         status: statusFilter === "all" ? undefined : statusFilter,
         search: search || undefined,
-        deleted: showDeleted || undefined,
       });
       const rows = res.data || [];
       const escape = (v: unknown) => {
@@ -210,28 +206,7 @@ export function EnquiriesClient({
     {
       key: "actions",
       header: "Actions",
-      render: (enq) =>
-        showDeleted ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            onClick={async () => {
-              try {
-                await restore.mutateAsync(enq._id);
-                toast.success("Enquiry restored.");
-              } catch (err) {
-                toast.error(
-                  err instanceof Error ? err.message : "Restore failed.",
-                );
-              }
-            }}
-            aria-label="Restore enquiry"
-            className="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/50 dark:text-emerald-400 rounded-lg"
-          >
-            <RotateCcw className="w-4 h-4" />
-          </Button>
-        ) : (
+      render: (enq) => (
         <Button
           type="button"
           variant="ghost"
@@ -251,7 +226,7 @@ export function EnquiriesClient({
         >
           <Trash2 className="w-4 h-4" />
         </Button>
-        ),
+      ),
     },
   ];
 
@@ -281,30 +256,16 @@ export function EnquiriesClient({
         isFetching={isFetching}
         searchPlaceholder="Search enquiries..."
         headerActions={
-          <div className="flex items-center gap-2">
-            <Button
-              size="sm"
-              variant="outline"
-              className="h-9"
-              onClick={handleExportCsv}
-              disabled={isExporting}
-            >
-              <Download className="w-4 h-4 mr-1.5" />
-              {isExporting ? "Exporting..." : "Export CSV"}
-            </Button>
-            <Button
-              size="sm"
-              variant={showDeleted ? "secondary" : "outline"}
-              className="h-9"
-              onClick={() => {
-                setShowDeleted((v) => !v);
-                handlePageChange(1);
-              }}
-            >
-              <Archive className="w-4 h-4 mr-1.5" />
-              {showDeleted ? "View Active" : "View Deleted"}
-            </Button>
-          </div>
+          <Button
+            size="sm"
+            variant="outline"
+            className="h-9"
+            onClick={handleExportCsv}
+            disabled={isExporting}
+          >
+            <Download className="w-4 h-4 mr-1.5" />
+            {isExporting ? "Exporting..." : "Export CSV"}
+          </Button>
         }
         inlineFilters={
           <Select value={statusFilter} onValueChange={setStatusFilter}>

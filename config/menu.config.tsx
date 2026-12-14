@@ -60,7 +60,7 @@ export const MENU_SIDEBAR: MenuConfig = [
       { title: "Reviews", path: "/admin/reviews" },
       { title: "FAQ", path: "/admin/faq" },
       { title: "Team", path: "/admin/team" },
-      { title: "Features", path: "/admin/features" },
+      { title: "Why Choose Us", path: "/admin/features" },
     ],
   },
   {

@@ -26,6 +26,7 @@ export function fetchPackages(
   siteId?: string,
   options?: {
     featured?: boolean;
+    seasonalDeal?: boolean;
     limit?: number;
     destination?: string;
     region?: string;
@@ -36,6 +37,9 @@ export function fetchPackages(
 ): Promise<TravelPackage[]> {
   const params: Record<string, string | number | boolean> = {};
   if (options?.featured !== undefined) params.featured = options.featured;
+  if (options?.seasonalDeal !== undefined) {
+    params.seasonalDeal = options.seasonalDeal;
+  }
   if (options?.limit !== undefined) params.limit = options.limit;
   if (options?.destination) params.destination = options.destination;
   if (options?.region) params.region = options.region;

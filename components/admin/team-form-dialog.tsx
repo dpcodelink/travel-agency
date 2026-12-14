@@ -186,52 +186,26 @@ export function TeamFormDialog({
                 </div>
                 <FormField
                   control={form.control}
-                  name="linkedin"
+                  name="featured"
                   render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>LinkedIn URL</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="https://linkedin.com/in/..."
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                  <FormField
-                    control={form.control}
-                    name="order"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Display Order</FormLabel>
-                        <FormControl>
-                          <Input type="number" min={0} placeholder="0" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="featured"
-                    render={({ field }) => (
-                      <FormItem className="flex items-center gap-3 space-y-0">
-                        <FormControl>
-                          <Switch
-                            checked={field.value}
-                            onCheckedChange={field.onChange}
-                          />
-                        </FormControl>
+                    <FormItem className="flex items-center justify-between rounded-lg border border-border px-3.5 py-2.5">
+                      <div className="space-y-0.5">
                         <FormLabel className="text-sm font-medium cursor-pointer">
                           Featured Member
                         </FormLabel>
-                      </FormItem>
-                    )}
-                  />
-                </div>
+                        <p className="text-xs text-muted-foreground">
+                          Highlight on the public About page
+                        </p>
+                      </div>
+                      <FormControl>
+                        <Switch
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
               </div>
             </div>
             <FormField

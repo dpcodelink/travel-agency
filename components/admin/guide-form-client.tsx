@@ -50,12 +50,16 @@ type GuideFormValues = z.infer<typeof guideSchema>;
 
 function toInitialValues(g?: AdminGuideItem | null): GuideFormValues {
   if (!g) {
+    const currentMonthYear = new Date().toLocaleDateString("en-US", {
+      month: "short",
+      year: "numeric",
+    });
     return {
       title: "",
-      category: "Coastal",
-      readTime: "5 min read",
-      date: "May 2027",
-      author: "Editorial Team",
+      category: "",
+      readTime: "1 min read",
+      date: currentMonthYear,
+      author: "",
       image: "",
       excerpt: "",
       content: "",
@@ -73,6 +77,16 @@ function toInitialValues(g?: AdminGuideItem | null): GuideFormValues {
     content: g.content || "",
     featured: Boolean(g.featured),
   };
+}
+
+function estimateReadTime(content: string, excerpt: string): string {
+  const plain = `${excerpt} ${content}`
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const words = plain ? plain.split(" ").length : 0;
+  const minutes = Math.max(1, Math.ceil(words / 200));
+  return `${minutes} min read`;
 }
 
 export function GuideFormClient({
@@ -97,6 +111,7 @@ export function GuideFormClient({
       const imageUrl = await uploadPendingImage(pendingImageFile, values.image);
       const payload = {
         ...values,
+        readTime: estimateReadTime(values.content, values.excerpt),
         image: imageUrl,
       };
       if (isEditing && initialGuide?._id) {
@@ -182,40 +197,12 @@ export function GuideFormClient({
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                       <FormField
                         control={form.control}
-                        name="category"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Category</FormLabel>
-                            <FormControl>
-                              <Input placeholder="e.g. Coastal" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
                         name="author"
                         render={({ field }) => (
                           <FormItem>
                             <FormLabel>Author</FormLabel>
                             <FormControl>
-                              <Input placeholder="Editorial Team" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                      <FormField
-                        control={form.control}
-                        name="readTime"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Read Time</FormLabel>
-                            <FormControl>
-                              <Input placeholder="e.g. 5 min read" {...field} />
+                              <Input placeholder="e.g. Editorial Team" {...field} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -228,30 +215,76 @@ export function GuideFormClient({
                           <FormItem>
                             <FormLabel>Published Date</FormLabel>
                             <FormControl>
-                              <Input placeholder="e.g. May 2027" {...field} />
+                              <Input placeholder="e.g. Dec 2026" {...field} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
                         )}
                       />
-                      <FormField
-                        control={form.control}
-                        name="featured"
-                        render={({ field }) => (
-                          <FormItem className="flex items-center gap-3 space-y-0">
-                            <FormControl>
-                              <Switch
-                                checked={field.value}
-                                onCheckedChange={field.onChange}
-                              />
-                            </FormControl>
-                            <FormLabel className="text-sm font-medium cursor-pointer">
-                              Featured Guide
-                            </FormLabel>
-                          </FormItem>
-                        )}
-                      />
                     </div>
+                    <FormField
+                      control={form.control}
+                      name="category"
+                      render={({ field }) => {
+                        const CATEGORY_PRESETS = [
+                          "Coastal",
+                          "Alpine",
+                          "Cultural",
+                          "Packing",
+                          "Visas & Entry",
+                          "Rail & Routes",
+                        ];
+                        return (
+                          <FormItem>
+                            <FormLabel>Category</FormLabel>
+                            <FormControl>
+                              <Input placeholder="e.g. Coastal" {...field} />
+                            </FormControl>
+                            <div className="flex flex-wrap gap-1.5 pt-1">
+                              {CATEGORY_PRESETS.map((cat) => (
+                                <button
+                                  key={cat}
+                                  type="button"
+                                  onClick={() =>
+                                    field.onChange(field.value === cat ? "" : cat)
+                                  }
+                                  className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
+                                    field.value === cat
+                                      ? "border-primary bg-primary/10 text-primary"
+                                      : "border-border bg-muted/40 text-muted-foreground hover:text-foreground"
+                                  }`}
+                                >
+                                  {cat}
+                                </button>
+                              ))}
+                            </div>
+                            <FormMessage />
+                          </FormItem>
+                        );
+                      }}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="featured"
+                      render={({ field }) => (
+                        <FormItem className="flex items-center justify-between gap-4 rounded-lg border border-border px-3.5 py-2.5">
+                          <div className="space-y-0.5">
+                            <FormLabel className="text-sm font-medium cursor-pointer">
+                              Featured Lead Guide
+                            </FormLabel>
+                            <p className="text-xs text-muted-foreground">
+                              Highlight on Travel Guides page
+                            </p>
+                          </div>
+                          <FormControl>
+                            <Switch
+                              checked={field.value}
+                              onCheckedChange={field.onChange}
+                            />
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
                   </div>
                 </div>
                 <FormField
