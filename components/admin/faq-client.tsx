@@ -11,6 +11,7 @@ import { useUrlPagination } from "@/hooks/use-url-pagination";
 import type { FaqItem, PaginatedResponse } from "@/lib/travelApi";
 import Table, { type Column } from "@/components/common/Table";
 import { Breadcrumb } from "@/components/common/breadcrumb";
+import { ConfirmDeleteDialog } from "@/components/common/ConfirmDeleteDialog";
 import { Toolbar, ToolbarHeading, ToolbarTitle } from "@/components/common/toolbar";
 import { Button } from "@/components/ui/button";
 import { FaqFormDialog } from "@/components/admin/faq-form-dialog";
@@ -29,6 +30,7 @@ export function FaqClient({
     initialLimit,
   );
   const [search, setSearch] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; label: string } | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingFaq, setEditingFaq] = useState<FaqItem | null>(null);
   const isInitialQuery =
@@ -68,7 +70,26 @@ export function FaqClient({
           <p className="text-xs text-slate-500 dark:text-zinc-400 line-clamp-1">
             {faq.answer}
           </p>
-        </div>
+          <ConfirmDeleteDialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+        title="Confirm Deletion"
+        description={`Are you sure you want to delete "${deleteTarget?.label || "this FAQ"}"? This action cannot be undone.`}
+        isPending={remove.isPending}
+        onConfirm={async () => {
+          if (!deleteTarget) return;
+          try {
+            await remove.mutateAsync(deleteTarget.id);
+            toast.success("FAQ deleted.");
+            setDeleteTarget(null);
+          } catch (err) {
+            toast.error(err instanceof Error ? err.message : "Delete failed.");
+          }
+        }}
+      />
+    </div>
       ),
     },
     {
@@ -90,22 +111,32 @@ export function FaqClient({
             type="button"
             variant="ghost"
             size="icon"
-            onClick={async () => {
-              try {
-                await remove.mutateAsync(faq._id);
-                toast.success("FAQ deleted.");
-              } catch (err) {
-                toast.error(
-                  err instanceof Error ? err.message : "Delete failed.",
-                );
-              }
-            }}
+            onClick={() => setDeleteTarget({ id: faq._id, label: faq.question })}
             className="bg-red-50 hover:bg-red-100 text-red-600 dark:bg-red-950/50 dark:hover:bg-red-900/50 dark:text-red-400 rounded-lg"
           >
             <Trash2 className="w-4 h-4" />
             <span className="sr-only">Delete</span>
           </Button>
-        </div>
+          <ConfirmDeleteDialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+        title="Confirm Deletion"
+        description={`Are you sure you want to delete "${deleteTarget?.label || "this FAQ"}"? This action cannot be undone.`}
+        isPending={remove.isPending}
+        onConfirm={async () => {
+          if (!deleteTarget) return;
+          try {
+            await remove.mutateAsync(deleteTarget.id);
+            toast.success("FAQ deleted.");
+            setDeleteTarget(null);
+          } catch (err) {
+            toast.error(err instanceof Error ? err.message : "Delete failed.");
+          }
+        }}
+      />
+    </div>
       ),
     },
   ];
@@ -148,6 +179,25 @@ export function FaqClient({
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         faq={editingFaq}
+      />
+      <ConfirmDeleteDialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+        title="Confirm Deletion"
+        description={`Are you sure you want to delete "${deleteTarget?.label || "this FAQ"}"? This action cannot be undone.`}
+        isPending={remove.isPending}
+        onConfirm={async () => {
+          if (!deleteTarget) return;
+          try {
+            await remove.mutateAsync(deleteTarget.id);
+            toast.success("FAQ deleted.");
+            setDeleteTarget(null);
+          } catch (err) {
+            toast.error(err instanceof Error ? err.message : "Delete failed.");
+          }
+        }}
       />
     </div>
   );

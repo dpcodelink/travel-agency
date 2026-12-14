@@ -12,6 +12,7 @@ import { useUrlPagination } from "@/hooks/use-url-pagination";
 import type { AdminGuideItem, PaginatedResponse } from "@/lib/travelApi";
 import Table, { type Column } from "@/components/common/Table";
 import { Breadcrumb } from "@/components/common/breadcrumb";
+import { ConfirmDeleteDialog } from "@/components/common/ConfirmDeleteDialog";
 import { Toolbar, ToolbarHeading, ToolbarTitle } from "@/components/common/toolbar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -30,6 +31,7 @@ export function GuidesClient({
     initialLimit,
   );
   const [search, setSearch] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; label: string } | null>(null);
   const isInitialQuery =
     page === initialPage && limit === initialLimit && !search;
 
@@ -57,7 +59,26 @@ export function GuidesClient({
           <p className="text-xs text-slate-500 dark:text-zinc-400 line-clamp-1">
             {g.excerpt}
           </p>
-        </div>
+          <ConfirmDeleteDialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+        title="Confirm Deletion"
+        description={`Are you sure you want to delete "${deleteTarget?.label || "this guide"}"? This action cannot be undone.`}
+        isPending={remove.isPending}
+        onConfirm={async () => {
+          if (!deleteTarget) return;
+          try {
+            await remove.mutateAsync(deleteTarget.id);
+            toast.success("Guide deleted.");
+            setDeleteTarget(null);
+          } catch (err) {
+            toast.error(err instanceof Error ? err.message : "Delete failed.");
+          }
+        }}
+      />
+    </div>
       ),
     },
     {
@@ -88,22 +109,32 @@ export function GuidesClient({
             type="button"
             variant="ghost"
             size="icon"
-            onClick={async () => {
-              try {
-                await remove.mutateAsync(g._id);
-                toast.success("Guide deleted.");
-              } catch (err) {
-                toast.error(
-                  err instanceof Error ? err.message : "Delete failed.",
-                );
-              }
-            }}
+            onClick={() => setDeleteTarget({ id: g._id, label: g.title })}
             className="bg-red-50 hover:bg-red-100 text-red-600 dark:bg-red-950/50 dark:hover:bg-red-900/50 dark:text-red-400 rounded-lg"
           >
             <Trash2 className="w-4 h-4" />
             <span className="sr-only">Delete</span>
           </Button>
-        </div>
+          <ConfirmDeleteDialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+        title="Confirm Deletion"
+        description={`Are you sure you want to delete "${deleteTarget?.label || "this guide"}"? This action cannot be undone.`}
+        isPending={remove.isPending}
+        onConfirm={async () => {
+          if (!deleteTarget) return;
+          try {
+            await remove.mutateAsync(deleteTarget.id);
+            toast.success("Guide deleted.");
+            setDeleteTarget(null);
+          } catch (err) {
+            toast.error(err instanceof Error ? err.message : "Delete failed.");
+          }
+        }}
+      />
+    </div>
       ),
     },
   ];
@@ -141,6 +172,25 @@ export function GuidesClient({
             </Link>
           </Button>
         }
+      />
+      <ConfirmDeleteDialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+        title="Confirm Deletion"
+        description={`Are you sure you want to delete "${deleteTarget?.label || "this guide"}"? This action cannot be undone.`}
+        isPending={remove.isPending}
+        onConfirm={async () => {
+          if (!deleteTarget) return;
+          try {
+            await remove.mutateAsync(deleteTarget.id);
+            toast.success("Guide deleted.");
+            setDeleteTarget(null);
+          } catch (err) {
+            toast.error(err instanceof Error ? err.message : "Delete failed.");
+          }
+        }}
       />
     </div>
   );

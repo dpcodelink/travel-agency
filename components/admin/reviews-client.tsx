@@ -11,6 +11,7 @@ import { useUrlPagination } from "@/hooks/use-url-pagination";
 import type { PaginatedResponse, ReviewItem } from "@/lib/travelApi";
 import Table, { type Column } from "@/components/common/Table";
 import { Breadcrumb } from "@/components/common/breadcrumb";
+import { ConfirmDeleteDialog } from "@/components/common/ConfirmDeleteDialog";
 import { Toolbar, ToolbarHeading, ToolbarTitle } from "@/components/common/toolbar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -30,6 +31,7 @@ export function ReviewsClient({
     initialLimit,
   );
   const [search, setSearch] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; label: string } | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingReview, setEditingReview] = useState<ReviewItem | null>(null);
   const isInitialQuery =
@@ -69,7 +71,26 @@ export function ReviewsClient({
           <p className="text-xs text-slate-500 dark:text-zinc-400">
             {review.location || "No location"}
           </p>
-        </div>
+          <ConfirmDeleteDialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+        title="Confirm Deletion"
+        description={`Are you sure you want to delete the review by "${deleteTarget?.label || "this traveler"}"? This action cannot be undone.`}
+        isPending={remove.isPending}
+        onConfirm={async () => {
+          if (!deleteTarget) return;
+          try {
+            await remove.mutateAsync(deleteTarget.id);
+            toast.success("Review deleted.");
+            setDeleteTarget(null);
+          } catch (err) {
+            toast.error(err instanceof Error ? err.message : "Delete failed.");
+          }
+        }}
+      />
+    </div>
       ),
     },
     {
@@ -80,7 +101,26 @@ export function ReviewsClient({
         <div className="flex items-center gap-1">
           <Star className="w-4 h-4 fill-amber-500 text-amber-500" />
           <span className="text-[13px] font-medium">{review.rating}</span>
-        </div>
+          <ConfirmDeleteDialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+        title="Confirm Deletion"
+        description={`Are you sure you want to delete the review by "${deleteTarget?.label || "this traveler"}"? This action cannot be undone.`}
+        isPending={remove.isPending}
+        onConfirm={async () => {
+          if (!deleteTarget) return;
+          try {
+            await remove.mutateAsync(deleteTarget.id);
+            toast.success("Review deleted.");
+            setDeleteTarget(null);
+          } catch (err) {
+            toast.error(err instanceof Error ? err.message : "Delete failed.");
+          }
+        }}
+      />
+    </div>
       ),
     },
     {
@@ -127,22 +167,32 @@ export function ReviewsClient({
             type="button"
             variant="ghost"
             size="icon"
-            onClick={async () => {
-              try {
-                await remove.mutateAsync(review._id);
-                toast.success("Review deleted.");
-              } catch (err) {
-                toast.error(
-                  err instanceof Error ? err.message : "Delete failed.",
-                );
-              }
-            }}
+            onClick={() => setDeleteTarget({ id: review._id, label: review.name })}
             className="bg-red-50 hover:bg-red-100 text-red-600 dark:bg-red-950/50 dark:hover:bg-red-900/50 dark:text-red-400 rounded-lg"
           >
             <Trash2 className="w-4 h-4" />
             <span className="sr-only">Delete</span>
           </Button>
-        </div>
+          <ConfirmDeleteDialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+        title="Confirm Deletion"
+        description={`Are you sure you want to delete the review by "${deleteTarget?.label || "this traveler"}"? This action cannot be undone.`}
+        isPending={remove.isPending}
+        onConfirm={async () => {
+          if (!deleteTarget) return;
+          try {
+            await remove.mutateAsync(deleteTarget.id);
+            toast.success("Review deleted.");
+            setDeleteTarget(null);
+          } catch (err) {
+            toast.error(err instanceof Error ? err.message : "Delete failed.");
+          }
+        }}
+      />
+    </div>
       ),
     },
   ];
@@ -185,6 +235,25 @@ export function ReviewsClient({
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         review={editingReview}
+      />
+      <ConfirmDeleteDialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+        title="Confirm Deletion"
+        description={`Are you sure you want to delete the review by "${deleteTarget?.label || "this traveler"}"? This action cannot be undone.`}
+        isPending={remove.isPending}
+        onConfirm={async () => {
+          if (!deleteTarget) return;
+          try {
+            await remove.mutateAsync(deleteTarget.id);
+            toast.success("Review deleted.");
+            setDeleteTarget(null);
+          } catch (err) {
+            toast.error(err instanceof Error ? err.message : "Delete failed.");
+          }
+        }}
       />
     </div>
   );
