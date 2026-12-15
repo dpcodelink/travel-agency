@@ -11,7 +11,7 @@ import { useEditMode } from "@/components/editor/EditModeContext";
 export function BlogPageClient() {
   const { isEditMode } = useEditMode();
   const [showAll, setShowAll] = useState(false);
-  const { data: guides = [], isLoading, refetch } = useGuidesQuery(
+  const { data: guides = [], isLoading } = useGuidesQuery(
     undefined,
     { limit: showAll ? 50 : 10 },
   );

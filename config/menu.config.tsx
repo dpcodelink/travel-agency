@@ -6,9 +6,7 @@ import {
   Monitor,
   BookOpen,
   Settings,
-  MessageSquare,
-  HelpCircle,
-  Users2,
+
   Star,
 } from "lucide-react";
 import { type MenuConfig } from "./types";

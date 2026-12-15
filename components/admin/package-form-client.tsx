@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import * as z from "zod";
-import { useFieldArray, useForm } from "react-hook-form";
+import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { ChevronDown } from "lucide-react";
@@ -219,8 +219,11 @@ export function PackageFormClient({
     name: "itinerary",
   });
 
-  const watchedDays = form.watch("days");
-  const watchedSeasonalDeal = form.watch("isSeasonalDeal");
+  const watchedDays = useWatch({ control: form.control, name: "days" });
+  const watchedSeasonalDeal = useWatch({
+    control: form.control,
+    name: "isSeasonalDeal",
+  });
   const [openChapter, setOpenChapter] = useState<number | null>(0);
 
   useEffect(() => {

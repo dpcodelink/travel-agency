@@ -3,7 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
-  ArrowLeft,
   ArrowUpRight,
   MapPin,
   Clock3,
@@ -408,7 +407,7 @@ export default async function AdminPackageDetailPage({
                   </div>
 
                   <h2 className="font-semibold">
-                    What's Included
+                    What&apos;s Included
                   </h2>
                 </div>
 
@@ -435,7 +434,7 @@ export default async function AdminPackageDetailPage({
                   </div>
 
                   <h2 className="font-semibold">
-                    What's Excluded
+                    What&apos;s Excluded
                   </h2>
                 </div>
 

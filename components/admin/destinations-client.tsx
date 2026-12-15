@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { Plus, SquarePen, Trash2, RotateCcw, Archive } from "lucide-react";
+import { Plus, SquarePen, Trash2 } from "lucide-react";
 import {
   useAdminDestinationsQuery,
   useDestinationAdminMutations,
@@ -16,13 +16,6 @@ import { ConfirmDeleteDialog } from "@/components/common/ConfirmDeleteDialog";
 import { Toolbar, ToolbarHeading, ToolbarTitle } from "@/components/common/toolbar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 
 export function DestinationsClient({
   initialDestinations,

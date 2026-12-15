@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { Plus, SquarePen, Trash2, RotateCcw, Archive } from "lucide-react";
+import { Plus, SquarePen, Trash2 } from "lucide-react";
 import {
   useAdminGuidesQuery,
   useGuideAdminMutations,

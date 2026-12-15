@@ -30,7 +30,6 @@ import {
   useFaqsQuery,
   useFeaturesQuery,
 } from "@/hooks/useTravelQueries";
-import { defaultSiteData } from "@/lib/defaultSiteData";
 import { formatPrice } from "@/lib/currency";
 
 export function HomePageClient() {
@@ -462,11 +461,10 @@ export function HomePageClient() {
                     className="border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container p-6 flex flex-col gap-1.5 shadow-sm"
                   >
                     <span
-                      className={`font-display text-[22px] font-semibold tabular-nums ${
-                        feature.accent
+                      className={`font-display text-[22px] font-semibold tabular-nums ${feature.accent
                           ? "text-whatsapp"
                           : "text-light-primary dark:text-dark-primary"
-                      }`}
+                        }`}
                     >
                       {feature.number}
                     </span>
@@ -676,9 +674,8 @@ export function HomePageClient() {
                               />
                               {(full || half) && (
                                 <span
-                                  className={`absolute inset-y-0 left-0 overflow-hidden ${
-                                    half ? "w-1/2" : "w-full"
-                                  }`}
+                                  className={`absolute inset-y-0 left-0 overflow-hidden ${half ? "w-1/2" : "w-full"
+                                    }`}
                                 >
                                   <Star
                                     className="w-3.5 h-3.5 fill-amber-400 text-amber-400"

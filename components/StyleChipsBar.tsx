@@ -1,13 +1,22 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
+import { usePackagesQuery } from "@/hooks/useTravelQueries";
 
-const STYLE_CHIPS = ["Honeymoon", "Adventure", "Family", "Luxury", "Weekend"];
+const DEFAULT_STYLE_CHIPS = ["Honeymoon", "Adventure", "Family", "Luxury", "Weekend"];
 
 export function StyleChipsBar() {
-  const [activeStyle, setActiveStyle] = useState("Honeymoon");
+  const router = useRouter();
+  const { data: packages = [] } = usePackagesQuery();
+  const dynamicCategories = Array.from(
+    new Set(packages.map((p) => p.category).filter(Boolean)),
+  ).slice(0, 6);
+  const styleChips =
+    dynamicCategories.length > 0 ? dynamicCategories : DEFAULT_STYLE_CHIPS;
+  const [activeStyle, setActiveStyle] = useState(styleChips[0] || "Honeymoon");
 
   return (
     <section
@@ -19,11 +28,14 @@ export function StyleChipsBar() {
           <span className="font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0 mr-1">
             CURATED BY STYLE:
           </span>
-          {STYLE_CHIPS.map((style) => (
+          {styleChips.map((style) => (
             <button
               key={style}
               type="button"
-              onClick={() => setActiveStyle(style)}
+              onClick={() => {
+                setActiveStyle(style);
+                router.push(`/packages?style=${encodeURIComponent(style)}`);
+              }}
               className={`shrink-0 rounded-full border px-4 py-1.5 text-[12px] font-semibold transition-colors ${
                 activeStyle === style
                   ? "border-light-primary dark:border-dark-primary bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary"

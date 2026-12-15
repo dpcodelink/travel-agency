@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { Trash2, RotateCcw, Archive, Download } from "lucide-react";
+import { Trash2, Download } from "lucide-react";
 import {
   useAdminEnquiriesQuery,
   useEnquiryAdminMutations,

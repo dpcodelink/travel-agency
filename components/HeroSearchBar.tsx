@@ -4,17 +4,31 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search, MessageCircle, Star } from "lucide-react";
 import { CustomSelect } from "@/components/CustomSelect";
-import { useReviewsQuery } from "@/hooks/useTravelQueries";
+import { SearchableSelect } from "@/components/common/SearchableSelect";
+import { useDestinationsQuery, useReviewsQuery } from "@/hooks/useTravelQueries";
 import { useEditMode } from "@/components/editor/EditModeContext";
 import { formatPrice } from "@/lib/currency";
+import {
+  BUDGET_BOUNDS,
+  DURATION_BOUNDS,
+  setRangeParams,
+} from "@/lib/packageFilters";
 
 const SEARCH_TABS = ["Holiday Packages", "Private Villas", "Scenic Rail"];
 
 export function HeroSearchBar() {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState("Holiday Packages");
+  const [destination, setDestination] = useState("");
+  const [duration, setDuration] = useState("Any Duration");
+  const [budget, setBudget] = useState("Any Budget");
   const { data: reviews = [] } = useReviewsQuery();
+  const { data: destinations = [] } = useDestinationsQuery();
   const { siteData } = useEditMode();
+  const destinationOptions = [
+    "All Destinations",
+    ...Array.from(new Set(destinations.map((d) => d.name).filter(Boolean))),
+  ];
 
   const currency =
     (siteData as { currency?: string } | undefined)?.currency || "INR";
@@ -56,20 +70,32 @@ export function HeroSearchBar() {
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          router.push("/packages");
+          const params = new URLSearchParams();
+          if (destination && destination !== "All Destinations") {
+            const matchedDest = destinations.find(
+              (d) => d.name === destination,
+            );
+            params.set("destination", matchedDest?.slug || destination);
+          }
+          setRangeParams(params, "minDays", "maxDays", DURATION_BOUNDS[duration]);
+          setRangeParams(params, "minBudget", "maxBudget", BUDGET_BOUNDS[budget]);
+          const qs = params.toString();
+          router.push(qs ? `/packages?${qs}` : "/packages");
         }}
         className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_auto] gap-3 items-end"
       >
-        <label className="min-w-0 flex flex-col gap-1">
+        <div className="min-w-0 flex flex-col gap-1">
           <span className="text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
             Destination
           </span>
-          <input
-            type="text"
-            placeholder="Amalfi, Kyoto, Patagonia, Marrakech..."
-            className="w-full min-w-0 rounded-lg border border-light-outline-variant/80 dark:border-dark-outline-variant/80 bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface px-3.5 py-2.5 text-[13px]"
+          <SearchableSelect
+            value={destination}
+            onChange={setDestination}
+            options={destinationOptions}
+            placeholder="All Destinations"
+            searchPlaceholder="Search destination..."
           />
-        </label>
+        </div>
 
         <div className="min-w-0 flex flex-col gap-1">
           <span className="text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
@@ -77,7 +103,9 @@ export function HeroSearchBar() {
           </span>
           <CustomSelect
             ariaLabel="Duration"
-            options={["5 – 7 Days", "8 – 12 Days", "14+ Days"]}
+            value={duration}
+            onChange={setDuration}
+            options={["Any Duration", "5 – 7 Days", "8 – 12 Days", "14+ Days"]}
           />
         </div>
 
@@ -86,12 +114,20 @@ export function HeroSearchBar() {
             Budget
           </span>
           <CustomSelect
-            key={currency}
             ariaLabel="Budget"
+            value={budget}
+            onChange={setBudget}
             options={[
-              `${formatPrice(2000, currency)} – ${formatPrice(3500, currency)}`,
-              `${formatPrice(3500, currency)} – ${formatPrice(6000, currency)}`,
-              `${formatPrice(6000, currency)}+ Private`,
+              { value: "Any Budget", label: "Any Budget" },
+              {
+                value: "2000-3500",
+                label: `${formatPrice(2000, currency)} – ${formatPrice(3500, currency)}`,
+              },
+              {
+                value: "3500-6000",
+                label: `${formatPrice(3500, currency)} – ${formatPrice(6000, currency)}`,
+              },
+              { value: "6000+", label: `${formatPrice(6000, currency)}+ Private` },
             ]}
           />
         </div>

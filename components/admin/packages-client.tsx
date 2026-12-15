@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { Plus, Eye, SquarePen, Trash2, RotateCcw, Archive } from "lucide-react";
+import { Plus, Eye, SquarePen, Trash2 } from "lucide-react";
 import { formatPrice } from "@/lib/currency";
 import {
   useAdminPackagesQuery,

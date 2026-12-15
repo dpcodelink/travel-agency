@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { toast } from "sonner";
 import { Plus, SquarePen, Trash2, Users2 } from "lucide-react";
 import {
@@ -66,9 +67,11 @@ export function TeamClient({
       render: (member) => (
         <div className="flex items-center gap-3">
           {member.image ? (
-            <img
+            <Image
               src={member.image}
               alt={member.name}
+              width={40}
+              height={40}
               className="w-10 h-10 rounded-full object-cover"
             />
           ) : (
