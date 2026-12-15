@@ -4,10 +4,28 @@ import { Phone, Mail } from "lucide-react";
 import { CustomTripForm } from "@/components/CustomTripForm";
 import EditableText from "@/components/editor/EditableText";
 import EditableImage from "@/components/editor/EditableImage";
+import { useEditMode } from "@/components/editor/EditModeContext";
 
 const ELENA_AVATAR = "/images/elena-rostova.jpg";
 
 export function CustomTripPageClient() {
+  const { isEditMode, siteData } = useEditMode();
+  const phoneFallback =
+    (typeof siteData?.footerPhone === "string" &&
+      siteData.footerPhone.trim()) ||
+    "+1 (415) 890-4420";
+  const emailFallback =
+    (typeof siteData?.footerEmail === "string" &&
+      siteData.footerEmail.trim()) ||
+    "concierge@atlasandtide.io";
+  const displayPhone =
+    (typeof siteData?.conciergePhone === "string" &&
+      siteData.conciergePhone.trim()) ||
+    phoneFallback;
+  const displayEmail =
+    (typeof siteData?.conciergeEmail === "string" &&
+      siteData.conciergeEmail.trim()) ||
+    emailFallback;
   return (
     <main className="flex-1 w-full max-w-[1440px] mx-auto px-6 lg:px-10 py-12">
       <div
@@ -79,17 +97,35 @@ export function CustomTripPageClient() {
             <div className="flex flex-col gap-1.5 pt-3 border-t border-light-on-primary/15 dark:border-dark-outline-variant/60 text-[13px] text-light-on-primary/90 dark:text-dark-on-surface">
               <span className="inline-flex items-center gap-2.5">
                 <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <EditableText
-                  propId="conciergePhone"
-                  fallback="+1 (415) 890-4420"
-                />
+                {isEditMode ? (
+                  <EditableText
+                    propId="conciergePhone"
+                    fallback={phoneFallback}
+                  />
+                ) : (
+                  <a
+                    href={`tel:${displayPhone.replace(/\s+/g, "")}`}
+                    className="hover:underline"
+                  >
+                    {displayPhone}
+                  </a>
+                )}
               </span>
               <span className="inline-flex items-center gap-2.5">
                 <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <EditableText
-                  propId="conciergeEmail"
-                  fallback="concierge@atlasandtide.io"
-                />
+                {isEditMode ? (
+                  <EditableText
+                    propId="conciergeEmail"
+                    fallback={emailFallback}
+                  />
+                ) : (
+                  <a
+                    href={`mailto:${displayEmail}`}
+                    className="hover:underline break-all"
+                  >
+                    {displayEmail}
+                  </a>
+                )}
               </span>
             </div>
           </div>

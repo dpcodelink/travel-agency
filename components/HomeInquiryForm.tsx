@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -260,6 +261,17 @@ export function HomeInquiryForm() {
           <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
         </button>
       </div>
+      <p className="sm:col-span-2 text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        By submitting, you agree to our{" "}
+        <Link href="/privacy" className="underline hover:text-light-primary dark:hover:text-dark-primary">
+          Privacy Policy
+        </Link>{" "}
+        and{" "}
+        <Link href="/terms" className="underline hover:text-light-primary dark:hover:text-dark-primary">
+          Terms &amp; Conditions
+        </Link>
+        .
+      </p>
     </form>
   );
 }

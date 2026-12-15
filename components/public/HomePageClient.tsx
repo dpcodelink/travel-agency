@@ -33,7 +33,7 @@ import {
 import { formatPrice } from "@/lib/currency";
 
 export function HomePageClient() {
-  const { isEditMode } = useEditMode();
+  const { isEditMode, siteData } = useEditMode();
   const [expandedReviews, setExpandedReviews] = useState<Record<string, boolean>>({});
   const { data: featuredPackages = [], isLoading: packagesLoading } =
     useFeaturedPackagesQuery();
@@ -854,20 +854,60 @@ export function HomePageClient() {
               </div>
 
               <div className="flex flex-col gap-2.5 pt-4 border-t border-light-on-primary/15 dark:border-dark-outline-variant/60 text-[13px] text-light-on-primary/90 dark:text-dark-on-surface">
-                <span className="inline-flex items-center gap-2.5">
-                  <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <EditableText
-                    propId="conciergePhone"
-                    fallback="+1 (415) 890-4420"
-                  />
-                </span>
-                <span className="inline-flex items-center gap-2.5">
-                  <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <EditableText
-                    propId="conciergeEmail"
-                    fallback="concierge@atlasandtide.io"
-                  />
-                </span>
+                {(() => {
+                  const phoneFallback =
+                    (typeof siteData?.footerPhone === "string" &&
+                      siteData.footerPhone.trim()) ||
+                    "+1 (415) 890-4420";
+                  const emailFallback =
+                    (typeof siteData?.footerEmail === "string" &&
+                      siteData.footerEmail.trim()) ||
+                    "concierge@atlasandtide.io";
+                  const displayPhone =
+                    (typeof siteData?.conciergePhone === "string" &&
+                      siteData.conciergePhone.trim()) ||
+                    phoneFallback;
+                  const displayEmail =
+                    (typeof siteData?.conciergeEmail === "string" &&
+                      siteData.conciergeEmail.trim()) ||
+                    emailFallback;
+                  return (
+                    <>
+                      <span className="inline-flex items-center gap-2.5">
+                        <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        {isEditMode ? (
+                          <EditableText
+                            propId="conciergePhone"
+                            fallback={phoneFallback}
+                          />
+                        ) : (
+                          <a
+                            href={`tel:${displayPhone.replace(/\s+/g, "")}`}
+                            className="hover:underline"
+                          >
+                            {displayPhone}
+                          </a>
+                        )}
+                      </span>
+                      <span className="inline-flex items-center gap-2.5">
+                        <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        {isEditMode ? (
+                          <EditableText
+                            propId="conciergeEmail"
+                            fallback={emailFallback}
+                          />
+                        ) : (
+                          <a
+                            href={`mailto:${displayEmail}`}
+                            className="hover:underline break-all"
+                          >
+                            {displayEmail}
+                          </a>
+                        )}
+                      </span>
+                    </>
+                  );
+                })()}
                 <span className="inline-flex items-center gap-2.5">
                   <Clock className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <EditableText

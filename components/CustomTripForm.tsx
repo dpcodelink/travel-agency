@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { MessageCircle, Plane, ArrowRight } from "lucide-react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { isValidPhoneNumber } from "react-phone-number-input";
 import { CustomSelect } from "@/components/CustomSelect";
+import { SearchableSelect } from "@/components/common/SearchableSelect";
 import { PhoneInput } from "@/components/common/phone-input";
 import { WHATSAPP_NUMBER } from "@/lib/travelData";
 import {
@@ -73,9 +75,18 @@ export function CustomTripForm() {
   const currency =
     (siteData as { currency?: string } | undefined)?.currency || "INR";
   const budgetOptions = [
-    `${formatPrice(2000, currency)} – ${formatPrice(3500, currency)}`,
-    `${formatPrice(3500, currency)} – ${formatPrice(5000, currency)}`,
-    `${formatPrice(5000, currency)}+`,
+    {
+      value: "2000-3500",
+      label: `${formatPrice(2000, currency)} – ${formatPrice(3500, currency)}`,
+    },
+    {
+      value: "3500-5000",
+      label: `${formatPrice(3500, currency)} – ${formatPrice(5000, currency)}`,
+    },
+    {
+      value: "5000+",
+      label: `${formatPrice(5000, currency)}+`,
+    },
   ];
   const destinationOptions = destinations.map((d) => d.name);
 
@@ -92,7 +103,7 @@ export function CustomTripForm() {
       travelDates: "",
       travelers: "2 Adults",
       hotelTier: "4-Star Boutique",
-      budget: "$2,000 – $3,500",
+      budget: "2000-3500",
       whatsapp: "",
       email: "",
       website: "",
@@ -101,6 +112,9 @@ export function CustomTripForm() {
   });
 
   const onSubmit = async (values: CustomTripValues) => {
+    const budgetLabel =
+      budgetOptions.find((opt) => opt.value === values.budget)?.label ||
+      values.budget;
     try {
       await enquiryMutation.mutateAsync({
         fullName: "Custom Trip Inquiry",
@@ -111,7 +125,7 @@ export function CustomTripForm() {
         travelDates: values.travelDates,
         travelers: values.travelers,
         hotelTier: values.hotelTier,
-        budget: values.budget,
+        budget: budgetLabel,
         notes: values.notes || "",
         type: "custom_trip",
       });
@@ -161,11 +175,12 @@ export function CustomTripForm() {
           control={control}
           name="destination"
           render={({ field }) => (
-            <CustomSelect
-              ariaLabel="Destination"
+            <SearchableSelect
               value={field.value}
               onChange={field.onChange}
               options={destinationOptions}
+              placeholder="Select destination"
+              searchPlaceholder="Search destination..."
             />
           )}
         />
@@ -357,6 +372,17 @@ export function CustomTripForm() {
           <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
         </button>
       </div>
+      <p className="sm:col-span-2 text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        By submitting, you agree to our{" "}
+        <Link href="/privacy" className="underline hover:text-light-primary dark:hover:text-dark-primary">
+          Privacy Policy
+        </Link>{" "}
+        and{" "}
+        <Link href="/terms" className="underline hover:text-light-primary dark:hover:text-dark-primary">
+          Terms &amp; Conditions
+        </Link>
+        .
+      </p>
     </form>
   );
 }
