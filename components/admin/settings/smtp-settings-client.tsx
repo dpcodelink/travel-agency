@@ -83,7 +83,7 @@ export function SmtpSettingsClient({
   });
 
   useEffect(() => {
-    if (existing) {
+    if (existing && !smtpForm.formState.isDirty) {
       smtpForm.reset({
         host: existing.host || "",
         port: Number(existing.port) || 587,

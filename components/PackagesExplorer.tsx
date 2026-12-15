@@ -20,6 +20,67 @@ import {
 } from "@/lib/packageFilters";
 import { useEditMode } from "@/components/editor/EditModeContext";
 
+const EMPTY_FILTERS = {
+  region: "All Regions",
+  duration: "Any Duration",
+  customMinDays: "",
+  customMaxDays: "",
+  budget: "All Tiers",
+  customMinBudget: "",
+  customMaxBudget: "",
+  tripType: "All Types",
+  search: "",
+};
+
+type ExplorerFilters = typeof EMPTY_FILTERS;
+
+function parseExplorerParams(searchParams: ReturnType<typeof useSearchParams>) {
+  const query = searchParams.get("q") || "";
+  const style = searchParams.get("style") || "";
+  const region = searchParams.get("destination") || "All Regions";
+
+  const tripTypeParam = searchParams.get("type") || "";
+  const tripType =
+    tripTypeParam.toLowerCase() === "domestic"
+      ? "Domestic"
+      : tripTypeParam.toLowerCase() === "international"
+        ? "International"
+        : "All Types";
+
+  const minDays = searchParams.get("minDays") || "";
+  const maxDays = searchParams.get("maxDays") || "";
+  const matchedDuration = matchPresetKey(DURATION_BOUNDS, minDays, maxDays);
+  const duration = matchedDuration
+    ? matchedDuration
+    : minDays || maxDays
+      ? "Custom"
+      : "Any Duration";
+
+  const minBudget = searchParams.get("minBudget") || "";
+  const maxBudget = searchParams.get("maxBudget") || "";
+  const matchedBudget = matchPresetKey(BUDGET_BOUNDS, minBudget, maxBudget);
+  const budget = matchedBudget
+    ? matchedBudget
+    : minBudget || maxBudget
+      ? "Custom"
+      : "All Tiers";
+
+  return {
+    style,
+    filters: {
+      region,
+      duration,
+      customMinDays: duration === "Custom" ? minDays : "",
+      customMaxDays: duration === "Custom" ? maxDays : "",
+      budget,
+      customMinBudget: budget === "Custom" ? minBudget : "",
+      customMaxBudget: budget === "Custom" ? maxBudget : "",
+      tripType,
+      search: query,
+    } satisfies ExplorerFilters,
+  };
+}
+
 export function PackagesExplorer() {
   const router = useRouter();
   const { isEditMode, siteData } = useEditMode();
@@ -33,76 +94,29 @@ export function PackagesExplorer() {
   const currency =
     (siteData as { currency?: string } | undefined)?.currency || "INR";
 
-  const initialQuery = searchParams.get("q") || "";
-  const initialStyle = searchParams.get("style") || "";
-  const initialRegion = searchParams.get("destination") || "All Regions";
+  const searchKey = searchParams.toString();
+  const { style: initialStyle, filters: parsedFilters } =
+    parseExplorerParams(searchParams);
 
-  const initialTripTypeParam = searchParams.get("type") || "";
-  const initialTripType =
-    initialTripTypeParam.toLowerCase() === "domestic"
-      ? "Domestic"
-      : initialTripTypeParam.toLowerCase() === "international"
-        ? "International"
-        : "All Types";
+  const [prevSearchKey, setPrevSearchKey] = useState(searchKey);
+  const [draft, setDraft] = useState<ExplorerFilters>(parsedFilters);
+  const [applied, setApplied] = useState<ExplorerFilters>(parsedFilters);
 
-  const initialMinDays = searchParams.get("minDays") || "";
-  const initialMaxDays = searchParams.get("maxDays") || "";
-  const matchedDuration = matchPresetKey(
-    DURATION_BOUNDS,
-    initialMinDays,
-    initialMaxDays,
-  );
-  const initialDuration = matchedDuration
-    ? matchedDuration
-    : initialMinDays || initialMaxDays
-      ? "Custom"
-      : "Any Duration";
-  const initCustomMinDays = initialDuration === "Custom" ? initialMinDays : "";
-  const initCustomMaxDays = initialDuration === "Custom" ? initialMaxDays : "";
+  if (searchKey !== prevSearchKey) {
+    setPrevSearchKey(searchKey);
+    setDraft(parsedFilters);
+    setApplied(parsedFilters);
+  }
 
-  const initialMinBudget = searchParams.get("minBudget") || "";
-  const initialMaxBudget = searchParams.get("maxBudget") || "";
-  const matchedBudget = matchPresetKey(
-    BUDGET_BOUNDS,
-    initialMinBudget,
-    initialMaxBudget,
-  );
-  const initialBudget = matchedBudget
-    ? matchedBudget
-    : initialMinBudget || initialMaxBudget
-      ? "Custom"
-      : "All Tiers";
-  const initCustomMinBudget = initialBudget === "Custom" ? initialMinBudget : "";
-  const initCustomMaxBudget = initialBudget === "Custom" ? initialMaxBudget : "";
-
-  const [regionFilter, setRegionFilter] = useState(initialRegion);
-  const [durationFilter, setDurationFilter] = useState(initialDuration);
-  const [customMinDays, setCustomMinDays] = useState(initCustomMinDays);
-  const [customMaxDays, setCustomMaxDays] = useState(initCustomMaxDays);
-  const [budgetFilter, setBudgetFilter] = useState(initialBudget);
-  const [customMinBudget, setCustomMinBudget] = useState(initCustomMinBudget);
-  const [customMaxBudget, setCustomMaxBudget] = useState(initCustomMaxBudget);
-  const [tripTypeFilter, setTripTypeFilter] = useState(initialTripType);
-  const [searchFilter, setSearchFilter] = useState(initialQuery);
-
-  const [applied, setApplied] = useState({
-    region: initialRegion,
-    duration: initialDuration,
-    customMinDays: initCustomMinDays,
-    customMaxDays: initCustomMaxDays,
-    budget: initialBudget,
-    customMinBudget: initCustomMinBudget,
-    customMaxBudget: initCustomMaxBudget,
-    tripType: initialTripType,
-    search: initialQuery,
-  });
+  const updateDraft = (patch: Partial<ExplorerFilters>) =>
+    setDraft((prev) => ({ ...prev, ...patch }));
 
   const resolvedRegion =
     destinations.find(
       (d) =>
-        d.slug?.toLowerCase() === regionFilter.toLowerCase() ||
-        d.name?.toLowerCase() === regionFilter.toLowerCase(),
-    )?.name || regionFilter;
+        d.slug?.toLowerCase() === draft.region.toLowerCase() ||
+        d.name?.toLowerCase() === draft.region.toLowerCase(),
+    )?.name || draft.region;
 
   const regionOptions = [
     "All Regions",
@@ -192,38 +206,14 @@ export function PackagesExplorer() {
 
   const hasActiveFilters =
     Boolean(initialStyle) ||
-    regionFilter !== "All Regions" ||
-    durationFilter !== "Any Duration" ||
-    budgetFilter !== "All Tiers" ||
-    tripTypeFilter !== "All Types" ||
-    Boolean(searchFilter.trim()) ||
-    applied.region !== "All Regions" ||
-    applied.duration !== "Any Duration" ||
-    applied.budget !== "All Tiers" ||
-    applied.tripType !== "All Types" ||
-    Boolean(applied.search);
+    Object.keys(EMPTY_FILTERS).some((k) => {
+      const key = k as keyof ExplorerFilters;
+      return draft[key] !== EMPTY_FILTERS[key] || applied[key] !== EMPTY_FILTERS[key];
+    });
 
   const resetFilters = () => {
-    setRegionFilter("All Regions");
-    setDurationFilter("Any Duration");
-    setCustomMinDays("");
-    setCustomMaxDays("");
-    setBudgetFilter("All Tiers");
-    setCustomMinBudget("");
-    setCustomMaxBudget("");
-    setTripTypeFilter("All Types");
-    setSearchFilter("");
-    setApplied({
-      region: "All Regions",
-      duration: "Any Duration",
-      customMinDays: "",
-      customMaxDays: "",
-      budget: "All Tiers",
-      customMinBudget: "",
-      customMaxBudget: "",
-      tripType: "All Types",
-      search: "",
-    });
+    setDraft(EMPTY_FILTERS);
+    setApplied(EMPTY_FILTERS);
     router.replace("/packages", { scroll: false });
   };
 
@@ -249,8 +239,8 @@ export function PackagesExplorer() {
           <span className="text-[12px] font-semibold">Search</span>
           <input
             type="text"
-            value={searchFilter}
-            onChange={(e) => setSearchFilter(e.target.value)}
+            value={draft.search}
+            onChange={(e) => updateDraft({ search: e.target.value })}
             placeholder="Destination, country, or trip..."
             className="w-full rounded-lg border border-light-outline-variant/80 dark:border-dark-outline-variant/80 bg-light-surface-container-low dark:bg-dark-surface-container px-3 py-2 text-[13px]"
           />
@@ -259,7 +249,7 @@ export function PackagesExplorer() {
           <span className="text-[12px] font-semibold">Destination</span>
           <SearchableSelect
             value={resolvedRegion}
-            onChange={setRegionFilter}
+            onChange={(region) => updateDraft({ region })}
             options={regionOptions}
             placeholder="All Regions"
             searchPlaceholder="Search destination..."
@@ -269,8 +259,8 @@ export function PackagesExplorer() {
           <span className="text-[12px] font-semibold">Trip Type</span>
           <CustomSelect
             ariaLabel="Trip Type"
-            value={tripTypeFilter}
-            onChange={setTripTypeFilter}
+            value={draft.tripType}
+            onChange={(tripType) => updateDraft({ tripType })}
             options={["All Types", "Domestic", "International"]}
           />
         </div>
@@ -278,25 +268,25 @@ export function PackagesExplorer() {
           <span className="text-[12px] font-semibold">Duration</span>
           <CustomSelect
             ariaLabel="Duration"
-            value={durationFilter}
-            onChange={setDurationFilter}
+            value={draft.duration}
+            onChange={(duration) => updateDraft({ duration })}
             options={["Any Duration", "5 – 7 Days", "8 – 12 Days", "14+ Days", "Custom"]}
           />
-          {durationFilter === "Custom" && (
+          {draft.duration === "Custom" && (
             <div className="grid grid-cols-2 gap-2">
               <input
                 type="number"
                 min={1}
-                value={customMinDays}
-                onChange={(e) => setCustomMinDays(e.target.value)}
+                value={draft.customMinDays}
+                onChange={(e) => updateDraft({ customMinDays: e.target.value })}
                 placeholder="Min days"
                 className="w-full rounded-lg border border-light-outline-variant/80 dark:border-dark-outline-variant/80 bg-light-surface-container-low dark:bg-dark-surface-container px-3 py-2 text-[13px]"
               />
               <input
                 type="number"
                 min={1}
-                value={customMaxDays}
-                onChange={(e) => setCustomMaxDays(e.target.value)}
+                value={draft.customMaxDays}
+                onChange={(e) => updateDraft({ customMaxDays: e.target.value })}
                 placeholder="Max days"
                 className="w-full rounded-lg border border-light-outline-variant/80 dark:border-dark-outline-variant/80 bg-light-surface-container-low dark:bg-dark-surface-container px-3 py-2 text-[13px]"
               />
@@ -307,25 +297,29 @@ export function PackagesExplorer() {
           <span className="text-[12px] font-semibold">Budget</span>
           <CustomSelect
             ariaLabel="Budget"
-            value={budgetFilter}
-            onChange={setBudgetFilter}
+            value={draft.budget}
+            onChange={(budget) => updateDraft({ budget })}
             options={budgetOptions}
           />
-          {budgetFilter === "Custom" && (
+          {draft.budget === "Custom" && (
             <div className="grid grid-cols-2 gap-2">
               <input
                 type="number"
                 min={0}
-                value={customMinBudget}
-                onChange={(e) => setCustomMinBudget(e.target.value)}
+                value={draft.customMinBudget}
+                onChange={(e) =>
+                  updateDraft({ customMinBudget: e.target.value })
+                }
                 placeholder="Min budget"
                 className="w-full rounded-lg border border-light-outline-variant/80 dark:border-dark-outline-variant/80 bg-light-surface-container-low dark:bg-dark-surface-container px-3 py-2 text-[13px]"
               />
               <input
                 type="number"
                 min={0}
-                value={customMaxBudget}
-                onChange={(e) => setCustomMaxBudget(e.target.value)}
+                value={draft.customMaxBudget}
+                onChange={(e) =>
+                  updateDraft({ customMaxBudget: e.target.value })
+                }
                 placeholder="Max budget"
                 className="w-full rounded-lg border border-light-outline-variant/80 dark:border-dark-outline-variant/80 bg-light-surface-container-low dark:bg-dark-surface-container px-3 py-2 text-[13px]"
               />
@@ -335,16 +329,14 @@ export function PackagesExplorer() {
         <button
           type="button"
           onClick={() => {
-            const nextApplied = {
+            const nextApplied: ExplorerFilters = {
+              ...draft,
               region: resolvedRegion,
-              duration: durationFilter,
-              customMinDays: customMinDays.trim(),
-              customMaxDays: customMaxDays.trim(),
-              budget: budgetFilter,
-              customMinBudget: customMinBudget.trim(),
-              customMaxBudget: customMaxBudget.trim(),
-              tripType: tripTypeFilter,
-              search: searchFilter.trim(),
+              customMinDays: draft.customMinDays.trim(),
+              customMaxDays: draft.customMaxDays.trim(),
+              customMinBudget: draft.customMinBudget.trim(),
+              customMaxBudget: draft.customMaxBudget.trim(),
+              search: draft.search.trim(),
             };
             setApplied(nextApplied);
 

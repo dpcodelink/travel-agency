@@ -261,6 +261,7 @@ export function PackageFormClient({
 
   useEffect(() => {
     if (isEditing) return;
+    const controller = new AbortController();
     const rawBase = (
       process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"
     ).replace(/\/+$/, "");
@@ -269,15 +270,21 @@ export function PackageFormClient({
       "",
     );
     apiClient
-      .get<{ user?: { currency?: string } }>(`${authBase}/auth/profile`)
+      .get<{ user?: { currency?: string } }>(`${authBase}/auth/profile`, {
+        signal: controller.signal,
+      })
       .then((res) => {
+        if (controller.signal.aborted) return;
         const cur = res.data?.user?.currency;
         if (cur) {
           setDefaultCurrency(cur);
-          form.setValue("currency", cur);
+          if (!form.formState.dirtyFields.currency) {
+            form.setValue("currency", cur);
+          }
         }
       })
       .catch(() => {});
+    return () => controller.abort();
   }, [isEditing, form]);
 
   const onSubmit = async (values: PackageFormValues) => {

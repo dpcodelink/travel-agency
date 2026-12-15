@@ -16,7 +16,11 @@ export function StyleChipsBar() {
   ).slice(0, 6);
   const styleChips =
     dynamicCategories.length > 0 ? dynamicCategories : DEFAULT_STYLE_CHIPS;
-  const [activeStyle, setActiveStyle] = useState(styleChips[0] || "Honeymoon");
+  const [selectedStyle, setSelectedStyle] = useState<string | null>(null);
+  const activeStyle =
+    selectedStyle && styleChips.includes(selectedStyle)
+      ? selectedStyle
+      : styleChips[0];
 
   return (
     <section
@@ -33,7 +37,7 @@ export function StyleChipsBar() {
               key={style}
               type="button"
               onClick={() => {
-                setActiveStyle(style);
+                setSelectedStyle(style);
                 router.push(`/packages?style=${encodeURIComponent(style)}`);
               }}
               className={`shrink-0 rounded-full border px-4 py-1.5 text-[12px] font-semibold transition-colors ${

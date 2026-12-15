@@ -79,12 +79,14 @@ export function ProfileSettingsClient() {
   });
 
   useEffect(() => {
+    const controller = new AbortController();
     apiClient
       .get<{
         user?: ProfileFormValues & { avatarUrl?: string };
         data?: ProfileFormValues & { avatarUrl?: string };
-      }>(`${getAuthBaseUrl()}/auth/profile`)
+      }>(`${getAuthBaseUrl()}/auth/profile`, { signal: controller.signal })
       .then((res) => {
+        if (controller.signal.aborted) return;
         const u = res.data?.user || res.data?.data;
         if (u) {
           form.reset({
@@ -99,7 +101,10 @@ export function ProfileSettingsClient() {
         }
       })
       .catch(() => {})
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
   }, [form]);
 
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
