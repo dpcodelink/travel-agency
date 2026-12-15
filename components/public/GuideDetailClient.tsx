@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
 import { useGuidesQuery } from "@/hooks/useTravelQueries";
+import { sanitizeHtml } from "@/lib/htmlSanitizer";
 import type { TravelGuide } from "@/types";
 
 function authorName(author?: TravelGuide["author"]): string {
@@ -58,7 +59,7 @@ export function GuideDetailClient({ guide }: { guide: TravelGuide }) {
         {guide.content ? (
           <div
             className="guide-content max-w-none text-light-on-surface dark:text-dark-on-surface"
-            dangerouslySetInnerHTML={{ __html: guide.content }}
+            dangerouslySetInnerHTML={{ __html: sanitizeHtml(guide.content) }}
           />
         ) : (
           <p className="text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant">

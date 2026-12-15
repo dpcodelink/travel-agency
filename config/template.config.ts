@@ -29,5 +29,8 @@ export const TEMPLATE_CONFIG = {
     "blog",
     "guides",
     "about",
+    "privacy",
+    "terms",
+    "cancellation-policy",
   ],
 } as const;

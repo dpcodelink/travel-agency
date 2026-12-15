@@ -5,11 +5,19 @@ import { useEditMode } from "@/components/editor/EditModeContext";
 import EditableText from "@/components/editor/EditableText";
 
 export function Footer() {
-  const { siteData } = useEditMode();
+  const { siteData, updateSiteData, setHasUnsavedChanges } = useEditMode();
   const brandName =
     typeof siteData?.brandName === "string" && siteData.brandName.trim()
       ? siteData.brandName
       : "Atlas & Tide";
+  const rawCopyright =
+    typeof siteData?.footerCopyright === "string" &&
+    siteData.footerCopyright.trim()
+      ? siteData.footerCopyright
+      : "© 2027";
+  const copyrightText =
+    rawCopyright.replace(/\s*·\s*PRIVACY\s*·\s*TERMS\s*$/i, "").trim() ||
+    "© 2027";
 
   return (
     <footer className="w-full border-t border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-low dark:bg-dark-surface-container-low">
@@ -125,11 +133,37 @@ export function Footer() {
           <span className="font-display text-[17px] font-semibold text-light-on-surface dark:text-dark-on-surface">
             {brandName} · Powered by JustInMinute
           </span>
-          <EditableText
-            propId="footerCopyright"
-            fallback="© 2027 · PRIVACY · TERMS"
-            className="font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant"
-          />
+          <div className="flex flex-wrap items-center gap-3 font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            <EditableText
+              value={copyrightText}
+              onChange={(val) => {
+                updateSiteData?.("footerCopyright", val);
+                setHasUnsavedChanges(true);
+              }}
+              className="font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant"
+            />
+            <span>·</span>
+            <Link
+              href="/privacy"
+              className="hover:text-light-primary dark:hover:text-dark-primary transition-colors"
+            >
+              PRIVACY
+            </Link>
+            <span>·</span>
+            <Link
+              href="/terms"
+              className="hover:text-light-primary dark:hover:text-dark-primary transition-colors"
+            >
+              TERMS
+            </Link>
+            <span>·</span>
+            <Link
+              href="/cancellation-policy"
+              className="hover:text-light-primary dark:hover:text-dark-primary transition-colors"
+            >
+              CANCELLATION POLICY
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

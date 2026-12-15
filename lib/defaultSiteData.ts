@@ -146,7 +146,7 @@ export const defaultSiteData: TravelSiteData = {
   footerPhone: "+1 (415) 890-4420",
   footerEmail: "concierge@atlasandtide.io",
   footerLocation: "San Francisco, CA",
-  footerCopyright: "© 2027 · PRIVACY · TERMS",
+  footerCopyright: "© 2027",
 
   seo: {
     titleTemplate: "%s | Atlas & Tide",

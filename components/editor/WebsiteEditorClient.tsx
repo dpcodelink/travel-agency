@@ -72,6 +72,7 @@ import { PackagesExplorer } from "@/components/PackagesExplorer";
 import { DestinationsPageClient } from "@/components/public/DestinationsPageClient";
 import { AboutPageClient } from "@/components/public/AboutPageClient";
 import { BlogPageClient } from "@/components/public/BlogPageClient";
+import { LegalPageClient } from "@/components/public/LegalPageClient";
 import { CustomTripPageClient } from "@/components/public/CustomTripPageClient";
 
 import { editorApi } from "@/lib/editorApi";
@@ -95,6 +96,9 @@ const EDITOR_PAGES = [
   { id: "about", label: "About" },
   { id: "blog", label: "Guides" },
   { id: "custom-trip", label: "Custom Trip" },
+  { id: "privacy", label: "Privacy Policy" },
+  { id: "terms", label: "Terms & Conditions" },
+  { id: "cancellation", label: "Cancellation Policy" },
 ] as const;
 
 const HOME_SECTIONS = [
@@ -1512,6 +1516,13 @@ function EditorUI({
                     {activePage === "about" && <AboutPageClient />}
                     {activePage === "blog" && <BlogPageClient />}
                     {activePage === "custom-trip" && <CustomTripPageClient />}
+                    {activePage === "privacy" && (
+                      <LegalPageClient type="privacy" />
+                    )}
+                    {activePage === "terms" && <LegalPageClient type="terms" />}
+                    {activePage === "cancellation" && (
+                      <LegalPageClient type="cancellation" />
+                    )}
                   </div>
                   <Footer />
                 </div>
