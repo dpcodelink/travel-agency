@@ -16,6 +16,20 @@ export type {
 
 export const WHATSAPP_NUMBER = "14158904421";
 
+export function getWhatsAppUrl(
+  siteData?: Record<string, unknown>,
+  message?: string,
+): string {
+  const raw =
+    typeof siteData?.whatsappNumber === "string"
+      ? siteData.whatsappNumber
+      : "";
+  const digits = raw.replace(/\D/g, "") || WHATSAPP_NUMBER;
+  return message
+    ? `https://wa.me/${digits}?text=${encodeURIComponent(message)}`
+    : `https://wa.me/${digits}`;
+}
+
 export const PACKAGES: TravelPackage[] = [
   {
     slug: "amalfi-coast-capri-odyssey",

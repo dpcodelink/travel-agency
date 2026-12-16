@@ -7,8 +7,9 @@ import * as z from "zod";
 import { isValidPhoneNumber } from "react-phone-number-input";
 import { MessageCircle, CheckCircle2 } from "lucide-react";
 import { PhoneInput } from "@/components/common/phone-input";
-import { WHATSAPP_NUMBER } from "@/lib/travelData";
+import { getWhatsAppUrl } from "@/lib/travelData";
 import { useSubmitEnquiryMutation } from "@/hooks/useTravelQueries";
+import { useEditMode } from "@/components/editor/EditModeContext";
 
 const proposalSchema = z
   .object({
@@ -58,6 +59,7 @@ export function PackageProposalForm({
 }) {
   const [submitted, setSubmitted] = useState(false);
   const enquiryMutation = useSubmitEnquiryMutation();
+  const { siteData } = useEditMode();
 
   const {
     register,
@@ -225,9 +227,10 @@ export function PackageProposalForm({
       </button>
 
       <a
-        href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+        href={getWhatsAppUrl(
+          siteData,
           `Hello! I'm interested in the ${packageTitle} (${duration}) package.`,
-        )}`}
+        )}
         target="_blank"
         rel="noopener noreferrer"
         className="w-full rounded-xl bg-whatsapp text-on-whatsapp py-2.5 text-[13px] font-semibold inline-flex items-center justify-center gap-2 hover:opacity-90"

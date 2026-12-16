@@ -28,9 +28,10 @@ export const editorApi = {
       ];
 
       const results = await Promise.allSettled(requests);
+      const orderedResults = [...results.slice(1), results[0]].filter(Boolean);
       let combined: Record<string, unknown> = {};
 
-      results.forEach((res) => {
+      orderedResults.forEach((res) => {
         if (res.status === "fulfilled") {
           const raw = res.value.data;
           const payload =

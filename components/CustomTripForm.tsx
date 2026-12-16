@@ -10,7 +10,7 @@ import { isValidPhoneNumber } from "react-phone-number-input";
 import { CustomSelect } from "@/components/CustomSelect";
 import { SearchableSelect } from "@/components/common/SearchableSelect";
 import { PhoneInput } from "@/components/common/phone-input";
-import { WHATSAPP_NUMBER } from "@/lib/travelData";
+import { getWhatsAppUrl } from "@/lib/travelData";
 import {
   useDestinationsQuery,
   useSubmitEnquiryMutation,
@@ -67,11 +67,6 @@ export function CustomTripForm() {
   const enquiryMutation = useSubmitEnquiryMutation();
   const { data: destinations = [] } = useDestinationsQuery();
   const { siteData } = useEditMode();
-  const whatsappDigits =
-    (
-      (siteData as { whatsappNumber?: string } | undefined)?.whatsappNumber ||
-      WHATSAPP_NUMBER
-    ).replace(/\D/g, "") || WHATSAPP_NUMBER;
   const currency =
     (siteData as { currency?: string } | undefined)?.currency || "INR";
   const budgetOptions = [
@@ -353,9 +348,10 @@ export function CustomTripForm() {
 
       <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-3 pt-2">
         <a
-          href={`https://wa.me/${whatsappDigits}?text=${encodeURIComponent(
+          href={getWhatsAppUrl(
+            siteData,
             "Hello! I'd like to plan a custom trip.",
-          )}`}
+          )}
           target="_blank"
           rel="noopener noreferrer"
           className="rounded-xl bg-whatsapp text-on-whatsapp px-5 py-2.5 text-[13px] font-semibold inline-flex items-center gap-2 hover:opacity-90"

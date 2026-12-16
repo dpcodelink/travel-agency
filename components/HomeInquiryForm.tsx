@@ -8,8 +8,9 @@ import * as z from "zod";
 import { isValidPhoneNumber } from "react-phone-number-input";
 import { CheckCircle2, MessageCircle, ArrowRight } from "lucide-react";
 import { PhoneInput } from "@/components/common/phone-input";
-import { WHATSAPP_NUMBER } from "@/lib/travelData";
+import { getWhatsAppUrl } from "@/lib/travelData";
 import { useSubmitEnquiryMutation } from "@/hooks/useTravelQueries";
+import { useEditMode } from "@/components/editor/EditModeContext";
 
 const inquirySchema = z.object({
   fullName: z
@@ -48,6 +49,7 @@ type InquiryFormValues = z.infer<typeof inquirySchema>;
 export function HomeInquiryForm() {
   const [inquirySent, setInquirySent] = useState(false);
   const enquiryMutation = useSubmitEnquiryMutation();
+  const { siteData } = useEditMode();
 
   const {
     register,
@@ -244,7 +246,7 @@ export function HomeInquiryForm() {
 
       <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-3 pt-2">
         <a
-          href={`https://wa.me/${WHATSAPP_NUMBER}`}
+          href={getWhatsAppUrl(siteData)}
           target="_blank"
           rel="noopener noreferrer"
           className="rounded-xl bg-whatsapp text-on-whatsapp px-5 py-2.5 text-[13px] font-semibold inline-flex items-center gap-2 hover:opacity-90"
