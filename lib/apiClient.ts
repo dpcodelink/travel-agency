@@ -10,6 +10,10 @@ const TEMPLATE_BASE_URL = RAW_API_URL.endsWith(TEMPLATE_CONFIG.apiPrefix)
   ? RAW_API_URL
   : `${RAW_API_URL}${TEMPLATE_CONFIG.apiPrefix}`;
 
+export function getAuthBaseUrl(): string {
+  return RAW_API_URL.replace(new RegExp(`${TEMPLATE_CONFIG.apiPrefix}$`), "");
+}
+
 const DEFAULT_TENANT_ID =
   process.env.NEXT_PUBLIC_TENANT_ID || TEMPLATE_CONFIG.demoSiteName;
 

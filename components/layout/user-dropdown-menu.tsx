@@ -2,12 +2,15 @@
 
 import { type ReactNode } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import axios from "axios";
+import { Settings } from "lucide-react";
 import { TEMPLATE_CONFIG } from "@/config/template.config";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -61,6 +64,15 @@ export function UserDropdownMenu({ trigger, user }: UserDropdownMenuProps) {
             </span>
           </div>
         </div>
+
+        <DropdownMenuSeparator />
+
+        <DropdownMenuItem asChild className="cursor-pointer">
+          <Link href="/admin/settings" className="flex items-center gap-2">
+            <Settings className="w-4 h-4 text-muted-foreground" />
+            <span>Account Settings</span>
+          </Link>
+        </DropdownMenuItem>
 
         <DropdownMenuSeparator />
 

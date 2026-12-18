@@ -16,6 +16,7 @@ import { ConfirmDeleteDialog } from "@/components/common/ConfirmDeleteDialog";
 import { Toolbar, ToolbarHeading, ToolbarTitle } from "@/components/common/toolbar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 
 export function DestinationsClient({
   initialDestinations,
@@ -44,7 +45,7 @@ export function DestinationsClient({
   });
   const destinations = data?.data || [];
   const totalItems = data?.pagination?.totalItems ?? destinations.length;
-  const { remove } = useDestinationAdminMutations();
+  const { update, remove } = useDestinationAdminMutations();
 
   const columns: Column<AdminDestinationItem>[] = [
     {
@@ -59,26 +60,7 @@ export function DestinationsClient({
           <p className="text-xs text-slate-500 dark:text-zinc-400">
             {d.tagline}
           </p>
-          <ConfirmDeleteDialog
-        open={Boolean(deleteTarget)}
-        onOpenChange={(open) => {
-          if (!open) setDeleteTarget(null);
-        }}
-        title="Confirm Deletion"
-        description={`Are you sure you want to delete "${deleteTarget?.label || "this destination"}"? This action cannot be undone.`}
-        isPending={remove.isPending}
-        onConfirm={async () => {
-          if (!deleteTarget) return;
-          try {
-            await remove.mutateAsync(deleteTarget.id);
-            toast.success("Destination deleted.");
-            setDeleteTarget(null);
-          } catch (err) {
-            toast.error(err instanceof Error ? err.message : "Delete failed.");
-          }
-        }}
-      />
-    </div>
+        </div>
       ),
     },
     {
@@ -96,6 +78,25 @@ export function DestinationsClient({
     },
     { key: "bestTime", header: "Best Season", sortable: true },
     { key: "packageCount", header: "Packages", sortable: true },
+    {
+      key: "featured",
+      header: "Featured",
+      render: (d) => (
+        <Switch
+          checked={Boolean(d.featured)}
+          onCheckedChange={async (val) => {
+            try {
+              await update.mutateAsync({ id: d._id, payload: { featured: val } });
+              toast.success(
+                val ? "Destination featured." : "Removed from featured.",
+              );
+            } catch (err) {
+              toast.error(err instanceof Error ? err.message : "Update failed.");
+            }
+          }}
+        />
+      ),
+    },
     {
       key: "actions",
       header: "Actions",
@@ -122,26 +123,7 @@ export function DestinationsClient({
             <Trash2 className="w-4 h-4" />
             <span className="sr-only">Delete</span>
           </Button>
-          <ConfirmDeleteDialog
-        open={Boolean(deleteTarget)}
-        onOpenChange={(open) => {
-          if (!open) setDeleteTarget(null);
-        }}
-        title="Confirm Deletion"
-        description={`Are you sure you want to delete "${deleteTarget?.label || "this destination"}"? This action cannot be undone.`}
-        isPending={remove.isPending}
-        onConfirm={async () => {
-          if (!deleteTarget) return;
-          try {
-            await remove.mutateAsync(deleteTarget.id);
-            toast.success("Destination deleted.");
-            setDeleteTarget(null);
-          } catch (err) {
-            toast.error(err instanceof Error ? err.message : "Delete failed.");
-          }
-        }}
-      />
-    </div>
+        </div>
       ),
     },
   ];
@@ -166,7 +148,7 @@ export function DestinationsClient({
         onPageSizeChange={handleLimitChange}
         onSearch={(term) => {
           setSearch(term);
-          if (term) handlePageChange(1);
+          if (term !== search) handlePageChange(1);
         }}
         isLoading={isLoading}
         isFetching={isFetching}

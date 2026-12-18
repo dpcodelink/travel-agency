@@ -81,26 +81,7 @@ export function FeaturesClient({
           <p className="text-xs text-slate-500 dark:text-zinc-400 line-clamp-1">
             {feature.description}
           </p>
-          <ConfirmDeleteDialog
-        open={Boolean(deleteTarget)}
-        onOpenChange={(open) => {
-          if (!open) setDeleteTarget(null);
-        }}
-        title="Confirm Deletion"
-        description={`Are you sure you want to delete "${deleteTarget?.label || "this highlight"}"? This action cannot be undone.`}
-        isPending={remove.isPending}
-        onConfirm={async () => {
-          if (!deleteTarget) return;
-          try {
-            await remove.mutateAsync(deleteTarget.id);
-            toast.success("Highlight deleted.");
-            setDeleteTarget(null);
-          } catch (err) {
-            toast.error(err instanceof Error ? err.message : "Delete failed.");
-          }
-        }}
-      />
-    </div>
+        </div>
       ),
     },
     {
@@ -147,26 +128,7 @@ export function FeaturesClient({
             <Trash2 className="w-4 h-4" />
             <span className="sr-only">Delete</span>
           </Button>
-          <ConfirmDeleteDialog
-        open={Boolean(deleteTarget)}
-        onOpenChange={(open) => {
-          if (!open) setDeleteTarget(null);
-        }}
-        title="Confirm Deletion"
-        description={`Are you sure you want to delete "${deleteTarget?.label || "this highlight"}"? This action cannot be undone.`}
-        isPending={remove.isPending}
-        onConfirm={async () => {
-          if (!deleteTarget) return;
-          try {
-            await remove.mutateAsync(deleteTarget.id);
-            toast.success("Highlight deleted.");
-            setDeleteTarget(null);
-          } catch (err) {
-            toast.error(err instanceof Error ? err.message : "Delete failed.");
-          }
-        }}
-      />
-    </div>
+        </div>
       ),
     },
   ];
@@ -191,7 +153,7 @@ export function FeaturesClient({
         onPageSizeChange={handleLimitChange}
         onSearch={(term) => {
           setSearch(term);
-          if (term) handlePageChange(1);
+          if (term !== search) handlePageChange(1);
         }}
         isLoading={isLoading}
         isFetching={isFetching}

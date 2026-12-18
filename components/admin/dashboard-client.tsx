@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Compass,
   MapPin,
@@ -76,6 +77,7 @@ export function DashboardClient({
   packages,
   enquiries,
 }: DashboardClientProps) {
+  const router = useRouter();
   const packagesByStatus = useMemo(() => {
     if (packages.length === 0 && dashboardData) {
       const available = dashboardData.packages.available;
@@ -162,12 +164,12 @@ export function DashboardClient({
           <ToolbarTitle>Dashboard Overview</ToolbarTitle>
         </ToolbarHeading>
         <div className="flex items-center gap-2">
-          <Link href="/admin/packages">
+          <Link href="/admin/packages/new">
             <Button size="sm" variant="outline" className="gap-2">
               <Plus className="h-4 w-4" /> Package
             </Button>
           </Link>
-          <Link href="/admin/destinations">
+          <Link href="/admin/destinations/new">
             <Button size="sm" variant="outline" className="gap-2">
               <Plus className="h-4 w-4" /> Destination
             </Button>
@@ -286,19 +288,25 @@ export function DashboardClient({
             </CardHeader>
             <CardContent>
               <div className="h-[250px]">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={packagesByStatus} barSize={40}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                    <XAxis dataKey="name" />
-                    <YAxis allowDecimals={false} />
-                    <Tooltip cursor={{ fill: "transparent" }} />
-                    <Bar
-                      dataKey="count"
-                      fill="var(--color-primary, #E85D2C)"
-                      radius={[4, 4, 0, 0]}
-                    />
-                  </BarChart>
-                </ResponsiveContainer>
+                {packagesByStatus.every((d) => d.count === 0) ? (
+                  <div className="h-full flex items-center justify-center text-sm text-muted-foreground">
+                    No package data yet.
+                  </div>
+                ) : (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={packagesByStatus} barSize={40}>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                      <XAxis dataKey="name" />
+                      <YAxis allowDecimals={false} />
+                      <Tooltip cursor={{ fill: "transparent" }} />
+                      <Bar
+                        dataKey="count"
+                        fill="var(--color-primary, #E85D2C)"
+                        radius={[4, 4, 0, 0]}
+                      />
+                    </BarChart>
+                  </ResponsiveContainer>
+                )}
               </div>
             </CardContent>
           </Card>
@@ -315,29 +323,35 @@ export function DashboardClient({
             </CardHeader>
             <CardContent>
               <div className="h-[250px]">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={packagesByCategory}
-                      dataKey="count"
-                      nameKey="name"
-                      cx="50%"
-                      cy="46%"
-                      innerRadius={52}
-                      outerRadius={78}
-                      paddingAngle={3}
-                    >
-                      {packagesByCategory.map((entry, index) => (
-                        <Cell
-                          key={`cat-${entry.name}-${index}`}
-                          fill={COLORS[index % COLORS.length]}
-                        />
-                      ))}
-                    </Pie>
-                    <Tooltip />
-                    <Legend verticalAlign="bottom" height={36} />
-                  </PieChart>
-                </ResponsiveContainer>
+                {packagesByCategory.length === 0 ? (
+                  <div className="h-full flex items-center justify-center text-sm text-muted-foreground">
+                    No category data yet.
+                  </div>
+                ) : (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={packagesByCategory}
+                        dataKey="count"
+                        nameKey="name"
+                        cx="50%"
+                        cy="46%"
+                        innerRadius={52}
+                        outerRadius={78}
+                        paddingAngle={3}
+                      >
+                        {packagesByCategory.map((entry, index) => (
+                          <Cell
+                            key={`cat-${entry.name}-${index}`}
+                            fill={COLORS[index % COLORS.length]}
+                          />
+                        ))}
+                      </Pie>
+                      <Tooltip />
+                      <Legend verticalAlign="bottom" height={36} />
+                    </PieChart>
+                  </ResponsiveContainer>
+                )}
               </div>
             </CardContent>
           </Card>
@@ -354,23 +368,29 @@ export function DashboardClient({
             </CardHeader>
             <CardContent>
               <div className="h-[250px]">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart
-                    data={packagesByRegion}
-                    layout="vertical"
-                    barSize={32}
-                  >
-                    <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-                    <XAxis type="number" allowDecimals={false} />
-                    <YAxis dataKey="name" type="category" width={90} />
-                    <Tooltip cursor={{ fill: "transparent" }} />
-                    <Bar
-                      dataKey="count"
-                      fill="#10b981"
-                      radius={[0, 4, 4, 0]}
-                    />
-                  </BarChart>
-                </ResponsiveContainer>
+                {packagesByRegion.length === 0 ? (
+                  <div className="h-full flex items-center justify-center text-sm text-muted-foreground">
+                    No regional data yet.
+                  </div>
+                ) : (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart
+                      data={packagesByRegion}
+                      layout="vertical"
+                      barSize={32}
+                    >
+                      <CartesianGrid strokeDasharray="3 3" horizontal={false} />
+                      <XAxis type="number" allowDecimals={false} />
+                      <YAxis dataKey="name" type="category" width={90} />
+                      <Tooltip cursor={{ fill: "transparent" }} />
+                      <Bar
+                        dataKey="count"
+                        fill="#10b981"
+                        radius={[0, 4, 4, 0]}
+                      />
+                    </BarChart>
+                  </ResponsiveContainer>
+                )}
               </div>
             </CardContent>
           </Card>
@@ -387,28 +407,34 @@ export function DashboardClient({
             </CardHeader>
             <CardContent>
               <div className="h-[250px]">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={enquiriesTrend}>
-                    <defs>
-                      <linearGradient id="enquiryFill" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#E85D2C" stopOpacity={0.28} />
-                        <stop offset="95%" stopColor="#E85D2C" stopOpacity={0} />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                    <XAxis dataKey="date" />
-                    <YAxis allowDecimals={false} />
-                    <Tooltip />
-                    <Area
-                      type="monotone"
-                      dataKey="count"
-                      stroke="#E85D2C"
-                      strokeWidth={2}
-                      fillOpacity={1}
-                      fill="url(#enquiryFill)"
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
+                {enquiriesTrend.every((d) => d.count === 0) ? (
+                  <div className="h-full flex items-center justify-center text-sm text-muted-foreground">
+                    No enquiries received in the last 7 days.
+                  </div>
+                ) : (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart data={enquiriesTrend}>
+                      <defs>
+                        <linearGradient id="enquiryFill" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="#E85D2C" stopOpacity={0.28} />
+                          <stop offset="95%" stopColor="#E85D2C" stopOpacity={0} />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                      <XAxis dataKey="date" />
+                      <YAxis allowDecimals={false} />
+                      <Tooltip />
+                      <Area
+                        type="monotone"
+                        dataKey="count"
+                        stroke="#E85D2C"
+                        strokeWidth={2}
+                        fillOpacity={1}
+                        fill="url(#enquiryFill)"
+                      />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                )}
               </div>
             </CardContent>
           </Card>
@@ -455,7 +481,10 @@ export function DashboardClient({
                   {dashboardData.recentPackages.map((pkg, index) => (
                     <TableRow
                       key={pkg._id || `pkg-${index}`}
-                      className="group border-b border-border/50"
+                      onClick={() =>
+                        pkg._id && router.push(`/admin/packages/${pkg._id}`)
+                      }
+                      className="group border-b border-border/50 cursor-pointer hover:bg-muted/50 transition-colors"
                     >
                       <TableCell className="py-3 pl-6">
                         <div className="flex items-center gap-3">
@@ -542,7 +571,8 @@ export function DashboardClient({
                   {dashboardData.recentEnquiries.map((enquiry, index) => (
                     <TableRow
                       key={enquiry._id || `enq-${index}`}
-                      className="group border-b border-border/50"
+                      onClick={() => router.push("/admin/enquiries")}
+                      className="group border-b border-border/50 cursor-pointer hover:bg-muted/50 transition-colors"
                     >
                       <TableCell className="py-3 pl-6">
                         <div className="flex items-center gap-3">

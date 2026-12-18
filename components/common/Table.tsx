@@ -31,7 +31,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
-import { Filter, Search } from "lucide-react";
+import { Filter, Search, X } from "lucide-react";
 
 export interface Column<T extends object> {
   key: Extract<keyof T, string> | string;
@@ -121,12 +121,15 @@ export default function Table<T extends object>({
   }, [pagination, serverSide, onPageChange, onPageSizeChange]);
 
   const onSearchRef = useRef(onSearch);
+  const prevSearchTermRef = useRef(searchTerm);
   useEffect(() => {
     onSearchRef.current = onSearch;
   }, [onSearch]);
 
-  // Trigger search callback if server-side
+  // Trigger search callback if server-side (skip initial mount empty string)
   useEffect(() => {
+    if (prevSearchTermRef.current === searchTerm) return;
+    prevSearchTermRef.current = searchTerm;
     if (serverSide && onSearchRef.current) {
       const timeoutId = setTimeout(() => {
         onSearchRef.current?.(searchTerm);
@@ -240,8 +243,18 @@ export default function Table<T extends object>({
           placeholder={searchPlaceholder}
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="pl-9 w-full"
+          className="pl-9 pr-8 w-full"
         />
+        {searchTerm && (
+          <button
+            type="button"
+            aria-label="Clear search"
+            onClick={() => setSearchTerm("")}
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        )}
       </div>
       {inlineFilters && (
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto [&>*]:w-full sm:[&>*]:w-auto">

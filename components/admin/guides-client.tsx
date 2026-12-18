@@ -16,6 +16,7 @@ import { ConfirmDeleteDialog } from "@/components/common/ConfirmDeleteDialog";
 import { Toolbar, ToolbarHeading, ToolbarTitle } from "@/components/common/toolbar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import {
   Select,
   SelectContent,
@@ -56,7 +57,7 @@ export function GuidesClient({
   });
   const guides = data?.data || [];
   const totalItems = data?.pagination?.totalItems ?? guides.length;
-  const { remove } = useGuideAdminMutations();
+  const { update, remove } = useGuideAdminMutations();
 
   const columns: Column<AdminGuideItem>[] = [
     {
@@ -71,26 +72,7 @@ export function GuidesClient({
           <p className="text-xs text-slate-500 dark:text-zinc-400 line-clamp-1">
             {g.excerpt}
           </p>
-          <ConfirmDeleteDialog
-        open={Boolean(deleteTarget)}
-        onOpenChange={(open) => {
-          if (!open) setDeleteTarget(null);
-        }}
-        title="Confirm Deletion"
-        description={`Are you sure you want to delete "${deleteTarget?.label || "this guide"}"? This action cannot be undone.`}
-        isPending={remove.isPending}
-        onConfirm={async () => {
-          if (!deleteTarget) return;
-          try {
-            await remove.mutateAsync(deleteTarget.id);
-            toast.success("Guide deleted.");
-            setDeleteTarget(null);
-          } catch (err) {
-            toast.error(err instanceof Error ? err.message : "Delete failed.");
-          }
-        }}
-      />
-    </div>
+        </div>
       ),
     },
     {
@@ -101,6 +83,23 @@ export function GuidesClient({
     },
     { key: "readTime", header: "Read Time", sortable: true },
     { key: "date", header: "Published", sortable: true },
+    {
+      key: "featured",
+      header: "Featured",
+      render: (g) => (
+        <Switch
+          checked={Boolean(g.featured)}
+          onCheckedChange={async (val) => {
+            try {
+              await update.mutateAsync({ id: g._id, payload: { featured: val } });
+              toast.success(val ? "Guide featured." : "Removed from featured.");
+            } catch (err) {
+              toast.error(err instanceof Error ? err.message : "Update failed.");
+            }
+          }}
+        />
+      ),
+    },
     {
       key: "actions",
       header: "Actions",
@@ -127,26 +126,7 @@ export function GuidesClient({
             <Trash2 className="w-4 h-4" />
             <span className="sr-only">Delete</span>
           </Button>
-          <ConfirmDeleteDialog
-        open={Boolean(deleteTarget)}
-        onOpenChange={(open) => {
-          if (!open) setDeleteTarget(null);
-        }}
-        title="Confirm Deletion"
-        description={`Are you sure you want to delete "${deleteTarget?.label || "this guide"}"? This action cannot be undone.`}
-        isPending={remove.isPending}
-        onConfirm={async () => {
-          if (!deleteTarget) return;
-          try {
-            await remove.mutateAsync(deleteTarget.id);
-            toast.success("Guide deleted.");
-            setDeleteTarget(null);
-          } catch (err) {
-            toast.error(err instanceof Error ? err.message : "Delete failed.");
-          }
-        }}
-      />
-    </div>
+        </div>
       ),
     },
   ];
@@ -171,7 +151,7 @@ export function GuidesClient({
         onPageSizeChange={handleLimitChange}
         onSearch={(term) => {
           setSearch(term);
-          if (term) handlePageChange(1);
+          if (term !== search) handlePageChange(1);
         }}
         isLoading={isLoading}
         isFetching={isFetching}

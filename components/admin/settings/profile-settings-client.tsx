@@ -6,8 +6,9 @@ import * as z from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { isValidPhoneNumber } from "react-phone-number-input";
+import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import apiClient from "@/lib/apiClient";
+import apiClient, { getAuthBaseUrl } from "@/lib/apiClient";
 import { editorApi } from "@/lib/editorApi";
 import {
   Card,
@@ -53,14 +54,8 @@ const profileSchema = z.object({
 
 type ProfileFormValues = z.infer<typeof profileSchema>;
 
-function getAuthBaseUrl() {
-  const rawBase = (
-    process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"
-  ).replace(/\/+$/, "");
-  return rawBase.replace(new RegExp(`${TEMPLATE_CONFIG.apiPrefix}$`), "");
-}
-
 export function ProfileSettingsClient() {
+  const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [avatarUrl, setAvatarUrl] = useState("");
   const [loading, setLoading] = useState(true);
@@ -136,6 +131,7 @@ export function ProfileSettingsClient() {
           avatarUrl: uploadRes.url,
         });
         setAvatarUrl(uploadRes.url);
+        queryClient.invalidateQueries({ queryKey: ["travel", "auth", "profile"] });
         toast.success("Avatar uploaded and updated successfully!");
       }
     } catch {
@@ -157,6 +153,7 @@ export function ProfileSettingsClient() {
         currency: values.currency,
         email: values.email,
       });
+      queryClient.invalidateQueries({ queryKey: ["travel", "auth", "profile"] });
       toast.success("Profile updated successfully!");
     } catch {
       toast.error("Failed to save profile settings.");

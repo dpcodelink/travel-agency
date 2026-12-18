@@ -8,8 +8,7 @@ import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { ChevronDown } from "lucide-react";
-import apiClient from "@/lib/apiClient";
-import { TEMPLATE_CONFIG } from "@/config/template.config";
+import apiClient, { getAuthBaseUrl } from "@/lib/apiClient";
 import { SUPPORTED_CURRENCIES } from "@/lib/currency";
 import {
   useAdminDestinationsQuery,
@@ -262,15 +261,8 @@ export function PackageFormClient({
   useEffect(() => {
     if (isEditing) return;
     const controller = new AbortController();
-    const rawBase = (
-      process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"
-    ).replace(/\/+$/, "");
-    const authBase = rawBase.replace(
-      new RegExp(`${TEMPLATE_CONFIG.apiPrefix}$`),
-      "",
-    );
     apiClient
-      .get<{ user?: { currency?: string } }>(`${authBase}/auth/profile`, {
+      .get<{ user?: { currency?: string } }>(`${getAuthBaseUrl()}/auth/profile`, {
         signal: controller.signal,
       })
       .then((res) => {

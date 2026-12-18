@@ -41,11 +41,15 @@ export function PackagesClient({
   );
   const [search, setSearch] = useState("");
   const [availabilityFilter, setAvailabilityFilter] = useState("all");
+  const [tripTypeFilter, setTripTypeFilter] = useState("all");
+  const [featuredFilter, setFeaturedFilter] = useState("all");
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; label: string } | null>(null);
   const isInitialQuery =
     page === initialPage &&
     limit === initialLimit &&
     availabilityFilter === "all" &&
+    tripTypeFilter === "all" &&
+    featuredFilter === "all" &&
     !search;
 
   const { data, isLoading, isFetching } = useAdminPackagesQuery({
@@ -53,6 +57,8 @@ export function PackagesClient({
     limit,
     search,
     isAvailable: availabilityFilter === "all" ? undefined : availabilityFilter,
+    tripType: tripTypeFilter === "all" ? undefined : tripTypeFilter,
+    featured: featuredFilter === "all" ? undefined : featuredFilter,
     initialData: initialPackages,
     isInitialQuery,
   });
@@ -75,26 +81,7 @@ export function PackagesClient({
             {pkg.tripType ? ` · ${pkg.tripType}` : ""}
             {pkg.featured ? " · Featured" : ""}
           </p>
-          <ConfirmDeleteDialog
-        open={Boolean(deleteTarget)}
-        onOpenChange={(open) => {
-          if (!open) setDeleteTarget(null);
-        }}
-        title="Confirm Deletion"
-        description={`Are you sure you want to delete "${deleteTarget?.label || "this package"}"? This action cannot be undone.`}
-        isPending={remove.isPending}
-        onConfirm={async () => {
-          if (!deleteTarget) return;
-          try {
-            await remove.mutateAsync(deleteTarget.id);
-            toast.success("Package deleted.");
-            setDeleteTarget(null);
-          } catch (err) {
-            toast.error(err instanceof Error ? err.message : "Delete failed.");
-          }
-        }}
-      />
-    </div>
+        </div>
       ),
     },
     {
@@ -177,26 +164,7 @@ export function PackagesClient({
             <Trash2 className="w-4 h-4" />
             <span className="sr-only">Delete</span>
           </Button>
-          <ConfirmDeleteDialog
-        open={Boolean(deleteTarget)}
-        onOpenChange={(open) => {
-          if (!open) setDeleteTarget(null);
-        }}
-        title="Confirm Deletion"
-        description={`Are you sure you want to delete "${deleteTarget?.label || "this package"}"? This action cannot be undone.`}
-        isPending={remove.isPending}
-        onConfirm={async () => {
-          if (!deleteTarget) return;
-          try {
-            await remove.mutateAsync(deleteTarget.id);
-            toast.success("Package deleted.");
-            setDeleteTarget(null);
-          } catch (err) {
-            toast.error(err instanceof Error ? err.message : "Delete failed.");
-          }
-        }}
-      />
-    </div>
+        </div>
       ),
     },
   ];
@@ -221,28 +189,62 @@ export function PackagesClient({
         onPageSizeChange={handleLimitChange}
         onSearch={(term) => {
           setSearch(term);
-          if (term) handlePageChange(1);
+          if (term !== search) handlePageChange(1);
         }}
         isLoading={isLoading}
         isFetching={isFetching}
         searchPlaceholder="Search packages..."
         inlineFilters={
-          <Select
-            value={availabilityFilter}
-            onValueChange={(val) => {
-              setAvailabilityFilter(val);
-              handlePageChange(1);
-            }}
-          >
-            <SelectTrigger className="h-9 w-36 text-xs">
-              <SelectValue placeholder="All Status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all" className="text-xs">All Status</SelectItem>
-              <SelectItem value="true" className="text-xs">Available</SelectItem>
-              <SelectItem value="false" className="text-xs">Unavailable</SelectItem>
-            </SelectContent>
-          </Select>
+          <div className="flex flex-wrap items-center gap-2">
+            <Select
+              value={availabilityFilter}
+              onValueChange={(val) => {
+                setAvailabilityFilter(val);
+                handlePageChange(1);
+              }}
+            >
+              <SelectTrigger className="h-9 w-36 text-xs">
+                <SelectValue placeholder="All Status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all" className="text-xs">All Status</SelectItem>
+                <SelectItem value="true" className="text-xs">Available</SelectItem>
+                <SelectItem value="false" className="text-xs">Unavailable</SelectItem>
+              </SelectContent>
+            </Select>
+            <Select
+              value={tripTypeFilter}
+              onValueChange={(val) => {
+                setTripTypeFilter(val);
+                handlePageChange(1);
+              }}
+            >
+              <SelectTrigger className="h-9 w-36 text-xs">
+                <SelectValue placeholder="All Types" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all" className="text-xs">All Types</SelectItem>
+                <SelectItem value="Domestic" className="text-xs">Domestic</SelectItem>
+                <SelectItem value="International" className="text-xs">International</SelectItem>
+              </SelectContent>
+            </Select>
+            <Select
+              value={featuredFilter}
+              onValueChange={(val) => {
+                setFeaturedFilter(val);
+                handlePageChange(1);
+              }}
+            >
+              <SelectTrigger className="h-9 w-36 text-xs">
+                <SelectValue placeholder="All Packages" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all" className="text-xs">All Packages</SelectItem>
+                <SelectItem value="true" className="text-xs">Featured Only</SelectItem>
+                <SelectItem value="false" className="text-xs">Standard Only</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         }
         headerActions={
           <Button size="sm" className="h-9" asChild>

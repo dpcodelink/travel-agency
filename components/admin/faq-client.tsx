@@ -70,26 +70,7 @@ export function FaqClient({
           <p className="text-xs text-slate-500 dark:text-zinc-400 line-clamp-1">
             {faq.answer}
           </p>
-          <ConfirmDeleteDialog
-        open={Boolean(deleteTarget)}
-        onOpenChange={(open) => {
-          if (!open) setDeleteTarget(null);
-        }}
-        title="Confirm Deletion"
-        description={`Are you sure you want to delete "${deleteTarget?.label || "this FAQ"}"? This action cannot be undone.`}
-        isPending={remove.isPending}
-        onConfirm={async () => {
-          if (!deleteTarget) return;
-          try {
-            await remove.mutateAsync(deleteTarget.id);
-            toast.success("FAQ deleted.");
-            setDeleteTarget(null);
-          } catch (err) {
-            toast.error(err instanceof Error ? err.message : "Delete failed.");
-          }
-        }}
-      />
-    </div>
+        </div>
       ),
     },
     {
@@ -117,26 +98,7 @@ export function FaqClient({
             <Trash2 className="w-4 h-4" />
             <span className="sr-only">Delete</span>
           </Button>
-          <ConfirmDeleteDialog
-        open={Boolean(deleteTarget)}
-        onOpenChange={(open) => {
-          if (!open) setDeleteTarget(null);
-        }}
-        title="Confirm Deletion"
-        description={`Are you sure you want to delete "${deleteTarget?.label || "this FAQ"}"? This action cannot be undone.`}
-        isPending={remove.isPending}
-        onConfirm={async () => {
-          if (!deleteTarget) return;
-          try {
-            await remove.mutateAsync(deleteTarget.id);
-            toast.success("FAQ deleted.");
-            setDeleteTarget(null);
-          } catch (err) {
-            toast.error(err instanceof Error ? err.message : "Delete failed.");
-          }
-        }}
-      />
-    </div>
+        </div>
       ),
     },
   ];
@@ -161,7 +123,7 @@ export function FaqClient({
         onPageSizeChange={handleLimitChange}
         onSearch={(term) => {
           setSearch(term);
-          if (term) handlePageChange(1);
+          if (term !== search) handlePageChange(1);
         }}
         isLoading={isLoading}
         isFetching={isFetching}

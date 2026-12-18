@@ -95,6 +95,8 @@ export const travelQueryKeys = {
       params?.limit ?? 10,
       params?.region || "all",
       params?.isAvailable || "all",
+      params?.tripType || "all",
+      params?.featured || "all",
       params?.search ?? "",
       params?.deleted ? "deleted" : "active",
     ] as const,

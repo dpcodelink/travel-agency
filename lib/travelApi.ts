@@ -238,6 +238,8 @@ export interface AdminListParams {
   type?: string;
   region?: string;
   isAvailable?: string;
+  tripType?: string;
+  featured?: string;
   category?: string;
   deleted?: boolean;
 }
@@ -269,6 +271,12 @@ async function fetchAdminPaginated<T>(
         : {}),
       ...(params?.isAvailable && params.isAvailable !== "all"
         ? { isAvailable: params.isAvailable }
+        : {}),
+      ...(params?.tripType && params.tripType !== "all"
+        ? { tripType: params.tripType }
+        : {}),
+      ...(params?.featured && params.featured !== "all"
+        ? { featured: params.featured }
         : {}),
       ...(params?.category && params.category !== "all"
         ? { category: params.category }

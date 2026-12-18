@@ -2,8 +2,12 @@
 
 import { useState, Suspense } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { Bell, Menu } from "lucide-react";
+import apiClient, { getAuthBaseUrl } from "@/lib/apiClient";
+import { useAdminEnquiriesQuery } from "@/hooks/useTravelQueries";
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useScrollPosition } from "@/hooks/use-scroll-position";
@@ -30,6 +34,25 @@ export function Header() {
   const headerSticky = scrollPosition > 0;
 
   const platformUrl = process.env.NEXT_PUBLIC_PLATFORM_URL || "/";
+
+  const { data: profile } = useQuery({
+    queryKey: ["travel", "auth", "profile"],
+    staleTime: 5 * 60 * 1000,
+    queryFn: async () => {
+      const res = await apiClient.get<{
+        user?: { name?: string; email?: string; avatarUrl?: string };
+        data?: { name?: string; email?: string; avatarUrl?: string };
+      }>(`${getAuthBaseUrl()}/auth/profile`);
+      return res.data?.user || res.data?.data || null;
+    },
+  });
+
+  const { data: newEnquiriesData } = useAdminEnquiriesQuery({
+    page: 1,
+    limit: 1,
+    status: "new",
+  });
+  const newLeadsCount = newEnquiriesData?.pagination?.totalItems ?? 0;
 
   return (
     <header
@@ -81,16 +104,38 @@ export function Header() {
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-3 ms-auto shrink-0">
+          <Link
+            href="/admin/enquiries"
+            aria-label={
+              newLeadsCount > 0
+                ? `${newLeadsCount} new enquiries`
+                : "Enquiries"
+            }
+            title={
+              newLeadsCount > 0
+                ? `${newLeadsCount} new enquiries`
+                : "View enquiries"
+            }
+            className="relative inline-flex items-center justify-center w-8 h-8 rounded-lg hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
+          >
+            <Bell className="w-4 h-4" />
+            {newLeadsCount > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-red-500 text-white text-[10px] font-semibold flex items-center justify-center tabular-nums">
+                {newLeadsCount > 99 ? "99+" : newLeadsCount}
+              </span>
+            )}
+          </Link>
           <ThemeToggle />
           <UserDropdownMenu
+            user={profile}
             trigger={
               <Image
                 unoptimized
                 className="size-7 sm:size-9 rounded-full border-2 border-green-500 shrink-0 cursor-pointer object-cover"
-                src="/media/images/placeholder.png"
+                src={profile?.avatarUrl || "/media/images/placeholder.png"}
                 width={36}
                 height={36}
-                alt="User Avatar"
+                alt={profile?.name || "User Avatar"}
               />
             }
           />
