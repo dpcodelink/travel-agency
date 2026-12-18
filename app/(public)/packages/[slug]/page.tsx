@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Star } from "lucide-react";
@@ -11,10 +12,27 @@ export function generateStaticParams() {
   return PACKAGES.map((pkg) => ({ slug: pkg.slug }));
 }
 
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string; site?: string }>;
+}): Promise<Metadata> {
+  const { slug, site } = await params;
+  const pkg = await fetchPackageBySlug(slug, site);
+  if (!pkg) return { title: "Package Not Found" };
+  return {
+    title: pkg.title,
+    description:
+      pkg.summary ||
+      `${pkg.days}-day curated itinerary in ${pkg.destination?.name || pkg.country}.`,
+    openGraph: pkg.image ? { images: [{ url: pkg.image }] } : undefined,
+  };
+}
+
 export default function PackageDetailPage({
   params,
 }: {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ slug: string; site?: string }>;
 }) {
   return (
     <Suspense
@@ -32,10 +50,10 @@ export default function PackageDetailPage({
 async function PackageDetailContent({
   params,
 }: {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ slug: string; site?: string }>;
 }) {
-  const { slug } = await params;
-  const pkg = await fetchPackageBySlug(slug);
+  const { slug, site } = await params;
+  const pkg = await fetchPackageBySlug(slug, site);
   if (!pkg) notFound();
 
   return (

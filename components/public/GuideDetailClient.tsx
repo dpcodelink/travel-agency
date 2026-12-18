@@ -43,8 +43,8 @@ export function GuideDetailClient({ guide }: { guide: TravelGuide }) {
           </span>
         </div>
 
-        {guide.image ? (
-          <div className="relative h-64 sm:h-96 rounded-2xl border border-light-outline-variant/70 dark:border-dark-outline-variant/70 shadow-sm overflow-hidden">
+        <div className="relative h-64 sm:h-96 rounded-2xl border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-low dark:bg-dark-surface-container shadow-sm overflow-hidden flex items-center justify-center">
+          {guide.image ? (
             <Image
               src={guide.image}
               alt={guide.title}
@@ -53,8 +53,13 @@ export function GuideDetailClient({ guide }: { guide: TravelGuide }) {
               sizes="(max-width: 1024px) 100vw, 1440px"
               className="object-cover"
             />
-          </div>
-        ) : null}
+          ) : (
+            <BookOpen
+              className="w-12 h-12 text-light-on-surface-variant/40 dark:text-dark-on-surface-variant/40"
+              aria-hidden="true"
+            />
+          )}
+        </div>
 
         {guide.content ? (
           <div
@@ -90,14 +95,21 @@ export function GuideDetailClient({ guide }: { guide: TravelGuide }) {
                 style={{ borderRadius: "var(--travel-card-radius, 1rem)" }}
                 className="border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm overflow-hidden flex flex-col hover:shadow-md transition-shadow"
               >
-                <div className="relative h-36 w-full">
-                  <Image
-                    src={g.image || "/images/swiss-rail.jpg"}
-                    alt={g.title}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 33vw"
-                    className="object-cover"
-                  />
+                <div className="relative h-36 w-full bg-light-surface-container-low dark:bg-dark-surface-container flex items-center justify-center">
+                  {g.image ? (
+                    <Image
+                      src={g.image}
+                      alt={g.title}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <BookOpen
+                      className="w-7 h-7 text-light-on-surface-variant/50 dark:text-dark-on-surface-variant/50"
+                      aria-hidden="true"
+                    />
+                  )}
                 </div>
                 <div className="p-5 flex flex-col gap-2">
                   <span className="font-mono text-[12px] text-light-secondary dark:text-dark-secondary uppercase">

@@ -183,7 +183,7 @@ export function HomePageClient() {
               <Link
                 href={`/packages/${leadPackage.slug}`}
                 style={{ borderRadius: "var(--travel-card-radius, 1rem)" }}
-                className="group lg:col-span-7 border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm overflow-hidden flex flex-col justify-between"
+                className={`group ${sidePackages.length > 0 ? "lg:col-span-7" : "lg:col-span-12"} border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm overflow-hidden flex flex-col justify-between`}
               >
                 <div className="relative h-80 overflow-hidden">
                   <Image
@@ -775,10 +775,10 @@ export function HomePageClient() {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
-              {faqs.map((faq) => (
+              {faqs.map((faq, idx) => (
                 <details
                   key={faq._id}
-                  open
+                  open={idx === 0}
                   style={{ borderRadius: "var(--travel-card-radius, 1rem)" }}
                   className="group border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm p-6 flex flex-col"
                 >

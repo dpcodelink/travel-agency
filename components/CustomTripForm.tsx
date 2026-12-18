@@ -19,6 +19,11 @@ import { useEditMode } from "@/components/editor/EditModeContext";
 import { formatPrice } from "@/lib/currency";
 
 const customTripSchema = z.object({
+  fullName: z
+    .string()
+    .trim()
+    .min(2, "Full name must be at least 2 characters")
+    .max(80, "Full name cannot exceed 80 characters"),
   destination: z.string().min(1, "Please select a destination"),
   travelDates: z
     .string()
@@ -94,6 +99,7 @@ export function CustomTripForm() {
   } = useForm<CustomTripValues>({
     resolver: zodResolver(customTripSchema),
     defaultValues: {
+      fullName: "",
       destination: "",
       travelDates: "",
       travelers: "2 Adults",
@@ -112,7 +118,7 @@ export function CustomTripForm() {
       values.budget;
     try {
       await enquiryMutation.mutateAsync({
-        fullName: "Custom Trip Inquiry",
+        fullName: values.fullName,
         whatsapp: values.whatsapp || "",
         email: values.email || "",
         website: values.website || "",
@@ -142,8 +148,10 @@ export function CustomTripForm() {
           Custom Brief Submitted
         </h2>
         <p className="text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-md">
-          Elena and our regional desk will reply via WhatsApp within 2 hours
-          with your draft itinerary.
+          {(typeof siteData?.brandName === "string" &&
+            siteData.brandName.trim()) ||
+            "Our regional desk"}{" "}
+          will reply via WhatsApp within 2 hours with your draft itinerary.
         </p>
         <button
           type="button"
@@ -162,6 +170,48 @@ export function CustomTripForm() {
       noValidate
       className="grid grid-cols-1 sm:grid-cols-2 gap-5"
     >
+      <label className="flex flex-col gap-1.5">
+        <span className="text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          Full Name <span className="text-red-500">*</span>
+        </span>
+        <input
+          type="text"
+          placeholder="Your full name"
+          {...register("fullName")}
+          className={`rounded-lg border bg-light-surface-container-low dark:bg-dark-surface-container px-3.5 py-2.5 text-[13px] ${
+            errors.fullName
+              ? "border-red-500"
+              : "border-light-outline-variant/80 dark:border-dark-outline-variant/80"
+          }`}
+        />
+        {errors.fullName && (
+          <span className="text-[12px] text-red-500">
+            {errors.fullName.message}
+          </span>
+        )}
+      </label>
+
+      <label className="flex flex-col gap-1.5">
+        <span className="text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          Email Address
+        </span>
+        <input
+          type="email"
+          placeholder="you@example.com"
+          {...register("email")}
+          className={`rounded-lg border bg-light-surface-container-low dark:bg-dark-surface-container px-3.5 py-2.5 text-[13px] ${
+            errors.email
+              ? "border-red-500"
+              : "border-light-outline-variant/80 dark:border-dark-outline-variant/80"
+          }`}
+        />
+        {errors.email && (
+          <span className="text-[12px] text-red-500">
+            {errors.email.message}
+          </span>
+        )}
+      </label>
+
       <div className="flex flex-col gap-1.5">
         <span className="text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
           Destination <span className="text-red-500">*</span>
@@ -179,6 +229,11 @@ export function CustomTripForm() {
             />
           )}
         />
+        {errors.destination && (
+          <span className="text-[12px] text-red-500">
+            {errors.destination.message}
+          </span>
+        )}
       </div>
 
       <label className="flex flex-col gap-1.5">
@@ -258,10 +313,7 @@ export function CustomTripForm() {
 
       <div className="flex flex-col gap-1.5">
         <span className="text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
-          WhatsApp Number{" "}
-          <span className="text-light-on-surface-variant/70 dark:text-dark-on-surface-variant/70 font-normal">
-            (or email)
-          </span>
+          WhatsApp Number
         </span>
         <Controller
           control={control}
@@ -289,30 +341,6 @@ export function CustomTripForm() {
           </span>
         )}
       </div>
-
-      <label className="flex flex-col gap-1.5">
-        <span className="text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
-          Email Address{" "}
-          <span className="text-light-on-surface-variant/70 dark:text-dark-on-surface-variant/70 font-normal">
-            (or WhatsApp)
-          </span>
-        </span>
-        <input
-          type="email"
-          placeholder="you@example.com"
-          {...register("email")}
-          className={`rounded-lg border bg-light-surface-container-low dark:bg-dark-surface-container px-3.5 py-2.5 text-[13px] ${
-            errors.email
-              ? "border-red-500"
-              : "border-light-outline-variant/80 dark:border-dark-outline-variant/80"
-          }`}
-        />
-        {errors.email && (
-          <span className="text-[12px] text-red-500">
-            {errors.email.message}
-          </span>
-        )}
-      </label>
 
       <input
         type="text"

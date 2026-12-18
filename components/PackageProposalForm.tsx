@@ -13,6 +13,11 @@ import { useEditMode } from "@/components/editor/EditModeContext";
 
 const proposalSchema = z
   .object({
+    fullName: z
+      .string()
+      .trim()
+      .min(2, "Full name must be at least 2 characters")
+      .max(80, "Full name cannot exceed 80 characters"),
     travelMonth: z
       .string()
       .trim()
@@ -70,6 +75,7 @@ export function PackageProposalForm({
   } = useForm<ProposalFormValues>({
     resolver: zodResolver(proposalSchema),
     defaultValues: {
+      fullName: "",
       travelMonth: "",
       whatsapp: "",
       email: "",
@@ -80,7 +86,7 @@ export function PackageProposalForm({
   const onSubmit = async (values: ProposalFormValues) => {
     try {
       await enquiryMutation.mutateAsync({
-        fullName: "Package Proposal Request",
+        fullName: values.fullName,
         whatsapp: values.whatsapp || "",
         email: values.email || "",
         website: values.website || "",
@@ -126,6 +132,27 @@ export function PackageProposalForm({
     >
       <label className="flex flex-col gap-1">
         <span className="text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          Full Name <span className="text-red-500">*</span>
+        </span>
+        <input
+          type="text"
+          placeholder="Your full name"
+          {...register("fullName")}
+          className={`rounded-lg border bg-light-surface-container-low dark:bg-dark-surface-container px-3.5 py-2.5 text-[13px] ${
+            errors.fullName
+              ? "border-red-500"
+              : "border-light-outline-variant/80 dark:border-dark-outline-variant/80"
+          }`}
+        />
+        {errors.fullName && (
+          <span className="text-[12px] text-red-500">
+            {errors.fullName.message}
+          </span>
+        )}
+      </label>
+
+      <label className="flex flex-col gap-1">
+        <span className="text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
           Preferred Travel Month <span className="text-red-500">*</span>
         </span>
         <input
@@ -147,10 +174,7 @@ export function PackageProposalForm({
 
       <div className="flex flex-col gap-1">
         <span className="text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
-          WhatsApp Number{" "}
-          <span className="text-light-on-surface-variant/70 dark:text-dark-on-surface-variant/70 font-normal">
-            (or email)
-          </span>
+          WhatsApp Number
         </span>
         <Controller
           control={control}
@@ -181,10 +205,7 @@ export function PackageProposalForm({
 
       <label className="flex flex-col gap-1">
         <span className="text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
-          Email Address{" "}
-          <span className="text-light-on-surface-variant/70 dark:text-dark-on-surface-variant/70 font-normal">
-            (or WhatsApp)
-          </span>
+          Email Address
         </span>
         <input
           type="email"

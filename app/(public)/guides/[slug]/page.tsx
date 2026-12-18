@@ -1,12 +1,28 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { fetchGuideBySlug } from "@/lib/travelApi";
 import { GuideDetailClient } from "@/components/public/GuideDetailClient";
 
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string; site?: string }>;
+}): Promise<Metadata> {
+  const { slug, site } = await params;
+  const guide = await fetchGuideBySlug(slug, site);
+  if (!guide) return { title: "Guide Not Found" };
+  return {
+    title: guide.title,
+    description: guide.excerpt || `Read ${guide.title} travel guide.`,
+    openGraph: guide.image ? { images: [{ url: guide.image }] } : undefined,
+  };
+}
+
 export default function GuideDetailPage({
   params,
 }: {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ slug: string; site?: string }>;
 }) {
   return (
     <Suspense
@@ -24,10 +40,10 @@ export default function GuideDetailPage({
 async function GuideDetailContent({
   params,
 }: {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ slug: string; site?: string }>;
 }) {
-  const { slug } = await params;
-  const guide = await fetchGuideBySlug(slug);
+  const { slug, site } = await params;
+  const guide = await fetchGuideBySlug(slug, site);
   if (!guide) notFound();
   return <GuideDetailClient guide={guide} />;
 }

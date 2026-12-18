@@ -538,7 +538,7 @@ export function useFaqAdminMutations() {
 export function useTeamQuery(initialData?: TeamItem[]) {
   return useQuery({
     queryKey: travelQueryKeys.team,
-    queryFn: () => fetchTeam(undefined, { featured: true, limit: 10 }),
+    queryFn: () => fetchTeam(undefined, { limit: 12 }),
     ...(initialData ? { initialData } : {}),
   });
 }

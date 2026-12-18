@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowRight, Compass } from "lucide-react";
+import { ArrowRight, Compass, X } from "lucide-react";
 import { CustomSelect } from "@/components/CustomSelect";
 import { SearchableSelect } from "@/components/common/SearchableSelect";
 import {
@@ -101,11 +101,14 @@ export function PackagesExplorer() {
   const [prevSearchKey, setPrevSearchKey] = useState(searchKey);
   const [draft, setDraft] = useState<ExplorerFilters>(parsedFilters);
   const [applied, setApplied] = useState<ExplorerFilters>(parsedFilters);
+  const [sortBy, setSortBy] = useState("featured");
+  const [page, setPage] = useState(1);
 
   if (searchKey !== prevSearchKey) {
     setPrevSearchKey(searchKey);
     setDraft(parsedFilters);
     setApplied(parsedFilters);
+    setPage(1);
   }
 
   const updateDraft = (patch: Partial<ExplorerFilters>) =>
@@ -204,6 +207,22 @@ export function PackagesExplorer() {
     return true;
   });
 
+  const sorted = [...filtered].sort((a, b) => {
+    if (sortBy === "price-asc") return (a.price || 0) - (b.price || 0);
+    if (sortBy === "price-desc") return (b.price || 0) - (a.price || 0);
+    if (sortBy === "days-asc") return (a.days || 0) - (b.days || 0);
+    if (sortBy === "days-desc") return (b.days || 0) - (a.days || 0);
+    return Number(Boolean(b.featured)) - Number(Boolean(a.featured));
+  });
+
+  const PAGE_SIZE = 9;
+  const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const paginatedPackages = sorted.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE,
+  );
+
   const hasActiveFilters =
     Boolean(initialStyle) ||
     Object.keys(EMPTY_FILTERS).some((k) => {
@@ -214,7 +233,16 @@ export function PackagesExplorer() {
   const resetFilters = () => {
     setDraft(EMPTY_FILTERS);
     setApplied(EMPTY_FILTERS);
+    setPage(1);
     router.replace("/packages", { scroll: false });
+  };
+
+  const clearStyleFilter = () => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("style");
+    const qs = params.toString();
+    setPage(1);
+    router.replace(qs ? `/packages?${qs}` : "/packages", { scroll: false });
   };
 
   return (
@@ -387,6 +415,7 @@ export function PackagesExplorer() {
             );
 
             const qs = params.toString();
+            setPage(1);
             router.replace(qs ? `/packages?${qs}` : "/packages", {
               scroll: false,
             });
@@ -399,13 +428,49 @@ export function PackagesExplorer() {
 
       {/* 3-Column Package Grid */}
       <div className="lg:col-span-9 flex flex-col gap-6">
-        <div className="border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60 pb-4 flex items-end justify-between">
-          <h1 className="font-display text-[26px] sm:text-[30px] font-bold">
-            All Curated Packages
-          </h1>
-          <span className="font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
-            {filtered.length} ITINERARIES
-          </span>
+        <div className="border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60 pb-4 flex flex-wrap items-end justify-between gap-4">
+          <div className="flex flex-col gap-2">
+            <h1 className="font-display text-[26px] sm:text-[30px] font-bold">
+              All Curated Packages
+            </h1>
+            {initialStyle && (
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container px-3 py-1 text-[12px] font-semibold">
+                  <span>Style: {initialStyle}</span>
+                  <button
+                    type="button"
+                    onClick={clearStyleFilter}
+                    aria-label="Clear style filter"
+                    className="hover:text-red-500 transition-colors"
+                  >
+                    <X className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                </span>
+              </div>
+            )}
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              {sorted.length} ITINERARIES
+            </span>
+            <div className="w-44">
+              <CustomSelect
+                ariaLabel="Sort packages"
+                value={sortBy}
+                onChange={(val) => {
+                  setSortBy(val);
+                  setPage(1);
+                }}
+                options={[
+                  { value: "featured", label: "Sort: Featured" },
+                  { value: "price-asc", label: "Price: Low to High" },
+                  { value: "price-desc", label: "Price: High to Low" },
+                  { value: "days-asc", label: "Duration: Shortest" },
+                  { value: "days-desc", label: "Duration: Longest" },
+                ]}
+              />
+            </div>
+          </div>
         </div>
 
         {isLoading ? (
@@ -463,26 +528,28 @@ export function PackagesExplorer() {
             )}
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {filtered.map((pkg, idx) => (
-              <article
+          <>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {paginatedPackages.map((pkg, idx) => (
+              <Link
                 key={pkg._id || pkg.slug}
-                className="rounded-2xl border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm overflow-hidden flex flex-col"
+                href={`/packages/${pkg.slug}`}
+                className="group rounded-2xl border border-light-outline-variant/70 dark:border-dark-outline-variant/70 bg-light-surface-container-lowest dark:bg-dark-surface-container-low shadow-sm overflow-hidden flex flex-col hover:shadow-md transition-shadow"
               >
-                <div className="relative h-44 w-full">
+                <div className="relative h-44 w-full overflow-hidden">
                   <Image
                     src={pkg.image || "/images/amalfi-coast.jpg"}
                     alt={pkg.title}
                     fill
                     loading={idx < 3 ? "eager" : undefined}
                     sizes="(max-width: 768px) 100vw, 25vw"
-                    className="object-cover"
+                    className="object-cover transition-transform duration-200 group-hover:scale-105"
                   />
                 </div>
                 <div className="p-5 flex-1 flex flex-col justify-between gap-4">
                   <div>
                     <span className="font-mono text-[12px] text-light-secondary dark:text-dark-secondary uppercase">
-                      {pkg.days} DAYS ·{" "}
+                      {pkg.days} {pkg.days === 1 ? "DAY" : "DAYS"} ·{" "}
                       {pkg.destination?.name || pkg.country}
                     </span>
                     <h2 className="font-display text-[17px] font-semibold mt-1">
@@ -493,17 +560,38 @@ export function PackagesExplorer() {
                     <span className="text-[15px] font-semibold tabular-nums">
                       {formatPrice(pkg.price, pkg.currency)}
                     </span>
-                    <Link
-                      href={`/packages/${pkg.slug}`}
-                      className="rounded-lg bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary px-3.5 py-1.5 text-[12px] font-semibold"
-                    >
+                    <span className="rounded-lg bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary px-3.5 py-1.5 text-[12px] font-semibold group-hover:opacity-90 transition-opacity">
                       Enquire
-                    </Link>
+                    </span>
                   </div>
                 </div>
-              </article>
+              </Link>
             ))}
-          </div>
+            </div>
+            {totalPages > 1 && (
+              <div className="flex items-center justify-between pt-4 border-t border-light-outline-variant/60 dark:border-dark-outline-variant/60">
+                <button
+                  type="button"
+                  disabled={currentPage <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="rounded-lg border border-light-outline-variant dark:border-dark-outline-variant px-3.5 py-1.5 text-[12px] font-semibold disabled:opacity-40 hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container"
+                >
+                  Previous
+                </button>
+                <span className="font-mono text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  PAGE {currentPage} OF {totalPages}
+                </span>
+                <button
+                  type="button"
+                  disabled={currentPage >= totalPages}
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  className="rounded-lg border border-light-outline-variant dark:border-dark-outline-variant px-3.5 py-1.5 text-[12px] font-semibold disabled:opacity-40 hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container"
+                >
+                  Next
+                </button>
+              </div>
+            )}
+          </>
         )}
       </div>
     </main>

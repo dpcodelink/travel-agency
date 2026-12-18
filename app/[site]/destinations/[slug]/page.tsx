@@ -1,1 +1,4 @@
-export { default } from "@/app/(public)/destinations/[slug]/page";
+export {
+  default,
+  generateMetadata,
+} from "@/app/(public)/destinations/[slug]/page";

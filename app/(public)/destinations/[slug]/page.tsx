@@ -1,12 +1,30 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { fetchDestinationBySlug } from "@/lib/travelApi";
 import { DestinationDetailClient } from "@/components/public/DestinationDetailClient";
 
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string; site?: string }>;
+}): Promise<Metadata> {
+  const { slug, site } = await params;
+  const dest = await fetchDestinationBySlug(slug, site);
+  if (!dest) return { title: "Destination Not Found" };
+  return {
+    title: `${dest.name}${dest.country ? `, ${dest.country}` : ""}`,
+    description:
+      dest.tagline ||
+      `Explore curated journeys and travel packages in ${dest.name}.`,
+    openGraph: dest.image ? { images: [{ url: dest.image }] } : undefined,
+  };
+}
+
 export default function DestinationDetailPage({
   params,
 }: {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ slug: string; site?: string }>;
 }) {
   return (
     <Suspense
@@ -24,10 +42,10 @@ export default function DestinationDetailPage({
 async function DestinationDetailContent({
   params,
 }: {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ slug: string; site?: string }>;
 }) {
-  const { slug } = await params;
-  const destination = await fetchDestinationBySlug(slug);
+  const { slug, site } = await params;
+  const destination = await fetchDestinationBySlug(slug, site);
   if (!destination) notFound();
   return <DestinationDetailClient destination={destination} />;
 }

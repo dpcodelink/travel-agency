@@ -1,1 +1,5 @@
-export { default, generateStaticParams } from "@/app/(public)/packages/[slug]/page";
+export {
+  default,
+  generateMetadata,
+  generateStaticParams,
+} from "@/app/(public)/packages/[slug]/page";

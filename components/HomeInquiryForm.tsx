@@ -95,8 +95,10 @@ export function HomeInquiryForm() {
           Inquiry Received
         </h3>
         <p className="text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-md">
-          Elena and our regional desk will reply via WhatsApp and email within
-          2 hours.
+          {(typeof siteData?.brandName === "string" &&
+            siteData.brandName.trim()) ||
+            "Our regional desk"}{" "}
+          will reply via WhatsApp and email within 2 hours.
         </p>
         <button
           type="button"
@@ -121,7 +123,7 @@ export function HomeInquiryForm() {
         </span>
         <input
           type="text"
-          placeholder="Elena Rostova"
+          placeholder="Your full name"
           {...register("fullName")}
           className={`rounded-lg border bg-light-surface-container-low dark:bg-dark-surface-container px-3.5 py-2.5 text-[13px] text-light-on-surface dark:text-dark-on-surface ${
             errors.fullName

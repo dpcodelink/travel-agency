@@ -8,6 +8,7 @@ import { SearchableSelect } from "@/components/common/SearchableSelect";
 import { useDestinationsQuery, useReviewsQuery } from "@/hooks/useTravelQueries";
 import { useEditMode } from "@/components/editor/EditModeContext";
 import { formatPrice } from "@/lib/currency";
+import { getWhatsAppUrl } from "@/lib/travelData";
 import {
   BUDGET_BOUNDS,
   DURATION_BOUNDS,
@@ -71,11 +72,12 @@ export function HeroSearchBar() {
         onSubmit={(e) => {
           e.preventDefault();
           const params = new URLSearchParams();
+          const matchedDest = destinations.find((d) => d.name === destination);
           if (destination && destination !== "All Destinations") {
-            const matchedDest = destinations.find(
-              (d) => d.name === destination,
-            );
             params.set("destination", matchedDest?.slug || destination);
+          }
+          if (activeTab && activeTab !== "Holiday Packages") {
+            params.set("style", activeTab);
           }
           setRangeParams(params, "minDays", "maxDays", DURATION_BOUNDS[duration]);
           setRangeParams(params, "minBudget", "maxBudget", BUDGET_BOUNDS[budget]);
@@ -141,7 +143,9 @@ export function HeroSearchBar() {
             <span>Explore</span>
           </button>
           <a
-            href="#inquiry"
+            href={getWhatsAppUrl(siteData)}
+            target="_blank"
+            rel="noopener noreferrer"
             aria-label="Chat on WhatsApp"
             className="rounded-lg bg-whatsapp text-on-whatsapp py-2.5 px-3 text-[13px] font-semibold inline-flex items-center justify-center hover:opacity-90 transition-opacity shrink-0"
           >
